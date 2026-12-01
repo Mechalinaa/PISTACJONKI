@@ -6,7 +6,7 @@ import pl.smartapp.backend.common.error.ApiException;
 import pl.smartapp.backend.districts.DistrictCatalog;
 import pl.smartapp.backend.districts.DistrictResolver;
 import pl.smartapp.backend.events.EventCategory;
-import pl.smartapp.backend.events.dto.EventFilter.AudienceType;
+import pl.smartapp.backend.events.dto.EventFilter.AudienceGroup;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -111,8 +111,11 @@ class AgentQueryParserTest {
 
     @Test
     void otherParameters() {
-        assertThat(AgentQueryParser.parseAudience("senior")).isEqualTo(AudienceType.SENIOR);
-        assertThat(AgentQueryParser.parseAudience("rodzina")).isEqualTo(AudienceType.FAMILY);
+        assertThat(AgentQueryParser.parseAudience("senior")).containsExactly(AudienceGroup.SENIORZY);
+        assertThat(AgentQueryParser.parseAudience("rodzina")).containsExactly(AudienceGroup.RODZINY);
+        assertThat(AgentQueryParser.parseAudience("dzieci")).containsExactly(AudienceGroup.DZIECI, AudienceGroup.RODZINY);
+        assertThat(AgentQueryParser.parseAudience("Głuche")).containsExactly(AudienceGroup.GLUCHI);
+        assertThat(AgentQueryParser.parseAudience(null)).isEmpty();
         assertThat(AgentQueryParser.parseBoolean("free", "true")).isTrue();
         assertThat(AgentQueryParser.parseBoolean("free", "tak")).isTrue();
         assertThat(AgentQueryParser.parseBoolean("free", null)).isNull();

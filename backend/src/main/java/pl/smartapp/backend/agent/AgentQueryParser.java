@@ -6,7 +6,7 @@ import pl.smartapp.backend.common.error.ApiException;
 import pl.smartapp.backend.districts.DistrictResolver;
 import pl.smartapp.backend.districts.SearchText;
 import pl.smartapp.backend.events.EventCategory;
-import pl.smartapp.backend.events.dto.EventFilter.AudienceType;
+import pl.smartapp.backend.events.dto.EventFilter.AudienceGroup;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -62,7 +62,7 @@ class AgentQueryParser {
             BigDecimal maxPrice,
             Boolean free,
             Boolean indoor,
-            AudienceType audience,
+            List<AudienceGroup> audience, // pusta lista = bez filtra
             List<String> lang,
             int limit,
             String unknownDistrict,
@@ -253,13 +253,22 @@ class AgentQueryParser {
         return List.copyOf(result);
     }
 
-    static AudienceType parseAudience(String value) {
+    /**
+     * Grupa docelowa z rozmowy → grupy audience.groups z EVENT_SCHEMA.md (filtr "dowolna z podanych").
+     * "dzieci" szuka też wydarzeń rodzinnych - źródła często oznaczają zajęcia dla dzieci tylko jako rodzinne.
+     */
+    static List<AudienceGroup> parseAudience(String value) {
         String key = SearchText.normalize(value);
         return switch (key) {
-            case "" -> null;
-            case "family", "rodzina", "rodziny", "dzieci", "kids" -> AudienceType.FAMILY;
-            case "senior", "seniorzy", "seniors" -> AudienceType.SENIOR;
-            default -> throw invalid("audience przyjmuje family albo senior (dostałem '" + value + "').");
+            case "" -> List.of();
+            case "family", "rodzina", "rodziny", "rodzinne" -> List.of(AudienceGroup.RODZINY);
+            case "dzieci", "dziecko", "kids", "children" -> List.of(AudienceGroup.DZIECI, AudienceGroup.RODZINY);
+            case "senior", "seniorzy", "seniors", "seniorka" -> List.of(AudienceGroup.SENIORZY);
+            case "mlodziez", "youth", "teens" -> List.of(AudienceGroup.MLODZIEZ);
+            case "dorosli", "adults" -> List.of(AudienceGroup.DOROSLI);
+            case "gluchi", "gluche", "deaf", "pjm" -> List.of(AudienceGroup.GLUCHI);
+            default -> throw invalid("audience przyjmuje: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi (dostałem '"
+                    + value + "').");
         };
     }
 

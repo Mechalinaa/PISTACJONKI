@@ -8,6 +8,7 @@ import pl.smartapp.backend.districts.DistrictResolver;
 import pl.smartapp.backend.events.EventQueryService;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
+import pl.smartapp.backend.events.dto.EventSearchResultDto;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -140,15 +141,20 @@ class AgentEventServiceTest {
     }
 
     /** Ta sama semantyka co EventSpecifications (tylko filtry używane w tych testach). */
-    private static List<EventDto> inMemory(List<EventDto> data, EventFilter f) {
+    private static List<EventSearchResultDto> inMemory(List<EventDto> data, EventFilter f) {
         return data.stream()
                 .filter(e -> f.from() == null || (e.end() != null ? e.end().isAfter(f.from()) : !e.start().isBefore(f.from())))
                 .filter(e -> f.to() == null || e.start().isBefore(f.to()))
                 .filter(e -> f.free() == null || f.free().equals(e.price().isFree()))
-                .filter(e -> f.maxPrice() == null || (e.price().min() != null && e.price().min().compareTo(f.maxPrice()) <= 0))
+                // jak EventSpecifications: mieści się w budżecie albo darmowe; nieznana cena zależy od includeUnknownPrice
+                .filter(e -> f.maxPrice() == null
+                        || Boolean.TRUE.equals(e.price().isFree())
+                        || (e.price().min() != null && e.price().min().compareTo(f.maxPrice()) <= 0)
+                        || (e.price().min() == null && !Boolean.FALSE.equals(f.includeUnknownPrice())))
                 .filter(e -> !f.hasGeoFilter() || (e.venue().lat() != null && e.venue().lng() != null
                         && haversine(f.lat(), f.lng(), e.venue().lat(), e.venue().lng()) <= f.radiusKm()))
                 .sorted((a, b) -> a.start().compareTo(b.start()))
+                .map(e -> new EventSearchResultDto(e, null, false))
                 .toList();
     }
 
