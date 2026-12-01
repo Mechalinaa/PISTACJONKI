@@ -10,10 +10,23 @@ import ProfilesPage from './pages/ProfilesPage'
 import SavedPage from './pages/SavedPage'
 import SettingsPage from './pages/SettingsPage'
 
+import { parseJoinPath, savePendingJoinCode } from './features/groups/utils/inviteCode'
+
 import './App.css'
 
+// Link zaproszenia /join/KOD: zapamiętujemy kod i otwieramy „Profile i grupy”
+function getInitialPage(): string {
+  const joinCode = parseJoinPath(window.location.pathname)
+  if (joinCode) {
+    savePendingJoinCode(joinCode)
+    window.history.replaceState(null, '', '/')
+    return 'Profile i grupy'
+  }
+  return 'Odkrywaj'
+}
+
 function App() {
-  const [activePage, setActivePage] = useState('Odkrywaj')
+  const [activePage, setActivePage] = useState(getInitialPage)
   const [accessibility, setAccessibility] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
 

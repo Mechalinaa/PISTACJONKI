@@ -1,0 +1,510 @@
+/*
+  Moduł PROFILE – karty profili, formularz, etykiety, zgoda, panel konta.
+  Kolory i zaokrąglenia z App.css; wspólne elementy w components/ui.css.
+*/
+
+/* ---------- ZAKŁADKI STRONY ---------- */
+
+.profiles-page-tabs {
+  margin-bottom: 26px;
+}
+
+.profiles-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+
+.profiles-dismiss {
+  margin-left: auto !important;
+  margin-top: 0 !important;
+}
+
+/* ---------- PANEL KONTA ---------- */
+
+.account-panel {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr auto;
+  align-items: center;
+  gap: 22px;
+}
+
+.account-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.account-main strong {
+  display: block;
+  font-size: 15px;
+}
+
+.account-main span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.account-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.account-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.account-consent .text-button {
+  padding: 0;
+}
+
+.account-consent-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #778078;
+}
+
+.account-consent-status.given {
+  color: var(--green-dark);
+}
+
+.account-consent-status small {
+  width: 100%;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11px;
+  padding-left: 23px;
+}
+
+.account-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ---------- KARTY PROFILI ---------- */
+
+.profiles-self {
+  max-width: 560px;
+}
+
+.profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.profile-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+}
+
+.profile-card.self {
+  border-color: #cbd9ca;
+  background: linear-gradient(180deg, #f6f9f4 0%, white 55%);
+}
+
+.profile-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.profile-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  display: grid;
+  place-items: center;
+  font-family: 'Manrope', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profile-avatar.self {
+  background: var(--green);
+  color: white;
+}
+
+.profile-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-card-title h3 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.profile-card-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.profile-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #4e5a50;
+}
+
+.profile-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-facts svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.profile-card-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.profile-card-label-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #a2aaa2;
+}
+
+.profile-note {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #687269;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.profile-visibility {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.profile-card-edit {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  padding: 13px 0 0;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- FORMULARZ PROFILU ---------- */
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.profile-form-section {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 16px;
+}
+
+.profile-form-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.profile-form-section h3 svg {
+  color: var(--green);
+}
+
+.profile-form-section > .ui-muted {
+  margin-bottom: 12px;
+}
+
+.profile-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding: 18px 0 14px;
+}
+
+.ui-loading.small {
+  min-height: 70px;
+}
+
+/* ---------- WYBÓR ETYKIET I JĘZYKÓW ---------- */
+
+.profile-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 14px;
+}
+
+.profile-label-section {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.profile-label-section legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.profile-label-section legend svg {
+  color: var(--green);
+}
+
+.profile-label-section.need legend svg {
+  color: #7a62a0;
+}
+
+.profile-label-section .ui-alert {
+  margin: 10px 0 0;
+}
+
+.profile-label-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.profile-label-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  border: 1px solid #e3e8e1;
+  background: white;
+  color: #5d685f;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.profile-label-option:hover {
+  border-color: #a9bea9;
+  color: var(--green-dark);
+}
+
+.profile-label-option.selected {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.need .profile-label-option.selected {
+  background: #7a62a0;
+  border-color: #7a62a0;
+}
+
+.profile-label-unmatchable {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.language-custom {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 300px;
+}
+
+.language-custom input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #e8ece7;
+  background: #fbfcfa;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.language-custom input:focus {
+  border-color: var(--green);
+}
+
+.language-custom .ui-button-outline {
+  padding: 9px 13px;
+}
+
+/* ---------- ZGODA NA DANE O ZDROWIU ---------- */
+
+.health-consent {
+  margin-top: 18px;
+  border: 1px solid #ddd3ec;
+  background: #faf8fd;
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-consent-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5e4a7d;
+  font-size: 14px;
+}
+
+.health-consent-text {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #4e5a50;
+}
+
+.health-consent-text p {
+  margin: 0 0 6px;
+}
+
+.health-consent-text ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.health-consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.health-consent .submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- DOSTĘPNOŚĆ ---------- */
+
+.app.accessible .profile-facts,
+.app.accessible .profile-label-option,
+.app.accessible .health-consent-text,
+.app.accessible .account-main span {
+  font-size: 15px;
+}
+
+/* ---------- RESPONSYWNOŚĆ ---------- */
+
+@media (max-width: 1000px) {
+  .account-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .account-actions {
+    grid-column: span 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .account-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .account-actions {
+    grid-column: auto;
+  }
+
+  .account-actions button {
+    flex: 1;
+  }
+
+  .profile-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-form-footer {
+    flex-direction: column-reverse;
+  }
+
+  .profile-form-footer button {
+    width: 100%;
+  }
+
+  .ui-section-heading .submit-button {
+    width: 100%;
+  }
+}
