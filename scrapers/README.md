@@ -556,6 +556,66 @@ spotkanie autorskie, warsztaty „KONIEC ZAPISÓW”, wykład z „bezpłatnym b
 
 ---
 
+## Słownik miejsc (OpenStreetMap): `indoor` i dostępność
+
+Źródła prawie nie podają `indoor` (GAK 0/28, Trojmiasto.pl 7/502) ani dostępności, a wydarzenia odbywają się w
+miejscach, o których wiadomo, czym są. `data/venues.json` to słownik miejsc z **OpenStreetMap** (każdy wpis ma link
+do obiektu OSM); krok wzbogacania w `cli.py` uzupełnia nim pola, których źródło wydarzenia nie podaje.
+
+```bash
+python -m scrapers.venues build -v      # data/events_*.json → data/venues.json (Nominatim, 1 zapytanie/s, cache)
+python -m scrapers.venues build --offline   # tylko z cache (.cache/osm_venues.json)
+python -m scrapers.venues report        # raport: wpisy, przykłady z linkami OSM, miejsca bez dopasowania
+python -m scrapers.gak --no-venues …    # adapter bez wzbogacania
+```
+
+### Zasady
+- **Uzupełniamy tylko `null`.** Wartość ze źródła wydarzenia ma zawsze pierwszeństwo i nigdy nie jest nadpisywana.
+- **Nie zgadujemy** z nazwy ani kategorii wydarzenia (koncert bywa w plenerze) – tylko fakt o miejscu z tagów OSM.
+- **Brak pewnego dopasowania = brak wpisu** (lepiej mniej, ale pewnie). Bez LLM, tylko reguły poniżej.
+- **Ślad pochodzenia** w `tags` wydarzenia (backend zapisuje `tags` bez zmian, więc ślad przeżywa import):
+  `venue:indoor:osm`, `venue:wheelchair:osm`, `venue:accessibleToilet:osm` – to pole pochodzi z OSM, nie ze źródła;
+  `osm:<typ>/<id>` – obiekt, z którego pochodzi (`https://www.openstreetmap.org/<typ>/<id>`).
+- Wydarzenia `isOnline: true` pomijamy. `stepFree`, `elevator`, `inductionLoop` **nie** są wyprowadzane (OSM nie mówi tego wprost).
+
+### Reguły (`scrapers/core/venues.py`: `INDOOR_TRUE`, `INDOOR_FALSE`, `derive`)
+| Pole | Tag OSM | Wynik |
+|---|---|---|
+| `indoor` | `amenity` ∈ {cinema, theatre, arts_centre, library, community_centre, concert_hall, nightclub, events_venue, exhibition_centre, social_centre, restaurant, cafe, pub, bar}, `tourism` ∈ {museum, gallery}, `shop=mall`, `building` ∈ {church, cathedral, school, university, civic, sports_hall}, `leisure` ∈ {sports_hall, fitness_centre} | `true` |
+| `indoor` | `leisure` ∈ {park, garden, playground, pitch}, `natural=beach`, dowolne `highway=*`, `place=square` | `false` |
+| `indoor` | tagi z obu grup (sprzeczne) albo żadna reguła | `null` |
+| `accessibility.wheelchair` | `wheelchair=yes` / `no` / `limited` lub brak | `true` / `false` / `null` |
+| `accessibility.accessibleToilet` | `toilets:wheelchair=yes` / `no` / inne lub brak | `true` / `false` / `null` |
+
+### Budowa słownika (`scrapers/venues/build.py`)
+1. Unikalne miejsca z `data/events_*.json`: klucz = znormalizowana nazwa (małe litery, bez polskich znaków,
+   dopisków w nawiasach i interpunkcji) + znormalizowany adres; kolejność wg liczby wydarzeń. Miejsca bez
+   współrzędnych są pomijane (trafiają do `unmatched`).
+2. Kandydaci z **Nominatim** (`extratags=1`, `namedetails=1`): `/search` po nazwie i po każdym jej nieogólnym słowie
+   w oknie ±300 m wokół punktu (`viewbox`, `bounded=1`) + `/reverse` w punkcie. Tagi kandydata = klasa główna
+   (`amenity=theatre`) + `extratags`.
+   *Dlaczego nie Overpass:* `nwr(around:80)[name]` byłby naturalny (wszystkie obiekty w promieniu z pełnymi tagami),
+   ale serwery Overpass były z naszego środowiska nieosiągalne; Nominatim jest już używany przez `core/geocode.py`.
+3. Dopasowanie: nazwa zgodna (`name`, `name:pl`, `alt_name`, `short_name`, `official_name`; zbiory słów równe albo
+   jeden zawiera drugi, a wspólne słowa obejmują co najmniej jedno nieogólne – „Klub ŻAK” ↔ „Klub Żak”,
+   „GAK. Winda” ↔ „Winda”, ale nie „Kino X” ↔ „Kino Y”) **i** obiekt ≤ 100 m od punktu (odległość do bboxa obiektu,
+   bo adres duże budynki geokoduje przy innym wejściu – np. Filharmonia ~85 m).
+   Ulice, place, dzielnice (`highway`, `place`, `boundary`, `landuse`) pasują tylko przy **identycznej** nazwie
+   i bez numeru domu w nazwie miejsca („Długi Targ” tak; „Wajdeloty 12A”, „GCSW Piwna”, „GAK Stacja Orunia” nie –
+   to budynek przy ulicy / w dzielnicy, nie ulica). Przystanki (`public_transport`, `highway=bus_stop`, stacje) – nigdy.
+4. Wygrywa najlepsza zgodność nazwy; przy remisie kilku obiektów (np. „Helios Forum Gdańsk”: kino Helios i galeria
+   Forum) wynik ma tylko pola, w których wszystkie się zgadzają, reszta `null`; brak zgodnych pól → brak wpisu.
+5. Wpis: `key` (nazwa, adres, lat/lng), `venue` (oryginał), `osm` (typ, id, URL, nazwa, użyte tagi, odległość),
+   `osmAlso` (pozostałe obiekty remisu), `match`, `result` (`indoor`, `wheelchair`, `accessibleToilet`, `rules`),
+   `fetchedAt`. `unmatched` – miejsca bez wpisu z powodem.
+
+### Wzbogacanie (`scrapers/core/venues.py: enrich`, krok w `cli.py` po geokodowaniu)
+Dopasowanie wydarzenia do wpisu: ta sama znormalizowana nazwa i adres **albo** zgodna nazwa (także z nazwą OSM)
+i ≤ 80 m od punktu wpisu. Działa automatycznie dla każdego adaptera (nowe źródło nie musi nic dodawać).
+`--report` pokazuje, ile pól uzupełniono; `--no-venues` wyłącza krok.
+
+---
+
 ## Testy
 ```bash
 pytest scrapers -q

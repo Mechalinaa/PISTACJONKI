@@ -1,0 +1,818 @@
+{
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=wajdeloty 12a&viewbox=18.603438,54.384791,18.612692,54.379401": {
+  "fetched": "2026-12-01T22:12:25+01:00",
+  "data": [
+   {
+    "place_id": 174651381,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 6192227766,
+    "lat": "54.3820625",
+    "lon": "18.6080731",
+    "category": "leisure",
+    "type": "fitness_centre",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "leisure",
+    "name": "Joga Park",
+    "display_name": "Joga Park, 12A, Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-437, Polska",
+    "extratags": {
+     "email": "kontakt@studiojogapark.pl",
+     "phone": "+48 58 344 5674",
+     "sport": "yoga",
+     "website": "https://studiojogapark.pl/",
+     "opening_hours": "Mo-Fr 06:30-22:00; Sa 08:00-15:30; Su 09:00-14:15,17:00-21:00",
+     "check_date:opening_hours": "2026-06-01"
+    },
+    "namedetails": {
+     "name": "Joga Park"
+    },
+    "boundingbox": [
+     "54.3820125",
+     "54.3821125",
+     "18.6080231",
+     "18.6081231"
+    ]
+   },
+   {
+    "place_id": 174760868,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 6192227768,
+    "lat": "54.3820960",
+    "lon": "18.6080645",
+    "category": "shop",
+    "type": "massage",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "shop",
+    "name": "Zen Spa body&health",
+    "display_name": "Zen Spa body&health, 12A, Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-437, Polska",
+    "extratags": {
+     "email": "rezerwacje.zen.spa@gmail.com",
+     "website": "https://www.spa-zen.pl/",
+     "payment:cash": "yes",
+     "opening_hours": "Mo-Fr 06:30-22:00; Sa 08:30-15:30; Su 09:00-13:00",
+     "payment:debit_cards": "yes",
+     "opening_hours:signed": "no",
+     "check_date:opening_hours": "2026-06-01"
+    },
+    "namedetails": {
+     "name": "Zen Spa body&health"
+    },
+    "boundingbox": [
+     "54.3820460",
+     "54.3821460",
+     "18.6080145",
+     "18.6081145"
+    ]
+   }
+  ]
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=wajdeloty&viewbox=18.603438,54.384791,18.612692,54.379401": {
+  "fetched": "2026-12-01T22:12:25+01:00",
+  "data": [
+   {
+    "place_id": 175354360,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 224779155,
+    "lat": "54.3814623",
+    "lon": "18.6079864",
+    "category": "highway",
+    "type": "unclassified",
+    "place_rank": 26,
+    "importance": 0.053409203479056956,
+    "addresstype": "unclassified",
+    "name": "Wajdeloty",
+    "display_name": "Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-245, Polska",
+    "extratags": {
+     "lit": "yes",
+     "lanes": "1",
+     "oneway": "yes",
+     "surface": "sett",
+     "maxspeed": "30",
+     "parking:both": "no",
+     "sidewalk:both": "separate",
+     "cycleway:right": "no",
+     "oneway:bicycle": "no",
+     "name:etymology:wikidata": "Q118406072"
+    },
+    "namedetails": {
+     "name": "Wajdeloty",
+     "name:pl": "Wajdeloty",
+     "old_name:de": "Marienstraße"
+    },
+    "boundingbox": [
+     "54.3814139",
+     "54.3814981",
+     "18.6073809",
+     "18.6085928"
+    ]
+   },
+   {
+    "place_id": 174210601,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1097117464,
+    "lat": "54.3817024",
+    "lon": "18.6109384",
+    "category": "highway",
+    "type": "residential",
+    "place_rank": 26,
+    "importance": 0.053409203479056956,
+    "addresstype": "residential",
+    "name": "Wajdeloty",
+    "display_name": "Wajdeloty, Brunów, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-437, Polska",
+    "extratags": {
+     "lit": "yes",
+     "lanes": "1",
+     "oneway": "yes",
+     "bicycle": "yes",
+     "surface": "sett",
+     "maxspeed": "30",
+     "parking:left": "no",
+     "cycleway:both": "no",
+     "parking:right": "street_side",
+     "sidewalk:both": "separate",
+     "oneway:bicycle": "no",
+     "sidewalk:both:surface": "paving_stones",
+     "name:etymology:wikidata": "Q118406072",
+     "parking:right:orientation": "parallel"
+    },
+    "namedetails": {
+     "name": "Wajdeloty",
+     "name:pl": "Wajdeloty",
+     "old_name:de": "Marienstraße"
+    },
+    "boundingbox": [
+     "54.3816650",
+     "54.3817536",
+     "18.6104045",
+     "18.6114706"
+    ]
+   },
+   {
+    "place_id": 174164205,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 206500542,
+    "lat": "54.3815350",
+    "lon": "18.6089627",
+    "category": "highway",
+    "type": "residential",
+    "place_rank": 26,
+    "importance": 0.053409203479056956,
+    "addresstype": "residential",
+    "name": "Wajdeloty",
+    "display_name": "Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-245, Polska",
+    "extratags": {
+     "lit": "yes",
+     "lanes": "1",
+     "oneway": "yes",
+     "surface": "sett",
+     "maxspeed": "30",
+     "check_date": "2022-09-22",
+     "parking:both": "no",
+     "cycleway:both": "no",
+     "sidewalk:both": "separate",
+     "oneway:bicycle": "no",
+     "sidewalk:both:surface": "paving_stones",
+     "name:etymology:wikidata": "Q118406072"
+    },
+    "namedetails": {
+     "name": "Wajdeloty",
+     "name:pl": "Wajdeloty",
+     "old_name:de": "Marienstraße"
+    },
+    "boundingbox": [
+     "54.3814981",
+     "54.3815950",
+     "18.6085928",
+     "18.6093287"
+    ]
+   },
+   {
+    "place_id": 174524746,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1082298561,
+    "lat": "54.3816310",
+    "lon": "18.6097252",
+    "category": "highway",
+    "type": "residential",
+    "place_rank": 26,
+    "importance": 0.053409203479056956,
+    "addresstype": "residential",
+    "name": "Wajdeloty",
+    "display_name": "Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-437, Polska",
+    "extratags": {
+     "lit": "yes",
+     "lanes": "1",
+     "oneway": "yes",
+     "bicycle": "yes",
+     "surface": "sett",
+     "maxspeed": "30",
+     "parking:left": "street_side",
+     "cycleway:both": "no",
+     "parking:right": "no",
+     "sidewalk:both": "separate",
+     "oneway:bicycle": "no",
+     "sidewalk:both:surface": "paving_stones",
+     "name:etymology:wikidata": "Q118406072",
+     "parking:left:orientation": "parallel"
+    },
+    "namedetails": {
+     "name": "Wajdeloty",
+     "name:pl": "Wajdeloty",
+     "old_name:de": "Marienstraße"
+    },
+    "boundingbox": [
+     "54.3815950",
+     "54.3816669",
+     "18.6093287",
+     "18.6101217"
+    ]
+   }
+  ]
+ },
+ "reverse?extratags=1&format=jsonv2&lat=54.382096&lon=18.608065&namedetails=1&zoom=18": {
+  "fetched": "2026-12-01T22:12:27+01:00",
+  "data": {
+   "place_id": 174788032,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 13392728188,
+   "lat": "54.3819543",
+   "lon": "18.6083733",
+   "category": "healthcare",
+   "type": "laboratory",
+   "place_rank": 30,
+   "importance": 7.58701457236136e-05,
+   "addresstype": "healthcare",
+   "name": "Diagnosteo",
+   "display_name": "Diagnosteo, 12, Wajdeloty, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-452, Polska",
+   "address": {
+    "healthcare": "Diagnosteo",
+    "house_number": "12",
+    "road": "Wajdeloty",
+    "neighbourhood": "Kuźniczki",
+    "suburb": "Wrzeszcz Dolny",
+    "city_district": "Gdańsk",
+    "city": "Gdańsk",
+    "state": "województwo pomorskie",
+    "ISO3166-2-lvl4": "PL-22",
+    "postcode": "80-452",
+    "country": "Polska",
+    "country_code": "pl"
+   },
+   "extratags": {
+    "check_date": "2026-06-23",
+    "opening_hours:signed": "no",
+    "check_date:opening_hours": "2026-06-23"
+   },
+   "namedetails": {
+    "name": "Diagnosteo"
+   },
+   "boundingbox": [
+    "54.3819043",
+    "54.3820043",
+    "18.6083233",
+    "18.6084233"
+   ]
+  }
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=filharmonia baltycka&viewbox=18.656986,54.355419,18.666234,54.350029": {
+  "fetched": "2026-12-01T22:10:56+01:00",
+  "data": [
+   {
+    "place_id": 174090373,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 67810598,
+    "lat": "54.3524770",
+    "lon": "18.6597030",
+    "category": "amenity",
+    "type": "theatre",
+    "place_rank": 30,
+    "importance": 0.4044608463281665,
+    "addresstype": "amenity",
+    "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+    "display_name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+    "extratags": {
+     "ref:nid": "886 z 30.12.1983",
+     "website": "https://www.filharmonia.gda.pl/",
+     "building": "yes",
+     "heritage": "2",
+     "historic": "power_plant",
+     "wikidata": "Q805784",
+     "wikipedia": "pl:Filharmonia Bałtycka",
+     "wheelchair": "yes",
+     "roof:colour": "firebrick",
+     "roof:material": "roof_tiles",
+     "theatre:genre": "philharmonic",
+     "building:colour": "firebrick",
+     "building:material": "brick",
+     "heritage:operator": "nid"
+    },
+    "namedetails": {
+     "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:de": "Baltische Philharmonie",
+     "name:en": "Polish Baltic Philharmonic",
+     "name:pl": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:uk": "Польська Балтійська філармонія імені Фридерика Шопена"
+    },
+    "boundingbox": [
+     "54.3521972",
+     "54.3527545",
+     "18.6591166",
+     "18.6603010"
+    ]
+   }
+  ]
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=filharmonia&viewbox=18.656986,54.355419,18.666234,54.350029": {
+  "fetched": "2026-12-01T22:10:57+01:00",
+  "data": [
+   {
+    "place_id": 174090373,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 67810598,
+    "lat": "54.3524770",
+    "lon": "18.6597030",
+    "category": "amenity",
+    "type": "theatre",
+    "place_rank": 30,
+    "importance": 0.4044608463281665,
+    "addresstype": "amenity",
+    "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+    "display_name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+    "extratags": {
+     "ref:nid": "886 z 30.12.1983",
+     "website": "https://www.filharmonia.gda.pl/",
+     "building": "yes",
+     "heritage": "2",
+     "historic": "power_plant",
+     "wikidata": "Q805784",
+     "wikipedia": "pl:Filharmonia Bałtycka",
+     "wheelchair": "yes",
+     "roof:colour": "firebrick",
+     "roof:material": "roof_tiles",
+     "theatre:genre": "philharmonic",
+     "building:colour": "firebrick",
+     "building:material": "brick",
+     "heritage:operator": "nid"
+    },
+    "namedetails": {
+     "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:de": "Baltische Philharmonie",
+     "name:en": "Polish Baltic Philharmonic",
+     "name:pl": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:uk": "Польська Балтійська філармонія імені Фридерика Шопена"
+    },
+    "boundingbox": [
+     "54.3521972",
+     "54.3527545",
+     "18.6591166",
+     "18.6603010"
+    ]
+   },
+   {
+    "place_id": 174924337,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 4960386505,
+    "lat": "54.3525536",
+    "lon": "18.6592695",
+    "category": "amenity",
+    "type": "restaurant",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "amenity",
+    "name": "Restauracja Filharmonia",
+    "display_name": "Restauracja Filharmonia, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+    "extratags": {
+     "wheelchair": "yes"
+    },
+    "namedetails": {
+     "name": "Restauracja Filharmonia"
+    },
+    "boundingbox": [
+     "54.3525036",
+     "54.3526036",
+     "18.6592195",
+     "18.6593195"
+    ]
+   }
+  ]
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=baltycka&viewbox=18.656986,54.355419,18.666234,54.350029": {
+  "fetched": "2026-12-01T22:10:58+01:00",
+  "data": [
+   {
+    "place_id": 176819047,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 67810598,
+    "lat": "54.3524770",
+    "lon": "18.6597030",
+    "category": "amenity",
+    "type": "theatre",
+    "place_rank": 30,
+    "importance": 0.4044608463281665,
+    "addresstype": "amenity",
+    "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+    "display_name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+    "extratags": {
+     "ref:nid": "886 z 30.12.1983",
+     "website": "https://www.filharmonia.gda.pl/",
+     "building": "yes",
+     "heritage": "2",
+     "historic": "power_plant",
+     "wikidata": "Q805784",
+     "wikipedia": "pl:Filharmonia Bałtycka",
+     "wheelchair": "yes",
+     "roof:colour": "firebrick",
+     "roof:material": "roof_tiles",
+     "theatre:genre": "philharmonic",
+     "building:colour": "firebrick",
+     "building:material": "brick",
+     "heritage:operator": "nid"
+    },
+    "namedetails": {
+     "name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:de": "Baltische Philharmonie",
+     "name:en": "Polish Baltic Philharmonic",
+     "name:pl": "Polska Filharmonia Bałtycka im. Fryderyka Chopina",
+     "name:uk": "Польська Балтійська філармонія імені Фридерика Шопена"
+    },
+    "boundingbox": [
+     "54.3521972",
+     "54.3527545",
+     "18.6591166",
+     "18.6603010"
+    ]
+   }
+  ]
+ },
+ "reverse?extratags=1&format=jsonv2&lat=54.352724&lon=18.661610&namedetails=1&zoom=18": {
+  "fetched": "2026-12-01T22:10:59+01:00",
+  "data": {
+   "place_id": 417830423,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 176327993,
+   "lat": "54.3527237",
+   "lon": "18.6616097",
+   "category": "tourism",
+   "type": "attraction",
+   "place_rank": 30,
+   "importance": 7.58701457236136e-05,
+   "addresstype": "tourism",
+   "name": "AmberSky Gdańsk - Koło Widokowe",
+   "display_name": "AmberSky Gdańsk - Koło Widokowe, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+   "address": {
+    "tourism": "AmberSky Gdańsk - Koło Widokowe",
+    "house_number": "1",
+    "road": "Ołowianka",
+    "neighbourhood": "Zamczysko",
+    "quarter": "Ołowianka",
+    "suburb": "Śródmieście",
+    "city_district": "Gdańsk",
+    "city": "Gdańsk",
+    "state": "województwo pomorskie",
+    "ISO3166-2-lvl4": "PL-22",
+    "postcode": "80-751",
+    "country": "Polska",
+    "country_code": "pl"
+   },
+   "extratags": {
+    "fee": "yes",
+    "email": "gdansk@ambersky.pl",
+    "phone": "+48 666 378 980",
+    "landuse": "commercial",
+    "website": "http://www.ambersky.pl",
+    "attraction": "big_wheel",
+    "contact:facebook": "https://facebook.com/AmberSkykolowidokowe/"
+   },
+   "namedetails": {
+    "name": "AmberSky Gdańsk - Koło Widokowe",
+    "name:en": "Ferris wheel",
+    "name:pl": "AmberSky Gdańsk - Koło Widokowe",
+    "name:ru": "Колесо обозрения"
+   },
+   "boundingbox": [
+    "54.3525318",
+    "54.3529216",
+    "18.6612228",
+    "18.6620519"
+   ]
+  }
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=hevelianum&viewbox=18.636150,54.359823,18.645400,54.354433": {
+  "fetched": "2026-12-01T22:11:01+01:00",
+  "data": [
+   {
+    "place_id": 174670625,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 4394419589,
+    "lat": "54.3564109",
+    "lon": "18.6388477",
+    "category": "tourism",
+    "type": "museum",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "tourism",
+    "name": "Hevelianum",
+    "display_name": "Hevelianum, Reduta Miejska, Grodzisko, Nowe Ogrody, Śródmieście, Gdańsk, województwo pomorskie, 80-802, Polska",
+    "extratags": {
+     "fee": "yes",
+     "wheelchair": "yes",
+     "contact:phone": "+48 58 7423352",
+     "opening_hours": "Tu-Fr 08:00-16:00; Sa-Su 10:00-18:00",
+     "contact:website": "http://www.hevelianum.pl"
+    },
+    "namedetails": {
+     "name": "Hevelianum",
+     "name:pl": "Hevelianum",
+     "alt_name": "Centrum Hevelianum",
+     "old_name": "Centrum Hewelianum"
+    },
+    "boundingbox": [
+     "54.3563609",
+     "54.3564609",
+     "18.6387977",
+     "18.6388977"
+    ]
+   }
+  ]
+ },
+ "reverse?extratags=1&format=jsonv2&lat=54.357128&lon=18.640775&namedetails=1&zoom=18": {
+  "fetched": "2026-12-01T22:11:02+01:00",
+  "data": {
+   "place_id": 173421551,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 97335909,
+   "lat": "54.3571280",
+   "lon": "18.6407750",
+   "category": "building",
+   "type": "office",
+   "place_rank": 30,
+   "importance": 7.58701457236136e-05,
+   "addresstype": "building",
+   "name": "",
+   "display_name": "6, Gradowa, Grodzisko, Nowe Ogrody, Śródmieście, Gdańsk, województwo pomorskie, 80-802, Polska",
+   "address": {
+    "house_number": "6",
+    "road": "Gradowa",
+    "neighbourhood": "Grodzisko",
+    "quarter": "Nowe Ogrody",
+    "suburb": "Śródmieście",
+    "city_district": "Gdańsk",
+    "city": "Gdańsk",
+    "state": "województwo pomorskie",
+    "ISO3166-2-lvl4": "PL-22",
+    "postcode": "80-802",
+    "country": "Polska",
+    "country_code": "pl"
+   },
+   "extratags": {
+    "building:levels": "3"
+   },
+   "namedetails": null,
+   "boundingbox": [
+    "54.3570360",
+    "54.3571980",
+    "18.6406270",
+    "18.6409240"
+   ]
+  }
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=helios forum gdansk&viewbox=18.639443,54.353283,18.648691,54.347893": {
+  "fetched": "2026-12-01T22:11:03+01:00",
+  "data": []
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=helios&viewbox=18.639443,54.353283,18.648691,54.347893": {
+  "fetched": "2026-12-01T22:11:04+01:00",
+  "data": [
+   {
+    "place_id": 174732664,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 5643246760,
+    "lat": "54.3484765",
+    "lon": "18.6439981",
+    "category": "amenity",
+    "type": "cinema",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "amenity",
+    "name": "Helios",
+    "display_name": "Helios, Nowe Podwale Grodzkie, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+    "extratags": {
+     "level": "2",
+     "brand:wikidata": "Q5705879",
+     "brand:wikipedia": "pl:Helios (sieć kin)"
+    },
+    "namedetails": {
+     "name": "Helios",
+     "brand": "Helios",
+     "name:pl": "Helios"
+    },
+    "boundingbox": [
+     "54.3484265",
+     "54.3485265",
+     "18.6439481",
+     "18.6440481"
+    ]
+   }
+  ]
+ },
+ "search?bounded=1&extratags=1&format=jsonv2&limit=10&namedetails=1&q=forum&viewbox=18.639443,54.353283,18.648691,54.347893": {
+  "fetched": "2026-12-01T22:11:05+01:00",
+  "data": [
+   {
+    "place_id": 173832090,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 569238861,
+    "lat": "54.3488736",
+    "lon": "18.6433810",
+    "category": "shop",
+    "type": "mall",
+    "place_rank": 30,
+    "importance": 0.348606766793213,
+    "addresstype": "shop",
+    "name": "Forum Gdańsk",
+    "display_name": "Forum Gdańsk, 7, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+    "extratags": {
+     "email": "info@forumgdansk.pl",
+     "level": "-1;0;1;2;3",
+     "phone": "+48 58 732 61 20",
+     "height": "23",
+     "website": "https://forumgdansk.pl",
+     "building": "mall",
+     "wikidata": "Q65164240",
+     "wikipedia": "pl:Forum Gdańsk",
+     "description": "Położona w rejonie starówki jasna, przestronna nowoczesna galeria handlowa ze sklepami światowych marek i ok. 20 restauracjami.",
+     "opening_hours": "Mo-Su 09:00-21:00",
+     "building:levels": "3",
+     "building:levels:underground": "1"
+    },
+    "namedetails": {
+     "name": "Forum Gdańsk",
+     "name:pl": "Forum Gdańsk",
+     "alt_name": "Galeria Forum Gdańsk"
+    },
+    "boundingbox": [
+     "54.3484069",
+     "54.3500640",
+     "18.6427886",
+     "18.6440056"
+    ]
+   },
+   {
+    "place_id": 173433374,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1377285747,
+    "lat": "54.3497945",
+    "lon": "18.6424206",
+    "category": "highway",
+    "type": "track",
+    "place_rank": 26,
+    "importance": 0.053409203479056956,
+    "addresstype": "track",
+    "name": "Backrooms Forum",
+    "display_name": "Backrooms Forum, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+    "extratags": {
+     "layer": "-1",
+     "tunnel": "yes",
+     "surface": "sand",
+     "tracktype": "grade5",
+     "wheelchair": "no"
+    },
+    "namedetails": {
+     "loc_name": "Backrooms Forum"
+    },
+    "boundingbox": [
+     "54.3482880",
+     "54.3513985",
+     "18.6423481",
+     "18.6430012"
+    ]
+   },
+   {
+    "place_id": 173652116,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 11987226992,
+    "lat": "54.3499651",
+    "lon": "18.6444498",
+    "category": "tourism",
+    "type": "artwork",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "tourism",
+    "name": "Lew na fasadzie Forum",
+    "display_name": "Lew na fasadzie Forum, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+    "extratags": {
+     "material": "steel",
+     "artist_name": "Tomasz Górnicki",
+     "artwork_type": "sculpture"
+    },
+    "namedetails": {
+     "name": "Lew na fasadzie Forum"
+    },
+    "boundingbox": [
+     "54.3499151",
+     "54.3500151",
+     "18.6443998",
+     "18.6444998"
+    ]
+   },
+   {
+    "place_id": 173645298,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 11987226993,
+    "lat": "54.3502030",
+    "lon": "18.6443330",
+    "category": "tourism",
+    "type": "artwork",
+    "place_rank": 30,
+    "importance": 7.58701457236136e-05,
+    "addresstype": "tourism",
+    "name": "Łuk w Forum",
+    "display_name": "Łuk w Forum, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+    "extratags": {
+     "level": "0",
+     "material": "metal",
+     "artwork_type": "sculpture"
+    },
+    "namedetails": {
+     "name": "Łuk w Forum"
+    },
+    "boundingbox": [
+     "54.3501530",
+     "54.3502530",
+     "18.6442830",
+     "18.6443830"
+    ]
+   }
+  ]
+ },
+ "reverse?extratags=1&format=jsonv2&lat=54.350588&lon=18.644067&namedetails=1&zoom=18": {
+  "fetched": "2026-12-01T22:11:06+01:00",
+  "data": {
+   "place_id": 175004550,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 9332840481,
+   "lat": "54.3505875",
+   "lon": "18.6440673",
+   "category": "amenity",
+   "type": "doctors",
+   "place_rank": 30,
+   "importance": 7.58701457236136e-05,
+   "addresstype": "amenity",
+   "name": "Medicover",
+   "display_name": "Medicover, 7, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+   "address": {
+    "amenity": "Medicover",
+    "house_number": "7",
+    "road": "Targ Sienny",
+    "neighbourhood": "Piaskownia",
+    "quarter": "Biskupia Górka",
+    "suburb": "Śródmieście",
+    "city_district": "Gdańsk",
+    "city": "Gdańsk",
+    "state": "województwo pomorskie",
+    "ISO3166-2-lvl4": "PL-22",
+    "postcode": "80-806",
+    "country": "Polska",
+    "country_code": "pl"
+   },
+   "extratags": {
+    "phone": "+48 500 900 500",
+    "website": "https://www.medicover.pl/placowki/centrum-medicover-gdansk-forum,8363,d,1022",
+    "check_date": "2025-04-03",
+    "opening_hours": "Mo-Fr 07:30-20:00; Sa 08:00-14:00"
+   },
+   "namedetails": {
+    "name": "Medicover",
+    "name:pl": "Medicover",
+    "alt_name": "Centrum Medicover - Gdańsk Forum"
+   },
+   "boundingbox": [
+    "54.3505375",
+    "54.3506375",
+    "18.6440173",
+    "18.6441173"
+   ]
+  }
+ }
+}

@@ -24,6 +24,7 @@ from .geocode import Geocoder
 from .http import REPO_ROOT, CachedHttp
 from .push import PushError, load_config, prepare_payload, push
 from .report import diff_payloads, events_table, quality_report
+from .venues import enrich as enrich_venues
 
 log = logging.getLogger("scrapers")
 
@@ -74,6 +75,8 @@ def parse_args(argv: list[str] | None, prog: str) -> argparse.Namespace:
     g.add_argument("--refresh", action="store_true", help="ignoruj cache przy czytaniu (zapisuje świeże)")
     g.add_argument("--cache-max-age", type=float, default=6.0, metavar="H", help="ważność cache w godzinach (domyślnie 6)")
     g.add_argument("--no-geocode", action="store_true", help="bez geokodowania (lat/lng = null)")
+    g.add_argument("--no-venues", action="store_true",
+                   help="bez słownika miejsc OSM (data/venues.json): indoor/wheelchair/accessibleToilet tylko ze źródła")
 
     g = p.add_argument_group("backend")
     g.add_argument("--push", action="store_true", help="wyślij wynik do POST {BACKEND_URL}/api/admin/events/import")
@@ -261,6 +264,12 @@ def main(adapter_factory: Callable[..., BaseAdapter], argv: list[str] | None = N
         n = geocoder.apply(result.events, result.geo_queries)
         log.info("geokodowanie: %d/%d eventów ze współrzędnymi (%d nowych zapytań)", n, len(result.events), geocoder.misses)
 
+    venue_stats = None
+    if not a.no_venues and result.events:
+        # po geokodowaniu (dopasowanie po współrzędnych); uzupełnia tylko pola null, ślad w tags
+        venue_stats = enrich_venues(result.events)
+        log.info("%s", venue_stats.summary())
+
     payload = result.to_payload()
     out = a.out
     if a.push and not out:
@@ -274,6 +283,8 @@ def main(adapter_factory: Callable[..., BaseAdapter], argv: list[str] | None = N
         _err(events_table(result.events))
     if a.report:
         _err(quality_report(result))
+        if venue_stats:
+            _err(venue_stats.summary())
         s = http.stats
         _err(f"\nHTTP: {s.requests} zapytań, {s.cache_hits} z cache, {s.errors} błędów, "
              f"{s.bytes / 1024:.0f} KiB; czas całkowity {time.monotonic() - t0:.1f}s")
