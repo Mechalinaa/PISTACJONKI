@@ -1,0 +1,300 @@
+"""Normalizacja GAK: lata dla dat z listy, wystąpienia, adresy, grupy, placówki."""
+from datetime import date, datetime
+
+import pytest
+
+from scrapers.core.event import TZ
+from scrapers.core.pl import parse_time_text
+from scrapers.gak.normalize import (
+    booking_url, build_occurrences, geocode_query, normalize, organizer_from_logo, parse_audience,
+    parse_venue, resolve_card_dates,
+)
+from scrapers.gak.parse import parse_event_page, parse_list_page, url_key
+
+from .conftest import read_fixture
+
+FETCHED = datetime(2026, 12, 1, 12, 0, tzinfo=TZ)
+
+
+def collect():
+    issues = []
+    return issues, lambda kind, msg: issues.append((kind, msg))
+
+
+def card(shape, parts, text="x"):
+    return {"shape": shape, "parts": parts, "text": text}
+
+
+# --- lata ------------------------------------------------------------------
+def test_range_across_new_year_anchored_by_detail_date():
+    _, warn = collect()
+    shape, dates = resolve_card_dates(card("range", [(5, 11), (3, 1)]), date(2026, 11, 5), (2026, 12), warn)
+    assert shape == "range"
+    assert dates == [date(2026, 11, 5), date(2027, 1, 3)]
+
+
+def test_range_year_from_listing_month_when_no_detail():
+    _, warn = collect()
+    # lista styczeń 2027, wydarzenie od listopada → listopad 2026
+    assert resolve_card_dates(card("range", [(26, 11), (28, 2)]), None, (2027, 1), warn)[1] == [
+        date(2026, 11, 26), date(2027, 2, 28)]
+    # lista grudzień 2026, zakres styczeń–grudzień → 2026
+    assert resolve_card_dates(card("range", [(28, 1), (31, 12)]), None, (2026, 12), warn)[1] == [
+        date(2026, 1, 28), date(2026, 12, 31)]
+
+
+def test_date_list_rolls_over_year():
+    _, warn = collect()
+    shape, dates = resolve_card_dates(card("list", [(14, 12), (28, 12), (11, 1)]), date(2026, 12, 14), None, warn)
+    assert shape == "list"
+    assert dates == [date(2026, 12, 14), date(2026, 12, 28), date(2027, 1, 11)]
+
+
+def test_detail_date_mismatch_warns_and_uses_listing_month():
+    issues, warn = collect()
+    _, dates = resolve_card_dates(card("single", [(5, 12)]), date(2026, 12, 6), (2026, 12), warn)
+    assert dates == [date(2026, 12, 5)]
+    assert issues and issues[0][0] == "date-mismatch"
+
+
+def test_no_card_falls_back_to_detail_date():
+    _, warn = collect()
+    assert resolve_card_dates(None, date(2026, 1, 28), None, warn) == ("single", [date(2026, 1, 28)])
+
+
+def test_unknown_everything():
+    _, warn = collect()
+    assert resolve_card_dates(card("unknown", []), None, None, warn) == ("unknown", [])
+
+
+# --- wystąpienia ------------------------------------------------------------
+def test_weekly_rule_expands_only_matching_weekdays():
+    _, warn = collect()
+    occ = build_occurrences("range", [date(2026, 12, 1), date(2026, 12, 15)], parse_time_text("środy 15:30"), warn)
+    assert [o.start.isoformat() for o in occ] == ["2026-12-02T15:30:00+01:00", "2026-12-09T15:30:00+01:00"]
+    assert all(o.time_known for o in occ)
+
+
+def test_range_with_plain_time_is_one_untimed_event():
+    _, warn = collect()
+    occ = build_occurrences("range", [date(2026, 3, 4), date(2026, 12, 16)], parse_time_text("18:00-20:00"), warn)
+    assert len(occ) == 1
+    o = occ[0]
+    assert not o.time_known
+    assert o.start.isoformat() == "2026-03-04T00:00:00+01:00"
+    assert o.end.isoformat() == "2026-12-16T23:59:00+01:00"
+    assert o.id_suffix is None
+
+
+def test_vernissage_on_range():
+    _, warn = collect()
+    occ = build_occurrences("range", [date(2026, 11, 5), date(2027, 1, 3)], parse_time_text("wernisaż 18:00"), warn)
+    assert len(occ) == 2
+    assert occ[0].start.isoformat() == "2026-11-05T18:00:00+01:00" and occ[0].time_known
+    assert occ[0].title_suffix == " – wernisaż"
+    assert not occ[1].time_known and occ[1].end.date() == date(2027, 1, 3)
+
+
+def test_multiple_sessions_same_day_get_time_suffix():
+    _, warn = collect()
+    occ = build_occurrences("single", [date(2026, 12, 14)], parse_time_text("17:30–18:30 oraz 19:00–20:00"), warn)
+    assert [o.id_suffix for o in occ] == ["2026-12-14-1730", "2026-12-14-1900"]
+    assert occ[1].end.isoformat() == "2026-12-14T20:00:00+01:00"
+
+
+def test_per_date_times_pair_with_listed_dates():
+    _, warn = collect()
+    occ = build_occurrences("list", [date(2026, 10, 24), date(2026, 10, 27)], parse_time_text("14:45 | 18:00"), warn)
+    assert [o.start.isoformat() for o in occ] == ["2026-10-24T14:45:00+02:00", "2026-10-27T18:00:00+01:00"]
+
+
+def test_per_date_count_mismatch_is_not_guessed():
+    issues, warn = collect()
+    occ = build_occurrences("list", [date(2026, 10, 24), date(2026, 10, 27), date(2026, 10, 30)],
+                            parse_time_text("14:45 | 18:00"), warn)
+    assert all(not o.time_known for o in occ) and len(occ) == 3 and issues
+
+
+def test_weekly_rule_on_wrong_weekday_is_not_guessed():
+    issues, warn = collect()
+    occ = build_occurrences("single", [date(2026, 12, 3)], parse_time_text("środy 15:30"), warn)  # czwartek
+    assert len(occ) == 1 and not occ[0].time_known
+    assert occ[0].start.isoformat() == "2026-12-03T00:00:00+01:00"
+    assert issues
+
+
+def test_summer_time_offset():
+    _, warn = collect()
+    occ = build_occurrences("single", [date(2026, 7, 1)], parse_time_text("18:00"), warn)
+    assert occ[0].start.isoformat() == "2026-07-01T18:00:00+02:00"
+
+
+# --- adres / venue ----------------------------------------------------------
+@pytest.mark.parametrize("address,name,district,geo", [
+    ("GAK. Plama, ul. Pilotów 11, Gdańsk-Zaspa", "GAK Plama", "Zaspa", "Pilotów 11, Zaspa, Gdańsk"),
+    ("Orunia, Dworcowa 9", "GAK Stacja Orunia", "Orunia", "Dworcowa 9, Orunia, Gdańsk"),
+    ("Gama GAK, ul. Starowiejska 15/16", "GAK Gama", "Letnica", "Starowiejska 15/16, Letnica, Gdańsk"),
+    ("Park Oruński, Nowiny 2B", "Park Oruński", "Orunia", "Nowiny 2B, Orunia, Gdańsk"),
+    ("Stryjewskiego 25, Stogi", "GAK Dom Sztuki", "Stogi", "Stryjewskiego 25, Stogi, Gdańsk"),
+    ("ul. Starowiejska 15/16 [wejście od Uczniowskiej 10], Letnica", "GAK Gama", "Letnica",
+     "Starowiejska 15/16, Letnica, Gdańsk"),
+    ("Dom Literatury, ul. Długa 35, Gdańsk", "Dom Literatury", None, "Długa 35, Gdańsk"),
+    ("Stara Wędzarnia, Nadwiślańska 79, Wyspa Sobieszewska", "Stara Wędzarnia", "Wyspa Sobieszewska",
+     "Nadwiślańska 79, Wyspa Sobieszewska, Gdańsk"),
+])
+def test_parse_venue(address, name, district, geo):
+    _, warn = collect()
+    venue, q = parse_venue(address, warn)
+    assert (venue.name, venue.district, q) == (name, district, geo)
+    assert venue.address == address  # oryginał zostaje
+
+
+@pytest.mark.parametrize("address", [
+    "GAK Plama, GAK Gama, GAK Winda",
+    "domy kultury GAK: Zaspa, Orunia, Wrzeszcz, Brzeźno, Letnica, Stogi",
+])
+def test_multi_venue_is_not_geocoded(address):
+    _, warn = collect()
+    venue, q = parse_venue(address, warn)
+    assert venue.name == address and venue.district is None and q is None
+
+
+def test_geocode_query_strips_prefixes():
+    assert geocode_query("ul. Racławicka 17 (wejście od Klonowicza)", "Wrzeszcz") == "Racławicka 17, Wrzeszcz, Gdańsk"
+    assert geocode_query("al. Grunwaldzka 5", None) == "aleja Grunwaldzka 5, Gdańsk"
+    assert geocode_query(None, "Zaspa") is None
+
+
+def test_audience_with_source_typos():
+    issues, warn = collect()
+    groups, unknown = parse_audience("Dzieci , Famillijne , Młodzież , osoby g/Głuche , Kosmici", warn)
+    assert groups == ["dzieci", "rodziny", "mlodziez", "gluchi"]
+    assert unknown == ["Kosmici"] and issues
+
+
+@pytest.mark.parametrize("logo,expected", [
+    ("plama-full-logo.svg", "GAK Plama"),
+    ("gakplama-full-logo.svg", "GAK Plama"),
+    ("gamaplamawinda-full-logo.svg", "GAK Gama, GAK Plama, GAK Winda"),
+    ("stacjaoruniazdolnaorunia-full-logo.svg", "GAK Stacja Orunia"),
+    ("domsztukistudiogak-full-logo.svg", "GAK Dom Sztuki, GAK Studio"),
+    ("wilnowgdańsku-full-logo.svg", None),
+    (None, None),
+])
+def test_organizer_from_logo(logo, expected):
+    assert organizer_from_logo(logo) == expected
+
+
+def test_booking_url_only_when_unambiguous():
+    assert booking_url([{"href": "https://forms.gle/abc"}, {"href": "mailto:x@gak.gda.pl"}]) == "https://forms.gle/abc"
+    assert booking_url([{"href": "https://forms.office.com/e/a"}, {"href": "https://forms.office.com/e/b"}]) is None
+    assert booking_url([{"href": "https://gak.gda.pl/inne/"}]) is None
+
+
+# --- całe wydarzenia z fixtures -------------------------------------------
+def _card_for(url):
+    cards = {url_key(c["url"]): c for c in parse_list_page(read_fixture("list_2026-12.html"))["cards"]}
+    return cards[url_key(url)]
+
+
+def run(fixture, window=None):
+    issues, warn = collect()
+    d = parse_event_page(read_fixture(fixture))
+    events, geo = normalize(d, _card_for(d["url"]), FETCHED, warn, (2026, 12), window)
+    return events, issues
+
+
+def test_zdolna_orunia_weekly_series_in_window():
+    events, _ = run("event_dolacz-do-zdolnej-oruni_saved.html", (date(2026, 12, 1), date(2026, 12, 14)))
+    assert [e.id for e in events] == ["gak-29563-2026-12-02", "gak-29563-2026-12-09"]
+    e = events[0]
+    assert e.start == "2026-12-02T15:30:00+01:00" and e.timeKnown and e.end is None
+    assert e.seriesId == "gak-29563"
+    assert e.category == "spotkanie" and e.sourceCategory == "spotkanie"
+    assert e.price.isFree is True and e.price.min == 0 and e.price.raw == "bezpłatny"
+    assert e.registrationRequired is None  # źródło nie mówi o zapisach
+    assert e.audience.groups == ["dorosli", "mlodziez", "seniorzy"] and e.audience.seniorFriendly is True
+    assert e.audience.familyFriendly is None
+    assert e.raw.timeText == "środy 15:30" and e.raw.dateText == "28 styczeń - 31 grudzień"
+    assert e.url == "https://gak.gda.pl/dolacz-do-zdolnej-oruni/"
+    assert e.languages == [] and e.indoor is None  # GAK tego nie podaje
+    assert not e.validate()
+
+
+def test_zdolna_orunia_whole_series_has_wednesdays_only():
+    events, _ = run("event_dolacz-do-zdolnej-oruni_saved.html")
+    assert len(events) == 49  # środy od 28.01.2026 do 30.12.2026
+    assert all(datetime.fromisoformat(e.start).weekday() == 2 for e in events)
+
+
+def test_piatki_z_klasyka_explicit_dates():
+    events, _ = run("event_piatki-z-klasyka.html")
+    assert [e.start for e in events] == [
+        "2026-09-04T18:00:00+02:00", "2026-10-02T18:00:00+02:00", "2026-10-09T18:00:00+02:00",
+        "2026-10-23T18:00:00+02:00", "2026-11-27T18:00:00+01:00", "2026-12-04T18:00:00+01:00"]
+    assert {e.seriesId for e in events} == {"gak-32529"}
+    assert events[0].registrationRequired is True
+    assert events[0].category == "muzyka"
+    assert events[0].venue.name == "GAK Scena Muzyczna"
+
+
+def test_zgielk_exhibition_with_vernissage_across_year():
+    events, _ = run("event_zgielk.html")
+    assert [(e.id, e.timeKnown) for e in events] == [("gak-33421-2026-11-05", True), ("gak-33421", False)]
+    assert events[0].title.endswith("– wernisaż")
+    assert events[1].end == "2027-01-03T23:59:00+01:00"
+    assert events[1].category == "wystawa"
+
+
+def test_window_keeps_spanning_exhibition_but_not_past_vernissage():
+    events, _ = run("event_zgielk.html", (date(2026, 12, 1), date(2026, 12, 7)))
+    assert [e.id for e in events] == ["gak-33421"]
+
+
+def test_pierniki_two_sessions():
+    events, _ = run("event_pierniki-w-plamie.html")
+    assert [(e.id, e.start, e.end) for e in events] == [
+        ("gak-33809-2026-12-14-1730", "2026-12-14T17:30:00+01:00", "2026-12-14T18:30:00+01:00"),
+        ("gak-33809-2026-12-14-1900", "2026-12-14T19:00:00+01:00", "2026-12-14T20:00:00+01:00")]
+    assert events[0].seriesId == "gak-33809"
+
+
+def test_mixed_price_and_booking():
+    events, _ = run("event_weekend-mikolajkowy.html")
+    (e,) = events
+    assert (e.price.min, e.price.max, e.price.isFree) == (0, 15, None)
+    assert e.category == "film" and e.sourceCategory == "kino"
+    assert e.bookingUrl and "bilety24.pl" in e.bookingUrl
+    assert e.accessibility.raw.startswith("Na zewnątrz budynku")
+    assert e.raw.timeText is None and not e.timeKnown
+
+
+def test_unparsed_time_is_reported():
+    events, issues = run("event_kultura-laczy.html")
+    assert len(events) == 1 and not events[0].timeKnown
+    assert events[0].raw.timeText == "różne godziny"
+    assert ("time-unparsed", "nierozpoznana godzina 'różne godziny' → timeKnown=false") in issues
+
+
+def test_paid_single_event():
+    events, _ = run("event_bursztyn.html")
+    (e,) = events
+    assert e.price.min == 10 and e.price.isFree is False and e.price.raw == "bilety 10 zł"
+    assert e.timeKnown and e.start.endswith("18:00:00+01:00")
+
+
+def test_online_event():
+    events, _ = run("event_radio-stogi.html")
+    assert all(e.isOnline is True for e in events)
+    assert all(e.category == "inne" and e.sourceCategory == "online" for e in events)
+
+
+def test_kino_per_date_times_from_october_list():
+    issues, warn = collect()
+    d = parse_event_page(read_fixture("event_kino-kaszpirowski.html"))
+    cards = {url_key(c["url"]): c for c in parse_list_page(read_fixture("list_2026-10.html"))["cards"]}
+    events, _ = normalize(d, cards[url_key(d["url"])], FETCHED, warn, (2026, 10))
+    assert [(e.start, e.timeKnown) for e in events] == [
+        ("2026-10-24T14:45:00+02:00", True), ("2026-10-27T18:00:00+01:00", True)]
+    assert events[0].price.min == 15 and events[0].category == "film"
+    assert not issues

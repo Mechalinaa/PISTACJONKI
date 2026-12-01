@@ -12,7 +12,7 @@ Frontend dla `null` pokazuje „brak danych”.
 | `id` | string | tak | `<źródło>-<id w źródle>`, np. `gak-1234` |
 | `title` | string | tak | Nazwa wydarzenia |
 | `description` | string \| null | nie | Krótki opis ze źródła |
-| `category` | enum | tak | `muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, inne` |
+| `category` | enum | tak | `muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura, inne` |
 | `tags` | string[] | tak (może być `[]`) | Wolne tagi, np. `dzieci`, `senior`, `obcokrajowcy`, `plener` |
 | `start` | ISO 8601 z offsetem | tak | `2026-12-01T19:00:00+01:00` |
 | `end` | ISO 8601 \| null | nie | `null` = nieznany koniec (planner przyjmuje domyślny czas trwania) |
@@ -34,6 +34,29 @@ Frontend dla `null` pokazuje „brak danych”.
 | `source.name` / `source.url` | string | tak | Instytucja i strona źródła |
 | `url` | string | tak | **Link do konkretnego wydarzenia** (jury to sprawdza) |
 | `fetchedAt` | ISO 8601 | tak | Kiedy pobraliśmy dane |
+| `timeKnown` | bool | tak | `false` = źródło podaje tylko datę; `start` ma wtedy godzinę `00:00`, a planner/UI **nie może** traktować jej jako godziny rozpoczęcia |
+| `seriesId` | string \| null | nie | Wspólne id dla wystąpień cyklicznego wydarzenia (np. „środy 15:30”) – każde wystąpienie to osobny `Event` |
+| `raw.dateText` / `raw.timeText` | string \| null | nie | Oryginalny tekst daty i godziny ze źródła (do debugowania i pokazania „źródło mówi: …”) |
+| `sourceCategory` | string \| null | nie | Oryginalna kategoria ze źródła (przed mapowaniem na `category`) |
+| `organizer` | string \| null | nie | Placówka/oddział, np. „Stacja Orunia” |
+| `imageUrl` | string \| null | nie | Obrazek ze źródła (UI) |
+| `isOnline` | bool \| null | nie | Wydarzenie online – planner pomija dojazd |
+| `audience.groups` | string[] | tak (może być `[]`) | Znormalizowane grupy: `dzieci, mlodziez, dorosli, seniorzy, rodziny, gluchi` |
+| `accessibility.signLanguage` | bool \| null | nie | Tłumaczenie na PJM / wydarzenie dla osób g/Głuchych |
+| `accessibility.raw` | string \| null | nie | Oryginalny tekst o dostępności ze źródła |
+| `bookingUrl` | string \| null | nie | Link do zapisów / biletów podany przez źródło (formularz, bilety24). `null`, gdy brak albo gdy strona podaje kilka różnych linków |
+
+## Zmiany v2 (po analizie GAK)
+Wszystkie nowe pola są **opcjonalne i addytywne** – istniejący mock dalej jest poprawny.
+- Wydarzenia cykliczne / wielomiesięczne (GAK: „28 styczeń – 31 grudzień”, „środy 15:30”) → rozwijamy w osobne wystąpienia z tym samym `seriesId`, tylko gdy reguła jest jednoznaczna. Gdy nie jest – jedno `Event` z `timeKnown: false` i oryginalnym tekstem w `raw`.
+- Dodane `category` w enumie: `taniec`, `literatura`, `kino` mapujemy na `film`, `online` to flaga `isOnline`, nie kategoria.
+
+## Zmiany v3 (scraper GAK)
+Addytywne, opcjonalne – backend ignoruje nieznane pola, mock dalej poprawny.
+- **Nowe pole `bookingUrl`** – GAK przy większości wydarzeń „bezpłatny, zapisy” / „bilety” podaje w opisie link do formularza lub bilety24. Bez niego agent może tylko powiedzieć „trzeba się zapisać”, a nie „zapisz się tutaj”. Wypełniane tylko, gdy strona podaje dokładnie jeden taki link.
+- **Wydarzenia wielodniowe bez jednoznacznej godziny** (wystawy, cykle „04 marzec – 16 grudzień” z samą godziną bez dni tygodnia): jedno `Event` z `timeKnown: false`, `start` = pierwszy dzień `00:00`, `end` = ostatni dzień `23:59`. Dzięki temu `GET /api/events?from&to` (filtr „trwa w oknie”) pokazuje wystawę każdego dnia. `id` takiego wydarzenia nie ma sufiksu daty (`gak-33421`), pojedyncze wystąpienia mają (`gak-29563-2026-12-02`, przy kilku godzinach jednego dnia także `-1730`).
+- **Wernisaż** (`godzina: „wernisaż 18:00”` przy zakresie dat) → dodatkowe `Event` w dniu otwarcia z tytułem „… – wernisaż”, wspólne `seriesId` z wystawą.
+- `languages: []` = źródło nie podaje języka (GAK nigdzie go nie podaje). Nie wpisujemy domyślnie `pl`.
 
 ## Scenariusze pokryte przez mock (dzień: wt 2026-12-01, sobota: 2026-12-05)
 - **Zaspa, 12–20, 50 zł, muzyka + ruch** → mock-001, 002/010, 003

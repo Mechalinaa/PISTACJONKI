@@ -1,2 +1,14 @@
 zadanie/
 .DS_Store
+prompts/
+
+
+# scrapery
+.venv/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+.env.example
+
