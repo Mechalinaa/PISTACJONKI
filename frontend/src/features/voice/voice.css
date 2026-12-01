@@ -507,9 +507,10 @@
 
 /* ---------- MAPA W PANELU (components/map) ---------- */
 
+/* Panel siedzi w SideDrawer (420px) – z mapą poszerzamy cały drawer, nie sam panel */
 @media (min-width: 701px) {
-  .voice-panel:has(.voice-map) {
-    width: 440px;
+  .side-drawer.voice-drawer:has(.voice-map) {
+    width: min(480px, 100vw);
   }
 }
 
