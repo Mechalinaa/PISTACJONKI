@@ -24,6 +24,7 @@ Wszystkie endpointy wydarzeń są publiczne (bez logowania).
 - **`timeKnown: false`** = źródło podaje tylko datę. Godzina w `start` (00:00) **nie jest** godziną rozpoczęcia – nie pokazuj jej i nie planuj wg niej. Oryginalny tekst jest w `raw.dateText` / `raw.timeText`.
 - **`languages: []`** = źródło nie podaje języka (nie „bez języka”).
 - **Każdy wynik ma pole `fallback`.** Jeśli `true`, to **nie** są wydarzenia z dat, o które pytano – patrz [§3](#3-zastępstwo-fallback--gdy-w-podanych-datach-nic-nie-ma).
+- **Wyszukiwanie zwraca każde wydarzenie raz.** To samo wydarzenie bywa opublikowane kilka razy (GAK na swojej stronie i trojmiasto.pl, albo trojmiasto pod dwoma ogłoszeniami). Backend po każdym imporcie oznacza kopie i `GET /api/events` pokazuje tylko wydarzenie główne – ze źródła pierwotnego (GAK przed trojmiasto.pl), a przy remisie z pełniejszymi danymi. Kopie dalej działają pod `GET /api/events/{id}` (patrz [§5](#5-get-apieventsid)). Ten sam tytuł w innym miejscu albo o innej godzinie to **osobne** wydarzenie (np. ten sam film w dwóch kinach).
 - Daty w odpowiedzi są w strefie `Europe/Warsaw` z offsetem, np. `2026-12-01T18:00:00+01:00`.
 
 ---
@@ -132,6 +133,8 @@ Datę dnia zastępczego bierz z pola `start` (dla `timeKnown: false` – tylko d
 ## 5. `GET /api/events/{id}`
 
 Jedno wydarzenie **dokładnie wg EVENT_SCHEMA.md** – **bez** `distanceKm` i `fallback` (te pola zależą od wyszukiwania). `404`, gdy nie ma takiego id.
+
+Zwraca też wydarzenia ukryte w wyszukiwaniu jako kopie (§1) – zapamiętany wcześniej link czy id nie przestaje działać, gdy to samo wydarzenie pojawi się w innym źródle.
 
 ---
 

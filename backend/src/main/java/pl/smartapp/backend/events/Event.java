@@ -109,6 +109,15 @@ public class Event {
     @JdbcTypeCode(SqlTypes.JSON) // jsonb <-> record RawText (oryginalny tekst daty/godziny ze źródła)
     private RawText raw;
 
+    // ---- Duplikaty (migracja V6) ----
+
+    /**
+     * Id wydarzenia głównego, gdy to jest duplikat (to samo wydarzenie z innego ogłoszenia / źródła).
+     * null = wydarzenie główne albo unikalne. Nie przychodzi ze scrapera - ustawia je
+     * {@link EventDeduplicator} po imporcie, a wyszukiwanie pomija wiersze z wartością.
+     */
+    private String duplicateOf;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
