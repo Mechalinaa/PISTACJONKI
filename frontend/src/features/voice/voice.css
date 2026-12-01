@@ -504,3 +504,15 @@
     transition: none;
   }
 }
+
+/* ---------- MAPA W PANELU (components/map) ---------- */
+
+@media (min-width: 701px) {
+  .voice-panel:has(.voice-map) {
+    width: 440px;
+  }
+}
+
+.voice-map {
+  flex-shrink: 0;
+}
