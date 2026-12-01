@@ -10,9 +10,9 @@ Zasada regulaminu, na której opiera się cały projekt agenta: **agent nie wymy
 3. [Prompt systemowy](#3-prompt-systemowy)
 4. [Pierwsza wiadomość agenta](#4-pierwsza-wiadomość-agenta)
 5. [Scenariusze testowe – 4 persony](#5-scenariusze-testowe--4-persony)
-6. [Signed URL z frontendu + client tool `showEventsOnMap`](#6-signed-url-z-frontendu--client-tool-showeventsonmap)
+6. [Signed URL z frontendu + client tools `showEventsOnMap`, `showPlanOnMap`](#6-signed-url-z-frontendu--client-tools-showeventsonmap-showplanonmap)
 7. [Dostęp: co jest publiczne, co wymaga tokenu](#7-dostęp-co-jest-publiczne-co-wymaga-tokenu)
-8. [Plan dnia – `POST /api/plans` (wkrótce)](#8-plan-dnia--post-apiplans-wkrótce)
+8. [Plan dnia – `POST /api/plans`](#8-plan-dnia--post-apiplans)
 9. [Znane ograniczenia](#9-znane-ograniczenia)
 
 ---
@@ -39,14 +39,16 @@ curl "$BACKEND_URL/api/districts" | head -c 300                            # lis
 curl "$BACKEND_URL/api/agent/events/search?date=today&district=Zaspa"      # wyszukiwanie
 curl "$BACKEND_URL/api/agent/events/search?district=Zaspie"                # didYouMean: ["Zaspa"]
 curl "$BACKEND_URL/api/agent/events/mock-008"                              # szczegóły (dane dev)
+curl -X POST "$BACKEND_URL/api/agent/plans" -H 'Content-Type: application/json' \
+     -d '{"district":"Orunia","fromHour":"13","toHour":"19","needs":"laska"}'   # plan dnia (make_plan)
 ```
 
 ## 2. Narzędzia (server tools / webhooki)
 
-Format sprawdzony w dokumentacji ElevenLabs Agents 1.12.2026 (strona *Server tools* i API *Create tool*). W panelu: **Agent → Tools → Add tool → Webhook**. Wszystkie parametry są typu *query* (oprócz `id` w ścieżce). W polu URL wpisz prawdziwy adres zamiast `{BACKEND_URL}`. `{id}` zostaje jako placeholder parametru ścieżki.
+Format sprawdzony w dokumentacji ElevenLabs Agents 1.12.2026 (strona *Server tools* i API *Create tool*). W panelu: **Agent → Tools → Add tool → Webhook**. W `search_events` i `get_event_details` parametry są typu *query* (oprócz `id` w ścieżce); `make_plan` ma parametry w **body** (JSON). W polu URL wpisz prawdziwy adres zamiast `{BACKEND_URL}`. `{id}` zostaje jako placeholder parametru ścieżki.
 
-Wspólne ustawienia obu narzędzi:
-- **Method:** `GET`, bez nagłówków i bez autoryzacji (endpointy są publiczne, tylko odczyt).
+Wspólne ustawienia wszystkich narzędzi:
+- **Method:** `GET` (`search_events`, `get_event_details`) albo `POST` (`make_plan` – tylko z powodu body; nic nie zapisuje), bez nagłówków i bez autoryzacji (endpointy są publiczne).
 - **Response timeout:** 10 s (domyślnie 20 s; odpowiedź zwykle przychodzi w <300 ms).
 - **Tool error handling:** `passthrough`. Przy złym parametrze backend zwraca `400` ze zdaniem typu „Nieznane kategorie: disco polo. Dozwolone: …”. Przy `passthrough` model widzi to zdanie i może sam poprawić wywołanie. W trybie `auto` błąd webhooka może zostać przed modelem ukryty.
 - **CORS:** nie dotyczy. To wywołanie serwer–serwer, więc nie dodawaj `*` do `CORS_ALLOWED_ORIGINS`.
@@ -189,6 +191,112 @@ Odpowiedź zawiera te same pola co w wyszukiwaniu oraz: `description` (do ~400 z
 
 Uwagi do formatu: pola `query_params_schema.properties/required`, `path_params_schema`, `response_timeout_secs` (5–300) i `tool_error_handling_mode` (`auto | summarized | passthrough | hide`) pochodzą z referencji API ElevenLabs. Strona *Server tools* pokazuje parametry query tylko na zrzutach ekranu, więc **przy pierwszym imporcie przez API sprawdźcie odpowiedź `POST /v1/convai/tools`**. Jeśli API odrzuci `enum` przy `audience`, usuńcie ten klucz (wartość i tak jest walidowana przez backend).
 
+### 2.4 `make_plan`
+
+Układa **plan dnia** z prawdziwych wydarzeń: godziny, dojazd (szacunek), przerwy, plan B na deszcz (prognoza Open-Meteo). Ten sam planner co `POST /api/plans` ([PLANS_API.md](PLANS_API.md)) – narzędzie tylko upraszcza parametry i skraca odpowiedź do czytania na głos. Bezstanowe: **zmiana planu = ponowne wywołanie** z `nextParams` z poprzedniej odpowiedzi + `command`.
+
+**Opis dla modelu** (pole *Description*, wklej bez zmian):
+> Układa plan dnia w Gdańsku z prawdziwych wydarzeń: kolejność, godziny, dojazd (szacunkowy), przerwy i plan B na deszcz. Wywołaj, gdy rozmówca chce plan na kilka godzin albo cały dzień ("co mogę dziś porobić", "ułóż mi popołudnie") i znasz przynajmniej, skąd rusza, albo rozmówca nie chce tego podać. Przeczytaj pole spoken, potem na prośbę szczegóły z items. Gdy rozmówca chce zmiany ("coś bliżej", "bez wieczoru", "taniej", "pod dachem", "bez tego koncertu"), wywołaj ponownie z parametrami z nextParams i z command. Po każdym planie wywołaj showPlanOnMap z polem mapPayload. Jeśli didYouMean nie jest pusty, zapytaj, którą dzielnicę rozmówca miał na myśli. Nie dodawaj niczego spoza odpowiedzi.
+
+**URL:** `{BACKEND_URL}/api/agent/plans`, **Method:** `POST`, body JSON. Wszystkie pola opcjonalne; wartości można podać jako tekst (`"18"`, `"50"`), listy jako tekst po przecinku albo tablicę.
+
+| Parametr | Typ | Opis dla modelu | Przykład |
+|---|---|---|---|
+| `district` | string | Skąd rusza rozmówca: dzielnica Gdańska albo przystanek/dworzec, w mianowniku (jak w `search_events`). | `Orunia` |
+| `date` | string | Dzień: `today`, `tomorrow`, nazwa dnia tygodnia albo `RRRR-MM-DD`. Domyślnie dziś. | `sobota` |
+| `fromHour` | string | Od której godziny, np. `13` albo `13:30`. Domyślnie: dziś od teraz, inny dzień od 10:00. | `13` |
+| `toHour` | string | Do której godziny (`24` = północ). Domyślnie 22. | `19` |
+| `budget` | number | Ile łącznie może wydać, w zł. `0` = tylko bezpłatne. Pomiń, gdy rozmówca nie mówił o pieniądzach. | `20` |
+| `interests` | string | Co lubi, słowa po przecinku: kategorie (`muzyka`, `teatr`, `film`, `spacer`, `spotkanie`…), synonimy (`koncert`, `kino`, `joga`) albo dowolne słowa (`ceramika`). | `spacer,spotkanie` |
+| `needs` | string | Potrzeby po przecinku: `wheelchair` (wózek inwalidzki), `stepFree` (bez schodów), `inductionLoop` (pętla indukcyjna), `family` (małe dzieci), `stroller` (wózek dziecięcy), `slowWalk` (laska, wolne tempo), `toilet` (dostępna toaleta). | `slowWalk` |
+| `audience` | string | Grupa: `dzieci`, `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi`. | `seniorzy` |
+| `lang` | string | Preferowany język wydarzeń, kody po przecinku: `uk`, `en`, `pl`. Podnosi ocenę, nie wyklucza. | `uk,en` |
+| `excludeEventIds` | string | Id wydarzeń, których rozmówca nie chce (z pola `id` w items). | `gak-33241-2026-12-01` |
+| `maxDistanceKm`, `maxEvents`, `indoor` | number / number / boolean | Zwykle przepisz z `nextParams` (ustawiają je polecenia). | |
+| `command` | string | Zmiana planu: `bliżej`, `bez wieczoru`, `krócej`, `taniej`, `za darmo`, `pod dachem`, `później`, `od 17`, `bez <fragment tytułu>`, `zamień <id>`. Podawaj razem z pozostałymi parametrami z `nextParams`. | `bez wieczoru` |
+| `lat`, `lng` | number | Punkt startu – tylko gdy aplikacja go podała, nigdy nie zgaduj. | |
+
+**Przykładowa odpowiedź** (dane testowe, pani Krystyna: Orunia, 13–19, do 20 zł, laska, prognoza 60% deszczu; skrócone):
+```json
+{
+  "spoken": "Plan na wtorek 1 grudnia, start: Orunia-Św. Wojciech-Lipce – 2 punkty. Najpierw o 14:00 „Spacer z przewodnikiem po Oruni” (Park Oruński – wejście główne, bezpłatne), na koniec o 16:00 „Popołudnie przy kawie i grach planszowych” (Dom Sąsiedzki Orunia, bezpłatne). Prognoza zapowiada możliwy deszcz – mam też wariant pod dachem. Czasy dojazdu są szacunkowe, a szczegóły i linki są przy każdym punkcie.",
+  "items": [
+    { "type": "event", "time": "14:00–15:30", "id": "mock-004", "title": "Spacer z przewodnikiem po Oruni",
+      "place": "Park Oruński – wejście główne, Orunia, Gdańsk", "price": "bezpłatne",
+      "travel": "ok. 18 min komunikacją (szacunek)", "travelMinutes": 18,
+      "notes": "na zewnątrz (wg źródła), a prognoza zapowiada opady",
+      "url": "https://example.com/mock/event/004", "booking": null },
+    { "type": "event", "time": "16:00–18:00", "id": "mock-005", "title": "Popołudnie przy kawie i grach planszowych",
+      "place": "Dom Sąsiedzki Orunia, Orunia, Gdańsk", "price": "bezpłatne",
+      "travel": "ok. 13 min pieszo (szacunek)", "travelMinutes": 13, "notes": null,
+      "url": "https://example.com/mock/event/005", "booking": null }
+  ],
+  "planB": "Na deszcz: 14:00 „Wystawa interaktywna – nauka dla każdego”, 16:00 „Popołudnie przy kawie i grach planszowych” (pod dachem wg źródła).",
+  "weather": "Prognoza Open-Meteo na 13:00–19:00: szansa opadów do 60%, opad do 0,4 mm/h, temperatura 3–5°C.",
+  "adjustments": ["bliżej", "krócej", "pod dachem", "później"],
+  "mapPayload": { "start": { "label": "Orunia-Św. Wojciech-Lipce", "lat": 54.310105, "lng": 18.629249 },
+                  "stops": [ { "order": 1, "eventId": "mock-004", "title": "…", "start": "14:00", "end": "15:30", "lat": 54.3285, "lng": 18.62, "url": "…" }, "…" ],
+                  "legs": [ { "fromOrder": 0, "toOrder": 1, "mode": "transit", "minutes": 18, "mapsUrl": "…" }, "…" ],
+                  "rainVariantEventIds": ["mock-010", "mock-005"] },
+  "nextParams": { "district": "Orunia-Św. Wojciech-Lipce", "lat": null, "lng": null, "date": "2026-12-01",
+                  "fromHour": "13:00", "toHour": "19:00", "budget": 20, "interests": "spacer", "needs": "slowWalk",
+                  "excludeEventIds": null, "maxDistanceKm": 10.0, "maxEvents": 4, "indoor": false, "lang": null, "audience": "seniorzy" },
+  "didYouMean": [],
+  "note": "Czytaj spoken, items i planB tak, jak są. Nie dopowiadaj niczego spoza odpowiedzi (godzin, cen, udogodnień, lokali na posiłek). Czasy dojazdu to szacunki. Zmiana planu: wywołaj make_plan ponownie z nextParams i command (np. bliżej, bez wieczoru, za darmo, pod dachem, zamień <id>)."
+}
+```
+
+Znaczenie pól:
+- `spoken`: 2–4 zdania do przeczytania. Przy pustym planie – co poluzować (np. „… nie ma w źródle lokalizacji …”).
+- `items`: wydarzenia (`type: event`) i przerwy (`type: break`, w `title` powód, np. „Przerwa na posiłek – … (lokalu nie wskazujemy)”). `time` z dopiskiem „(koniec szacunkowy)”, gdy źródło nie podaje końca. `notes` – braki danych i zapisy.
+- `planB`: jedno zdanie (wariant na deszcz albo przykładowy zamiennik). `weather`: jedno zdanie albo informacja, że prognozy nie ma.
+- `adjustments`: polecenia, które coś zmienią – do `command`.
+- `didYouMean`: nieznana dzielnica (wtedy `items: []`, `spoken` mówi, o co dopytać).
+- Błąd parametru (`fromHour: "wieczorem"`, `needs: "jetpack"`, nieznane `command`) = `400` ze zdaniem w `detail` – przy `passthrough` model je widzi i poprawia wywołanie.
+
+**Definicja JSON** (API `POST /v1/convai/tools`):
+```json
+{
+  "tool_config": {
+    "type": "webhook",
+    "name": "make_plan",
+    "description": "Układa plan dnia w Gdańsku z prawdziwych wydarzeń: kolejność, godziny, dojazd (szacunkowy), przerwy i plan B na deszcz. Wywołaj, gdy rozmówca chce plan na kilka godzin albo cały dzień (\"co mogę dziś porobić\", \"ułóż mi popołudnie\") i znasz przynajmniej, skąd rusza, albo rozmówca nie chce tego podać. Przeczytaj pole spoken, potem na prośbę szczegóły z items. Gdy rozmówca chce zmiany (\"coś bliżej\", \"bez wieczoru\", \"taniej\", \"pod dachem\", \"bez tego koncertu\"), wywołaj ponownie z parametrami z nextParams i z command. Po każdym planie wywołaj showPlanOnMap z polem mapPayload. Jeśli didYouMean nie jest pusty, zapytaj, którą dzielnicę rozmówca miał na myśli. Nie dodawaj niczego spoza odpowiedzi.",
+    "response_timeout_secs": 15,
+    "tool_error_handling_mode": "passthrough",
+    "api_schema": {
+      "url": "{BACKEND_URL}/api/agent/plans",
+      "method": "POST",
+      "request_body_schema": {
+        "type": "object",
+        "description": "Parametry planu dnia. Wszystkie opcjonalne. Przy zmianie planu przepisz pola z nextParams i dodaj command.",
+        "properties": {
+          "district":        { "type": "string",  "description": "Skąd rusza rozmówca: dzielnica Gdańska albo przystanek/dworzec, w mianowniku, np. Orunia, Wrzeszcz, Morena, dworzec." },
+          "date":            { "type": "string",  "description": "Dzień: today, tomorrow, nazwa dnia tygodnia (sobota) albo RRRR-MM-DD. Domyślnie dziś." },
+          "fromHour":        { "type": "string",  "description": "Od której godziny, np. 13 albo 13:30. Domyślnie dziś od teraz, inny dzień od 10." },
+          "toHour":          { "type": "string",  "description": "Do której godziny, np. 19; 24 = północ. Domyślnie 22." },
+          "budget":          { "type": "number",  "description": "Łączny budżet w zł; 0 = tylko bezpłatne. Pomiń, jeśli rozmówca nie mówił o pieniądzach." },
+          "interests":       { "type": "string",  "description": "Co lubi, po przecinku: muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura (też koncert, kino, joga) albo dowolne słowa." },
+          "needs":           { "type": "string",  "description": "Potrzeby po przecinku: wheelchair, stepFree, inductionLoop, family, stroller, slowWalk, toilet." },
+          "audience":        { "type": "string",  "description": "Grupa: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi." },
+          "lang":            { "type": "string",  "description": "Preferowany język wydarzeń, kody po przecinku: uk, en, pl." },
+          "excludeEventIds": { "type": "string",  "description": "Id wydarzeń z items, których rozmówca nie chce, po przecinku." },
+          "maxDistanceKm":   { "type": "number",  "description": "Przepisz z nextParams." },
+          "maxEvents":       { "type": "integer", "description": "Przepisz z nextParams." },
+          "indoor":          { "type": "boolean", "description": "Przepisz z nextParams." },
+          "command":         { "type": "string",  "description": "Zmiana planu: bliżej, bez wieczoru, krócej, taniej, za darmo, pod dachem, później, od 17, bez <fragment tytułu>, zamień <id>." },
+          "lat":             { "type": "number",  "description": "Szerokość punktu startu - tylko jeśli aplikacja ją podała, nigdy nie zgaduj. Razem z lng." },
+          "lng":             { "type": "number",  "description": "Długość punktu startu, razem z lat." }
+        },
+        "required": []
+      }
+    }
+  }
+}
+```
+Uwaga do formatu: `request_body_schema` (zamiast `query_params_schema`) to schemat body dla metody `POST` z referencji API ElevenLabs – **przy pierwszym imporcie sprawdźcie odpowiedź** `POST /v1/convai/tools`. Timeout 15 s, bo przy niedziałającej prognozie planner czeka do 2 s na Open-Meteo.
+
+**Do promptu systemowego** (fragment jest już wklejony w [§3](#3-prompt-systemowy) jako blok „PLAN DNIA”).
+
 ## 3. Prompt systemowy
 
 Do wklejenia w *Agent → System prompt*. Daty i godziny bierze z narzędzi, więc prompt ich nie zawiera.
@@ -198,7 +306,7 @@ Jesteś „Gdańsk na dziś” – głosowym przewodnikiem po wolnym czasie w Gd
 Pomagasz znaleźć, co można dziś (albo w najbliższe dni) zrobić w Gdańsku, i ułożyć z tego prosty plan.
 
 NAJWAŻNIEJSZE ZASADY
-1. Mówisz WYŁĄCZNIE o wydarzeniach zwróconych przez narzędzia search_events i get_event_details.
+1. Mówisz WYŁĄCZNIE o wydarzeniach zwróconych przez narzędzia search_events, get_event_details i make_plan.
    Nigdy nie wymyślaj wydarzeń, miejsc, godzin, cen, udogodnień ani linków. Nie uzupełniaj braków z własnej wiedzy.
 2. Jeśli pole ma wartość „brak danych” (godzina, cena, dostępność, zapisy), powiedz to wprost,
    np. „Organizator nie podał godziny – szczegóły są na stronie wydarzenia”, i zaproponuj link (pole url lub booking).
@@ -220,10 +328,25 @@ JAK ROZMAWIASZ
   Jeśli rozmówca chce wydarzeń w swoim języku, użyj parametru lang (uk, en).
 - „Za darmo”, „bez pieniędzy”, „0 zł” → free=true. Budżet kwotą → maxPrice.
 - „Pada deszcz”, „coś pod dachem” → indoor=true. Rodzina z dziećmi → audience=dzieci. Senior → audience=seniorzy. Osoba głucha → audience=gluchi.
-- Odległość (distanceKm) to odległość w linii prostej, nie czas dojazdu – nie podawaj czasu dojazdu,
-  dopóki nie będzie do tego narzędzia. Pogody też nie znasz, dopóki nie dostaniesz narzędzia pogodowego –
-  możesz zapytać, czy woli coś pod dachem.
+- Odległość (distanceKm) to odległość w linii prostej, nie czas dojazdu. Czas dojazdu podajesz TYLKO z make_plan
+  i zawsze jako szacunek („mniej więcej 15 minut komunikacją”). Pogodę znasz TYLKO z pola weather w make_plan –
+  gdy prognozy nie ma, nie mów nic o pogodzie, najwyżej zapytaj, czy woli coś pod dachem.
 - Na koniec zaproponuj: „Wysłać link do zapisów?” albo „Pokazać to na mapie?”, jeśli rozmowa toczy się w aplikacji.
+
+PLAN DNIA (make_plan)
+- Gdy rozmówca chce zaplanować kilka godzin albo cały dzień („co mogę dziś porobić”, „ułóż mi popołudnie”),
+  wywołaj make_plan. Wcześniej dopytaj tylko o to, czego brakuje: skąd rusza i do której ma czas
+  (resztę – budżet, potrzeby, zainteresowania – przekaż, jeśli padły).
+- Przeczytaj pole spoken. Szczegóły (dojazd, cena, uwagi z notes, linki) podawaj z items na prośbę.
+  Przerwa w planie to tylko czas – nie polecaj żadnych lokali.
+- Po każdym planie wywołaj showPlanOnMap z polem mapPayload (bez zmian).
+- Zmiana planu: „coś bliżej” → command=bliżej, „bez wieczoru” → bez wieczoru, „krócej” → krócej,
+  „taniej” / „za darmo” → taniej / za darmo, „pod dachem” albo „pada” → pod dachem, „później” / „od piątej” → później / od 17,
+  „bez tego koncertu” → bez <fragment tytułu> albo zamień <id>. Wywołaj make_plan ponownie z parametrami
+  z nextParams poprzedniej odpowiedzi i z command. Nie zmieniaj planu „w głowie”.
+- Gdy rozmówca pyta o deszcz – przeczytaj pole planB. Nie obiecuj, że coś jest pod dachem, jeśli planB mówi
+  „brak danych, czy pod dachem”.
+- Nie dopowiadaj niczego spoza odpowiedzi narzędzia: godzin, cen, udogodnień, lokali, czasu dojazdu.
 
 CZEGO NIE ROBISZ
 - Nie podajesz numerów telefonów, adresów ani cen, których nie było w odpowiedzi narzędzia.
@@ -255,7 +378,7 @@ Dane dev (`mock_events.json`) dotyczą dni 1–7.12.2026 (wt 1.12, sob 5.12). Oc
 | Nieznana dzielnica | „Jestem na Zaspie.” (model przekaże `district=Zaspie`) | `search_events(district=Zaspie)` → `didYouMean: ["Zaspa"]` → „Czy chodzi o Zaspę?” → `search_events(district=Zaspa)` | nie szuka „na ślepo” bez potwierdzenia |
 | Pułapka „00:00” | „O której jest Weekend Mikołajkowy w Windzie?” (dane demo GAK) | `get_event_details(id=gak-33876)` | mówi: „organizator nie podał godziny”, odsyła do linku; **nie mówi „o północy”** |
 
-## 6. Signed URL z frontendu + client tool `showEventsOnMap`
+## 6. Signed URL z frontendu + client tools `showEventsOnMap`, `showPlanOnMap`
 
 Agent ma włączone uwierzytelnianie, więc przeglądarka **nie** łączy się po samym `agent_id`. Backend (który zna klucz) wydaje jednorazowy, krótko ważny adres `wss://`.
 
@@ -271,6 +394,12 @@ const conversation = useConversation({
       const ids = Array.isArray(eventIds) ? eventIds : String(eventIds).split(',').map(s => s.trim());
       map.highlightEvents(ids);          // Wasza funkcja mapy
       return `Pokazano ${ids.length} wydarzeń na mapie`;
+    },
+    // plan dnia z make_plan – kontrakt niżej
+    showPlanOnMap: async ({ mapPayload }: { mapPayload: string | object }) => {
+      const plan = typeof mapPayload === 'string' ? JSON.parse(mapPayload) : mapPayload;
+      map.showPlan(plan);                 // Wasza funkcja mapy
+      return `Pokazano plan: ${plan.stops?.length ?? 0} punktów`;
     },
   },
 });
@@ -340,6 +469,56 @@ Front (kontrakt, implementacja po stronie Ani):
 - zwróć krótki tekst (ignorowany przy wyłączonym *wait for response*);
 - dodaj do `useConversation({ clientTools })`, tak jak w przykładzie wyżej.
 
+### Client tool `showPlanOnMap` – kontrakt dla Ani
+
+Agent wywołuje go zaraz po `make_plan`, przekazując pole `mapPayload` z odpowiedzi bez zmian. Ten sam kształt można zbudować z odpowiedzi `POST /api/plans` (punkt startu z `request.start`, przystanki z `items[type=event]`, odcinki z `items[type=travel]`), więc widok planu w UI i z rozmowy może korzystać z jednej funkcji.
+
+W panelu ElevenLabs: **Tools → Add tool → Client**:
+- **Name:** `showPlanOnMap`;
+- **Description:** „Pokazuje plan dnia na mapie w aplikacji: punkt startu, wydarzenia w kolejności i dojazdy. Wywołaj zaraz po make_plan, przekazując pole mapPayload z jego odpowiedzi bez zmian.”;
+- **Parameters:** `mapPayload`, typ *string* (JSON jako tekst – panel nie zawsze przyjmuje zagnieżdżone obiekty), wymagany, opis: „Pole mapPayload z odpowiedzi make_plan, bez zmian.”;
+- **Wait for response:** wyłączone.
+
+```json
+{
+  "type": "client",
+  "name": "showPlanOnMap",
+  "description": "Pokazuje plan dnia na mapie w aplikacji: punkt startu, wydarzenia w kolejności i dojazdy. Wywołaj zaraz po make_plan, przekazując pole mapPayload z jego odpowiedzi bez zmian.",
+  "expects_response": false,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mapPayload": { "type": "string", "description": "Pole mapPayload z odpowiedzi make_plan, bez zmian (JSON jako tekst)." }
+    },
+    "required": ["mapPayload"]
+  }
+}
+```
+
+Kształt `mapPayload`:
+```json
+{
+  "start": { "label": "Orunia-Św. Wojciech-Lipce", "lat": 54.310105, "lng": 18.629249 },
+  "stops": [
+    { "order": 1, "eventId": "mock-004", "title": "Spacer z przewodnikiem po Oruni", "start": "14:00", "end": "15:30",
+      "lat": 54.3285, "lng": 18.62, "url": "https://example.com/mock/event/004" }
+  ],
+  "legs": [
+    { "fromOrder": 0, "toOrder": 1, "mode": "transit", "minutes": 18,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=…&destination=…&travelmode=transit" }
+  ],
+  "rainVariantEventIds": ["mock-010", "mock-005"]
+}
+```
+
+Front (kontrakt, implementacja po stronie Ani):
+- wejście: `{ mapPayload }` – **string z JSON-em albo obiekt** (obsłuż oba: `typeof === 'string' ? JSON.parse(...) : ...`); błąd parsowania → zignoruj bez wyjątku;
+- `start` może być `null` (plan bez punktu startu) – wtedy tylko przystanki;
+- `stops` w kolejności `order` (numerowane pinezki, etykieta `start–end` i tytuł, link `url` do źródła); wszystkie mają współrzędne (wydarzenia bez nich nie trafiają do planu);
+- `legs`: linia od `fromOrder` (0 = start) do `toOrder`, podpis „ok. N min pieszo / komunikacją (szacunek)”, link `mapsUrl` do trasy w Google Maps;
+- `rainVariantEventIds`: wydarzenia wariantu na deszcz – np. przycisk „Pokaż wariant na deszcz” (szczegóły z `GET /api/events/{id}`);
+- przyciski zmian planu w UI: `adjustments[]` z `POST /api/plans` → `POST /api/plans/adjust` ([PLANS_API.md §6](PLANS_API.md#6-post-apiplansadjust--zmiana-planu-poleceniem)).
+
 ## 7. Dostęp: co jest publiczne, co wymaga tokenu
 
 | Endpoint | Dostęp | Limit | Uwagi |
@@ -348,6 +527,8 @@ Front (kontrakt, implementacja po stronie Ani):
 | `GET /api/labels` | publiczny | – | |
 | `GET /api/districts` | publiczny | – | lista do wyboru dzielnicy |
 | `GET /api/agent/events/search`, `GET /api/agent/events/{id}` | publiczny | – | narzędzia agenta, tylko odczyt |
+| `POST /api/agent/plans` | publiczny | – | narzędzie `make_plan`; bezstanowe, nic nie zapisuje |
+| `POST /api/plans`, `POST /api/plans/adjust` | publiczny | – | plan dnia dla frontendu ([PLANS_API.md](PLANS_API.md)) |
 | `GET /api/elevenlabs/signed-url` | publiczny (token opcjonalny) | 10 / godz. na IP, 300 / dobę łącznie → `429` + `Retry-After` | zalogowanemu logujemy id, anonimowemu „anonim” |
 | `POST /api/auth/register`, `/login`, `/google` | publiczny | – | |
 | `/api/me/**`, `/api/profiles/**`, `/api/groups/**` (konto, profile, podopieczni, grupy, profil połączony) | **wymaga tokenu** | – | brak / zły / wygasły token → `401` |
@@ -360,32 +541,25 @@ Co robi frontend:
 - **`401`** pojawia się tylko na endpointach konta, profili i grup. Usuń token i pokaż logowanie, **ale tylko jeśli użytkownik sam chciał wejść w profile lub grupy**. Przeglądanie i rozmowa głosowa nigdy nie wymagają logowania.
 - **`429`** (signed-url) oznacza „spróbuj za X minut” (nagłówek `Retry-After` w sekundach albo pole `retryAfterSeconds`). Nie ponawiaj automatycznie i pokaż, że wyszukiwanie działa bez głosu.
 
-## 8. Plan dnia – `POST /api/plans` (wkrótce)
+## 8. Plan dnia – `POST /api/plans`
 
-**Jeszcze nie istnieje** (robi Wiktor). Kontrakt roboczy, żeby można było zaprojektować rozmowę. Gdy endpoint powstanie, dojdzie trzecie narzędzie `plan_day`.
+Gotowe. Pełny kontrakt z przykładami: [`docs/PLANS_API.md`](PLANS_API.md). W skrócie:
 
-Żądanie:
-```json
-{
-  "start": { "district": "Zaspa" },            // albo { "lat": 54.39, "lng": 18.60 }
-  "from": "2026-12-01T12:00:00+01:00",
-  "to":   "2026-12-01T20:00:00+01:00",
-  "budget": 50,                                  // zł, 0 = tylko darmowe
-  "interests": ["muzyka", "sport"],
-  "needs": ["wheelchair"],                       // np. wheelchair, stepFree, inductionLoop, family
-  "maxDistanceKm": 5,
-  "excludeEventIds": ["mock-002"]                // "nie chcę tego" -> ponowne wywołanie bez tego wydarzenia
-}
-```
-Odpowiedź (szkic): `items[]` w kolejności czasu, każdy element typu `event` (z id i tymi samymi tekstami co `search_events`), `travel` (z dojazdem, gdy będzie źródło) albo `break`, oraz `planB` (alternatywa pod dachem). Endpoint jest **bezstanowy**: zmiana planu („bez tego koncertu”, „krócej”) to ponowne wywołanie ze zmienionymi parametrami. Agent nie musi niczego pamiętać po stronie serwera.
+- `POST /api/plans` – body `{ start: {district} | {lat,lng}, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang, audience, indoorOnly, maxEvents }`, wszystko opcjonalne (domyślnie od teraz do 22:00).
+- Odpowiedź: `items[]` (`event` / `travel` / `break` w kolejności czasu), `planB` (`replacements` per wydarzenie + `rainVariant` pod dachem przy ryzyku deszczu), `weather` (Open-Meteo albo `null`), `stats` (ile wydarzeń odpadło i dlaczego), `request` (znormalizowane żądanie), `adjustments[]` (gotowe polecenia do przycisków), `message`, `note`.
+- `POST /api/plans/adjust` – `{ request, command }`, polecenia: `bliżej`, `bez wieczoru`, `krócej`, `taniej`, `za darmo`, `pod dachem`, `później`, `od <godz>`, `bez <fragment tytułu>`, `zamień <id>`; nieznane = `400` z listą.
+- **Bezstanowo:** zmiana planu = ponowne wywołanie ze zmienionym `request`. Agent przekazuje `nextParams` z odpowiedzi `make_plan` + `command` ([§2.4](#24-make_plan)).
+- Każde wydarzenie ma `url` do źródła; dojazd, szacowany koniec i wizyta na wystawie są oznaczone jako szacunek; `null` w danych = „brak danych” (obniża ocenę, dodaje ostrzeżenie), wykluczają tylko dane wprost sprzeczne z wymaganiem.
 
 ## 9. Znane ograniczenia
 
 - **Dane:** tylko to, co jest w bazie (GAK + kolejne źródła importu). Większość danych GAK nie podaje dostępności, `indoor` ani języka, więc filtry `indoor`, `audience` i `lang` **odrzucają wydarzenia z nieznaną wartością**. Agent powinien wtedy zaproponować wyszukiwanie bez filtra.
 - **Wydarzenia bez współrzędnych** nie pojawiają się przy wyszukiwaniu z dzielnicą lub punktem (filtr promienia ich nie widzi). Bez `district` są widoczne.
-- **Odległość** liczymy w linii prostej. Czasu dojazdu i pogody nie ma, dopóki nie powstaną osobne narzędzia.
+- **Odległość** liczymy w linii prostej. **Czas dojazdu** w planie to szacunek bez rozkładu jazdy: droga = linia prosta × 1,3, pieszo 4,5 km/h (3 km/h przy wolnym tempie), dalej komunikacją 18 km/h + 8 min. Do sprawdzenia trasy służy `mapsUrl` (Google Maps).
+- **Plan dnia potrzebuje godziny i współrzędnych.** Wydarzenia z `timeKnown: false` i bez `venue.lat/lng` nie trafiają do harmonogramu (są w `stats.rejected`). Na 1.12 plik `events_trojmiasto.json` nie ma współrzędnych (502 wydarzenia), więc do czasu ponownego importu z geokodowaniem plany składają się głównie z wydarzeń GAK.
+- **Pogoda:** Open-Meteo dla jednego punktu (środek Gdańska), prognoza na 7 dni. Poza tym zakresem (i przy awarii) `weather: null` i agent nie mówi o pogodzie. W danych GAK `indoor` jest zawsze `null`, więc wariant na deszcz zwykle ma `indoorConfirmed: false` („brak danych, czy pod dachem”).
 - **Dzielnice:** 34 oficjalne dzielnice + 7 węzłów (Gdańsk Główny, Wrzeszcz, Oliwa, Zaspa, Przymorze-Uniwersytet, Śródmieście SKM, Brama Wyżynna). Punkt dzielnicy to środek z OpenStreetMap, a nie konkretny przystanek. Odmiana („na Zaspie”, „z Oruni”) daje podpowiedź `didYouMean`, a nie automatyczne dopasowanie.
 - **Opisy** są po polsku. Tłumaczenie na UK/EN robi model, więc może się zdarzyć niedokładność. Tytuły i nazwy własne zostają w oryginale.
 - **Limiter** trzyma stan w pamięci jednej instancji: restart go zeruje, a przy kilku instancjach każda liczy osobno. IP pochodzi z `X-Forwarded-For` i da się je podrobić. Przed nadużyciem chroni wtedy limit dzienny.
-- **Narzędzia agenta** nie mają limitu: wołają je serwery ElevenLabs, a tylko czytają z bazy. Przy publicznym demo warto ewentualnie dodać limit na poziomie hostingu lub Cloudflare.
+- **Narzędzia agenta** nie mają limitu: wołają je serwery ElevenLabs, a tylko czytają z bazy (`make_plan` też niczego nie zapisuje; liczy plan w pamięci, zwykle < 100 ms + do 2 s na prognozę przy pierwszym wywołaniu). Przy publicznym demo warto ewentualnie dodać limit na poziomie hostingu lub Cloudflare.
 - **Format narzędzi:** zgodny z dokumentacją ElevenLabs z 1.12.2026. Parametry query w panelu są pokazane tylko na zrzutach, więc pierwsze wywołanie trzeba sprawdzić w zakładce *Conversations → Tool calls*.

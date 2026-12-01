@@ -29,8 +29,8 @@ import java.util.List;
  *  - bezstanowo (bez sesji i ciasteczek), więc CSRF nie jest potrzebne;
  *  - logowanie = JWT backendu w nagłówku Authorization: Bearer (resource server, dekoder HS256 w auth/JwtConfig);
  *  - aplikacja działa bez logowania. Publiczne są: wydarzenia, słownik etykiet, dzielnice, narzędzia agenta
- *    głosowego (/api/agent/**, tylko odczyt), signed URL ElevenLabs (chroniony limiterem, nie logowaniem)
- *    i endpointy logowania;
+ *    głosowego (/api/agent/**, tylko odczyt), signed URL ElevenLabs (chroniony limiterem, nie logowaniem),
+ *    plan dnia (POST /api/plans, /api/plans/adjust, /api/agent/plans - bezstanowy) i endpointy logowania;
  *  - logowania wymagają tylko: konto (/api/me), profile, podopieczni, grupy i profil połączony;
  *  - /api/admin/** zablokowane - w etapie 2 dostanie autoryzację tokenem z .env;
  *  - wszystko, czego nie wymieniliśmy, jest zablokowane (bezpieczny domyślny stan).
@@ -77,6 +77,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/districts").permitAll()
                         // Narzędzia agenta głosowego: wołane serwer-serwer przez ElevenLabs, tylko odczyt.
                         .requestMatchers(HttpMethod.GET, "/api/agent/**").permitAll()
+                        // Plan dnia (bezstanowy, nic nie zapisuje) i narzędzie agenta make_plan - POST tylko z powodu body.
+                        .requestMatchers(HttpMethod.POST, "/api/plans", "/api/plans/adjust", "/api/agent/plans").permitAll()
                         // Publiczny, ale z limitem (SignedUrlRateLimiter) - chroni kredyty ElevenLabs.
                         .requestMatchers(HttpMethod.GET, "/api/elevenlabs/signed-url").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/google").permitAll()
