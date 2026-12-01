@@ -1,0 +1,368 @@
+/*
+  Moduł GRUPY – lista grup, dołączanie kodem, szczegóły, członkowie, zaproszenia.
+  Karty członków korzystają z klas profili (profile-avatar, profile-facts...) z profiles.css.
+*/
+
+/* ---------- LISTA GRUP ---------- */
+
+.groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.group-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.group-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd9ca;
+  box-shadow: 0 14px 34px rgba(37, 56, 38, 0.07);
+}
+
+.group-card:focus-visible {
+  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline-offset: 2px;
+}
+
+.group-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--green-light);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.group-card-icon.large {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+
+.group-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-card-body h3 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.group-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.group-card-arrow {
+  color: #a2aaa2;
+  flex-shrink: 0;
+}
+
+/* ---------- DOŁĄCZANIE KODEM ---------- */
+
+.join-group.highlight {
+  border-color: #a9bea9;
+  box-shadow: 0 0 0 4px rgba(102, 134, 108, 0.1);
+}
+
+.join-group-heading,
+.invite-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.join-group-heading h3,
+.invite-heading h3 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  margin: 2px 0 4px;
+}
+
+.join-group-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  max-width: 460px;
+}
+
+.join-group-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #e8ece7;
+  background: #fbfcfa;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-family: 'Manrope', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+  outline: none;
+}
+
+.join-group-form input::placeholder {
+  color: #c3cac3;
+  letter-spacing: 2px;
+}
+
+.join-group-form input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(102, 134, 108, 0.1);
+}
+
+.join-group-form input[aria-invalid='true'] {
+  border-color: #d9a3a0;
+}
+
+/* ---------- SZCZEGÓŁY GRUPY ---------- */
+
+.group-back {
+  margin-bottom: 18px;
+  padding: 0;
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.group-header-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.group-header h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.group-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.group-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* ---------- ZAPROSZENIA ---------- */
+
+.invite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.invite-code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: var(--green-light);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.invite-code-box code {
+  font-family: 'Manrope', monospace;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--green-dark);
+  user-select: all;
+}
+
+.invite-code-box span {
+  font-size: 11px;
+  color: #5d685f;
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.invite-empty {
+  margin: 0;
+}
+
+.invite-card > .submit-button {
+  align-self: flex-start;
+}
+
+.invite-card .ui-field-hint {
+  margin-top: -4px;
+}
+
+/* ---------- DODAWANIE PODOPIECZNEGO ---------- */
+
+.add-dependent h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+
+.add-dependent h3 svg {
+  color: var(--green);
+}
+
+.add-dependent-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+
+.add-dependent-form .form-field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- CZŁONKOWIE ---------- */
+
+.group-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.member-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+}
+
+.member-card.me {
+  border-color: #cbd9ca;
+  background: linear-gradient(180deg, #f6f9f4 0%, white 55%);
+}
+
+.member-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.member-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-title h4 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.member-you {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.member-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.member-hidden {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #687269;
+  background: #f6f7f5;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.member-hidden svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ---------- RESPONSYWNOŚĆ ---------- */
+
+@media (max-width: 700px) {
+  .group-header-actions {
+    width: 100%;
+  }
+
+  .group-header-actions button {
+    flex: 1;
+  }
+
+  .join-group-form,
+  .add-dependent-form {
+    flex-direction: column;
+    max-width: none;
+  }
+
+  .invite-code-box code {
+    font-size: 22px;
+    letter-spacing: 3px;
+  }
+
+  .groups-grid,
+  .group-members,
+  .group-tools {
+    grid-template-columns: 1fr;
+  }
+}
