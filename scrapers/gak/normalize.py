@@ -6,18 +6,21 @@ timeKnown=false + ostrzeżenie; nigdy nie dopisujemy danych, których nie ma w �
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
-from typing import Any, Callable
+from datetime import date, datetime
+from typing import Any
 from urllib.parse import urlsplit
 
 from ..core.event import (
-    Accessibility, Audience, Event, Price, Raw, Source, TZ, Venue, iso,
+    Accessibility, Audience, Event, Price, Raw, Source, Venue, iso,
 )
-from ..core.pl import (
-    ScheduleEntry, Slot, TimeInfo, extract_schedule, match_district, normalize_space, parse_price_text, parse_short_date,
-    parse_time_text,
+from ..core.geocode import geocode_query
+# Wystąpienia, geokodowanie i linki do zapisów są wspólne dla adapterów (core/); nazwy zostają
+# dostępne także stąd (re-eksport), bo tak je importowały testy i skrypty GAK.
+from ..core.occurrences import (  # noqa: F401
+    Occurrence, Warn, apply_description_schedule, build_occurrences, resolve_schedule,
 )
+from ..core.pl import match_district, normalize_space, parse_price_text, parse_short_date, parse_time_text
+from ..core.text import BOOKING_HOSTS, DESCRIPTION_MAX, booking_url, truncate  # noqa: F401
 
 SOURCE_NAME = "Gdański Archipelag Kultury"
 SOURCE_URL = "https://gak.gda.pl/kalendarz-wydarzen/"
@@ -77,23 +80,6 @@ LOGO_TOKENS = [
     ("winda", "GAK Winda"),
 ]
 
-# porównanie z domeną (dokładnie albo subdomena), nie z całym URL-em
-BOOKING_HOSTS = ("forms.office.com", "forms.cloud.microsoft", "forms.gle", "bilety24.pl",
-                 "docs.google.com", "eventbrite.com", "eventbrite.pl", "evenea.pl", "biletyna.pl")
-
-DESCRIPTION_MAX = 700
-
-Warn = Callable[[str, str], None]
-
-
-@dataclass
-class Occurrence:
-    start: datetime
-    end: datetime | None
-    time_known: bool
-    id_suffix: str | None      # None = brak sufiksu (wydarzenie-przedział)
-    title_suffix: str = ""
-
 
 # --- daty -----------------------------------------------------------------
 def resolve_card_dates(
@@ -147,172 +133,6 @@ def resolve_card_dates(
     return shape, out
 
 
-def _dt(d: date, t: time) -> datetime:
-    return datetime.combine(d, t, tzinfo=TZ)
-
-
-def _slot_occ(d: date, slot: Slot, multi: bool) -> Occurrence:
-    suffix = d.isoformat() + (f"-{slot.start.strftime('%H%M')}" if multi else "")
-    return Occurrence(_dt(d, slot.start), _dt(d, slot.end) if slot.end else None, True, suffix)
-
-
-def _untimed(d: date) -> Occurrence:
-    return Occurrence(_dt(d, time(0, 0)), None, False, d.isoformat())
-
-
-def build_occurrences(shape: str, dates: list[date], tinfo: TimeInfo, warn: Warn) -> list[Occurrence]:
-    """Zamienia (kształt dat, godzina) na wystąpienia. Bez filtrowania po zakresie."""
-    occs: list[Occurrence] = []
-    if tinfo.kind == "per_date":
-        # „14:45 | 18:00” przy liście dat: GAK podaje godzinę dla każdej daty po kolei.
-        # Tylko gdy liczba godzin = liczba dat; inaczej nie wiadomo, co do czego pasuje.
-        if shape in ("single", "list") and len(tinfo.per_date) == len(dates):
-            for d, slots in zip(dates, tinfo.per_date):
-                occs += [_slot_occ(d, s, len(slots) > 1) for s in slots]
-            return occs
-        warn("time-unparsed", f"{len(tinfo.per_date)} godzin {tinfo.raw!r} dla {len(dates)} dat ({shape}) → timeKnown=false")
-        tinfo = TimeInfo("unknown", raw=tinfo.raw)
-    if shape in ("single", "list"):
-        for i, d in enumerate(dates):
-            if tinfo.kind == "slots":
-                occs += [_slot_occ(d, s, len(tinfo.slots) > 1) for s in tinfo.slots]
-            elif tinfo.kind == "weekly":
-                if d.weekday() in tinfo.weekdays:
-                    occs += [_slot_occ(d, s, len(tinfo.slots) > 1) for s in tinfo.slots]
-                else:
-                    warn("time-unparsed", f"reguła {tinfo.raw!r} nie pasuje do dnia tygodnia daty {d.isoformat()}")
-                    occs.append(_untimed(d))
-            elif tinfo.kind == "vernissage" and i == 0:
-                occ = _slot_occ(d, tinfo.slots[0], False)
-                if shape == "list":
-                    occ.title_suffix = " – wernisaż"
-                occs.append(occ)
-            else:
-                occs.append(_untimed(d))
-        return occs
-
-    if shape == "range":
-        start, end = dates
-        if start == end:
-            return build_occurrences("single", [start], tinfo, warn)
-        if tinfo.kind == "weekly":
-            d = start
-            while d <= end:
-                if d.weekday() in tinfo.weekdays:
-                    occs += [_slot_occ(d, s, len(tinfo.slots) > 1) for s in tinfo.slots]
-                d += timedelta(days=1)
-            if occs:
-                return occs
-            # żaden dzień zakresu nie pasuje do reguły – nie gubimy wydarzenia, tylko nie znamy godziny
-            warn("time-unparsed", f"reguła {tinfo.raw!r} nie pasuje do żadnego dnia zakresu {start}–{end} → timeKnown=false")
-        if tinfo.kind == "vernissage":
-            occ = _slot_occ(start, tinfo.slots[0], False)
-            occ.title_suffix = " – wernisaż"
-            occs.append(occ)
-        # zakres bez jednoznacznej reguły: jedno wydarzenie trwające od..do, godzina nieznana
-        occs.append(Occurrence(_dt(start, time(0, 0)), _dt(end, time(23, 59)), False, None))
-        return occs
-    return occs
-
-
-def resolve_schedule(entries: list[ScheduleEntry], lo: date, hi: date,
-                     skipped: list[str] | None = None) -> list[tuple[date, Slot, str]]:
-    """Daty z harmonogramu w opisie → konkretne dni w zakresie [lo, hi] (rok z zakresu, jeśli go brak).
-
-    Terminy spoza zakresu karty trafiają do `skipped` (źródło bywa niespójne: karta „do 06.12”,
-    a opis wymienia warsztat 8.12) – zakres z karty wygrywa, bo to on steruje kalendarzem GAK.
-    """
-    out: list[tuple[date, Slot, str]] = []
-    for e in entries:
-        years = [e.year] if e.year else sorted({lo.year, hi.year})
-        hits = []
-        for y in years:
-            try:
-                d = date(y, e.month, e.day)
-            except ValueError:
-                continue
-            if lo <= d <= hi:
-                hits.append(d)
-        if not hits and skipped is not None:
-            skipped.append(f"{e.day:02d}.{e.month:02d}{'.' + str(e.year) if e.year else ''} {e.slot.start:%H:%M}")
-        if len(hits) == 1:  # 0 = poza zakresem wydarzenia, 2 = niejednoznaczny rok → pomijamy
-            key = (hits[0], e.slot.start, e.slot.end)
-            if key not in {(d, s.start, s.end) for d, s, _ in out}:
-                out.append((hits[0], e.slot, e.text))
-    return sorted(out, key=lambda x: (x[0], x[1].start))
-
-
-def _entry_after(e: ScheduleEntry, hi: date) -> bool:
-    """Czy termin z opisu wypada po końcu zakresu (rok jak w `hi`, jeśli nie podany)."""
-    try:
-        return date(e.year or hi.year, e.month, e.day) > hi
-    except ValueError:
-        return False
-
-
-def apply_description_schedule(
-    occs: list[Occurrence], shape: str, dates: list[date], tinfo: TimeInfo,
-    description: str | None, source_category: str | None, warn: Warn,
-) -> list[Occurrence]:
-    """Uzupełnia godziny z harmonogramu w opisie („Kiedy: 1 grudnia 2026, godz. 12:00–14:00”).
-
-    Tylko tam, gdzie pola strony nie dają godziny (wystąpienia z timeKnown=false). Pomijamy wystawy
-    (godzina w opisie to wernisaż, a wystawa trwa cały okres) i jednoznaczne reguły z pola „godzina”.
-    """
-    if source_category == "wystawa" or tinfo.kind in ("weekly", "vernissage") or not dates:
-        return occs
-    if all(o.time_known for o in occs):
-        return occs
-    lo, hi = min(dates), max(dates)
-    entries = extract_schedule(description)
-    skipped: list[str] = []
-    sched = resolve_schedule(entries, lo, hi, skipped)
-    if skipped:
-        warn("schedule-out-of-range",
-             f"opis podaje terminy spoza zakresu karty {lo}–{hi}: {', '.join(skipped)} – pominięte")
-    if not sched:
-        return occs
-    is_span = shape == "range" and len(occs) == 1 and occs[0].id_suffix is None
-    if is_span:
-        # Harmonogram musi pokrywać CAŁY zakres karty: zaczynać się w dniu startu i dochodzić do końca
-        # (albo wychodzić poza koniec – źródło bywa niespójne). Inaczej to pewnie tylko „pierwsze
-        # spotkanie” albo wybrany dzień, a zamiana usunęłaby pozostałe terminy cyklu.
-        after_end = any(_entry_after(e, hi) for e in entries)
-        if sched[0][0] != lo or (sched[-1][0] != hi and not after_end):
-            warn("schedule-partial",
-                 f"opis podaje {len(sched)} terminów ({sched[0][0]}…{sched[-1][0]}), ale nie pokrywają zakresu "
-                 f"karty {lo}–{hi} → bez zmian, timeKnown=false")
-            return occs
-    else:
-        # Każda godzina z pola „godzina” musi być w harmonogramie – inaczej coś byśmy zgubili
-        # („film: 18:00, spacery: 13:00 i 15:00”, a opis podaje tylko film).
-        header_times = {t.replace(".", ":").zfill(5) for t in re.findall(r"\b\d{1,2}[:.]\d{2}\b", tinfo.raw or "")}
-        sched_times = {f"{sl.start:%H:%M}" for _, sl, _ in sched} | {f"{sl.end:%H:%M}" for _, sl, _ in sched if sl.end}
-        if header_times - sched_times:
-            warn("schedule-partial",
-                 f"pole „godzina” {tinfo.raw!r} ma godziny, których nie ma w harmonogramie z opisu → bez zmian")
-            return occs
-    per_day: dict[date, list[tuple[Slot, str]]] = {}
-    for d, slot, frag in sched:
-        per_day.setdefault(d, []).append((slot, frag))
-
-    def occs_for(d: date) -> list[Occurrence]:
-        slots = per_day[d]
-        return [_slot_occ(d, s, len(slots) > 1) for s, _ in slots]
-
-    if is_span:
-        new = [o for d in sorted(per_day) for o in occs_for(d)]
-    else:
-        new = []
-        for o in occs:
-            d = o.start.date()
-            new += occs_for(d) if not o.time_known and d in per_day else [o]
-    frags = "; ".join(dict.fromkeys(f for _, _, f in sched))
-    warn("time-from-description",
-         f"godzina z pola {tinfo.raw!r} niejednoznaczna → {len(sched)} terminów z opisu: {frags[:300]}")
-    return new
-
-
 # --- pozostałe pola ---------------------------------------------------------
 def parse_venue(address: str | None, warn: Warn) -> tuple[Venue | None, str | None]:
     """Adres GAK -> (Venue, zapytanie do geokodera | None)."""
@@ -347,22 +167,6 @@ def parse_venue(address: str | None, warn: Warn) -> tuple[Venue | None, str | No
                 district = district or vdistrict
                 break
     return Venue(name=name or raw, address=raw, district=district), geocode_query(streets[0] if streets else None, district)
-
-
-def geocode_query(street: str | None, district: str | None) -> str | None:
-    """Zapytanie do Nominatim: „Pilotów 11, Zaspa, Gdańsk”.
-
-    Nominatim nie znajduje adresów z prefiksem „ul.”; dzielnica rozstrzyga ulice
-    o tej samej nazwie (w Gdańsku są np. dwie Starowiejskie).
-    """
-    if not street:
-        return None
-    s = re.sub(r"\[.*?\]|\(.*?\)", "", street)
-    s = re.sub(r"^(ul|ulica)\.?\s+", "", s.strip(), flags=re.I)
-    s = re.sub(r"^al\.\s+", "aleja ", s, flags=re.I)
-    s = re.sub(r"^pl\.\s+", "plac ", s, flags=re.I)
-    s = normalize_space(s)
-    return ", ".join(x for x in (s, district, "Gdańsk") if x)
 
 
 def parse_audience(text: str | None, warn: Warn) -> tuple[list[str], list[str]]:
@@ -409,31 +213,6 @@ def accessibility_text(extra: dict[str, str], extra_text: str | None) -> str | N
         if m:
             return m.group(1).strip()
     return None
-
-
-def booking_url(links: list[dict[str, str]]) -> str | None:
-    found = []
-    for link in links:
-        href = link.get("href", "")
-        parts = urlsplit(href)
-        host = parts.netloc.lower().split(":")[0]
-        if not href.startswith("http"):
-            continue
-        if host == "docs.google.com" and not parts.path.startswith("/forms/"):
-            continue
-        if any(host == h or host.endswith("." + h) for h in BOOKING_HOSTS):
-            if href not in found:
-                found.append(href)
-    return found[0] if len(found) == 1 else None  # kilka różnych linków → niejednoznaczne
-
-
-def truncate(text: str | None, limit: int = DESCRIPTION_MAX) -> str | None:
-    if not text:
-        return None
-    if len(text) <= limit:
-        return text
-    cut = text[:limit].rsplit(" ", 1)[0]
-    return cut.rstrip(" ,;:") + "…"
 
 
 def slug_from_url(url: str) -> str:

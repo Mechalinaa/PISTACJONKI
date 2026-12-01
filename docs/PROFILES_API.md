@@ -3,7 +3,7 @@
 Dla: **Ani** (frontend), **Neona** (agent głosowy), **silnika rekomendacji**.
 Kod: `backend/src/main/java/pl/smartapp/backend/{auth,profiles,groups,labels}`. Migracje: `V2__create_accounts_profiles_groups.sql`, `V3__seed_labels.sql`.
 
-**Aplikacja działa bez logowania.** `GET /api/events/**` i `GET /api/labels` są publiczne. Konto to dodatek: zapisany profil, podopieczni, grupy, profil połączony.
+**Aplikacja działa bez logowania.** Publiczne są: `GET /api/events/**`, `GET /api/labels`, `GET /api/districts`, narzędzia agenta `GET /api/agent/**` i `GET /api/elevenlabs/signed-url` (z limitem). Konto to dodatek: zapisany profil, podopieczni, grupy, profil połączony. Pełna tabela dostępu: [sekcja 10](#10-agent-głosowy--signed-url-i-dostęp-bez-logowania).
 
 ## Spis treści
 1. [Zasady ogólne](#1-zasady-ogólne)
@@ -15,13 +15,14 @@ Kod: `backend/src/main/java/pl/smartapp/backend/{auth,profiles,groups,labels}`. 
 7. [Zasady widoczności](#7-zasady-widoczności)
 8. [Profil połączony](#8-profil-połączony) – wejście silnika rekomendacji
 9. [Kody błędów](#9-kody-błędów)
+10. [Agent głosowy – signed URL i dostęp bez logowania](#10-agent-głosowy--signed-url-i-dostęp-bez-logowania)
 
 ---
 
 ## 1. Zasady ogólne
 
 - **Token:** każdy endpoint oznaczony 🔒 wymaga nagłówka `Authorization: Bearer <token>`. Token jest ważny **24 h**. Nie ma refresh tokenów ani sesji. **Wylogowanie** polega na usunięciu tokenu po stronie klienta.
-- **401 = usuń token i pokaż logowanie.** Nieprawidłowy lub wygasły token daje 401 **także na endpointach publicznych**, bo resource server odrzuca go, zanim sprawdzi reguły. Po 401 frontend usuwa token i ponawia publiczne żądanie bez tokenu.
+- **401 pojawia się tylko na endpointach 🔒** (konto, profile, podopieczni, grupy, profil połączony). Wtedy frontend usuwa token i pokazuje logowanie. Na endpointach publicznych nieprawidłowy lub wygasły token jest **ignorowany**: żądanie idzie jako anonimowe i nie dostaje 401. Stary token w przeglądarce nie psuje więc przeglądania.
 - **Błędy:** zawsze `ProblemDetail` (RFC 9457) z dodatkowym polem `code`. Na `code` można opierać logikę, bo jest stabilny. Pole `detail` jest dla człowieka, po polsku, i może się zmieniać:
   ```json
   {"type":"about:blank","title":"Conflict","status":409,
@@ -433,3 +434,26 @@ Notatki (`note`) **nie** trafiają do profilu połączonego.
 | 409 | `CONFLICT` | wyścig dwóch żądań (naruszenie unikalności w bazie) – odśwież i ponów |
 | 410 | `INVITE_CODE_EXPIRED` | kod starszy niż 7 dni |
 | 503 | `GOOGLE_LOGIN_DISABLED` | brak `GOOGLE_CLIENT_ID` w backendzie |
+| 400 | `INVALID_PARAMETER` | zły parametr narzędzia agenta (`/api/agent/**`) – `detail` mówi, co poprawić |
+| 429 | `RATE_LIMITED`, `DAILY_LIMIT_REACHED` (+ `retryAfterSeconds`, nagłówek `Retry-After`) | limit signed URL: na IP / dzienny globalny |
+| 502 / 503 / 504 | `VOICE_PROVIDER_ERROR`, `VOICE_NOT_CONFIGURED`, `VOICE_PROVIDER_BUSY`, `VOICE_PROVIDER_TIMEOUT` | signed URL: problem po stronie ElevenLabs albo konfiguracji |
+
+## 10. Agent głosowy – signed URL i dostęp bez logowania
+
+`GET /api/elevenlabs/signed-url` zwraca `{"signedUrl": "wss://..."}` (z nagłówkiem `Cache-Control: no-store`). To jednorazowy, krótko ważny adres do rozmowy z agentem ElevenLabs. Klucz API zostaje w backendzie. Szczegóły dla frontendu, definicje narzędzi agenta i prompt: [`docs/ELEVENLABS_AGENT.md`](ELEVENLABS_AGENT.md).
+
+- Endpoint jest **publiczny**. Kredyty ElevenLabs chroni limiter, nie logowanie: domyślnie **10 / godz. na IP** i **300 / dobę łącznie** (`SIGNED_URL_LIMIT_*` w `.env`). Po przekroczeniu backend zwraca `429` z nagłówkiem `Retry-After` (sekundy, wystawiony w CORS) i polem `retryAfterSeconds`.
+- Token jest opcjonalny. Gdy jest poprawny, backend loguje id użytkownika; anonimowe wywołanie jest logowane jako „anonim”. IP, tokenu ani adresu nie logujemy.
+
+| Endpoint | Dostęp | Limit |
+|---|---|---|
+| `GET /api/events/**`, `GET /api/labels`, `GET /api/districts` | publiczny | – |
+| `GET /api/agent/events/search`, `GET /api/agent/events/{id}` | publiczny (narzędzia agenta, tylko odczyt) | – |
+| `GET /api/elevenlabs/signed-url` | publiczny, token opcjonalny | 10 / godz. / IP, 300 / dobę → `429` |
+| `POST /api/auth/register`, `/login`, `/google` | publiczny | – |
+| `/api/me/**`, `/api/profiles/**`, `/api/groups/**` 🔒 | wymaga tokenu | – |
+
+Co robi frontend:
+- **`401`** (tylko 🔒): usuń token i pokaż logowanie, **wyłącznie gdy użytkownik chciał wejść w profile lub grupy**. Wyszukiwanie i rozmowa głosowa działają bez konta.
+- **`429`** (signed-url): pokaż „spróbuj za X minut” (z `Retry-After`), nie ponawiaj automatycznie, a wyszukiwanie zostaw dostępne bez głosu.
+- **`502` / `503` / `504`** (signed-url): „asystent głosowy chwilowo niedostępny”, wyszukiwanie bez głosu działa dalej.

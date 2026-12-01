@@ -1,5 +1,6 @@
 package pl.smartapp.backend.ai.elevenlabs;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -9,10 +10,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.smartapp.backend.auth.CurrentUser;
+import pl.smartapp.backend.common.ratelimit.SignedUrlRateLimiter;
 
 /**
  * GET /api/elevenlabs/signed-url - jednorazowy adres do rozmowy z agentem głosowym.
- * Wymaga zalogowania (SecurityConfig), żeby nikt anonimowy nie zużywał naszych kredytów ElevenLabs.
+ *
+ * Endpoint jest PUBLICZNY: pierwszą propozycję trzeba dostać bez zakładania konta (regulamin).
+ * Kredyty ElevenLabs chroni limiter (SignedUrlRateLimiter: na IP + dzienny globalny, 429 z Retry-After).
+ * Zalogowany użytkownik może wołać endpoint z tokenem - wtedy logujemy jego id; anonimowy to "anonim".
+ * Nie logujemy IP, tokenu ani wydanego adresu.
  *
  * Frontend: const { signedUrl } = await api.get(...); conversation.startSession({ signedUrl }).
  * Adres jest jednorazowy i krótko ważny - pobieramy nowy przed każdą rozmową.
@@ -23,18 +29,23 @@ import pl.smartapp.backend.auth.CurrentUser;
 class ElevenLabsController {
 
     private final ElevenLabsClient client;
+    private final SignedUrlRateLimiter rateLimiter;
 
-    ElevenLabsController(ElevenLabsClient client) {
+    ElevenLabsController(ElevenLabsClient client, SignedUrlRateLimiter rateLimiter) {
         this.client = client;
+        this.rateLimiter = rateLimiter;
     }
 
     record SignedUrlDto(String signedUrl) {
     }
 
     @GetMapping("/signed-url")
-    ResponseEntity<SignedUrlDto> signedUrl(@AuthenticationPrincipal Jwt jwt) {
+    ResponseEntity<SignedUrlDto> signedUrl(@AuthenticationPrincipal Jwt jwt, HttpServletRequest request) {
+        // getRemoteAddr() uwzględnia X-Forwarded-For (server.forward-headers-strategy=framework).
+        rateLimiter.check(request.getRemoteAddr());
         String signedUrl = client.getSignedUrl();
-        log.info("Wydano signed URL ElevenLabs dla użytkownika {}", CurrentUser.id(jwt)); // samo id, bez adresu
+        String who = jwt == null ? "anonim" : CurrentUser.id(jwt).toString();
+        log.info("Wydano signed URL ElevenLabs dla użytkownika {}", who); // samo id, bez adresu i IP
         // no-store: przeglądarka ani proxy nie mogą zapamiętać jednorazowego adresu.
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

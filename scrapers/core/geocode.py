@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 
 from .event import GDANSK_BBOX, Event
 from .http import REPO_ROOT, CachedHttp, FetchError
+from .pl import normalize_space
 
 log = logging.getLogger("scrapers.geocode")
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
@@ -79,3 +81,19 @@ class Geocoder:
         finally:
             self.save()
         return n
+
+
+def geocode_query(street: str | None, district: str | None) -> str | None:
+    """Zapytanie do Nominatim: „Pilotów 11, Zaspa, Gdańsk”.
+
+    Nominatim nie znajduje adresów z prefiksem „ul.”; dzielnica rozstrzyga ulice
+    o tej samej nazwie (w Gdańsku są np. dwie Starowiejskie).
+    """
+    if not street:
+        return None
+    s = re.sub(r"\[.*?\]|\(.*?\)", "", street)
+    s = re.sub(r"^(ul|ulica)\.?\s+", "", s.strip(), flags=re.I)
+    s = re.sub(r"^al\.\s+", "aleja ", s, flags=re.I)
+    s = re.sub(r"^pl\.\s+", "plac ", s, flags=re.I)
+    s = normalize_space(s)
+    return ", ".join(x for x in (s, district, "Gdańsk") if x)

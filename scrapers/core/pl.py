@@ -79,6 +79,44 @@ def parse_short_date(text: str) -> date | None:
         return None
 
 
+_MONTH_ALT = "|".join(sorted({re.escape(n) for n in MONTH_BY_NAME if len(n) > 3}, key=len, reverse=True))
+_FULL_DATE = rf"(\d{{1,2}})(?:\s+({_MONTH_ALT}))?(?:\s+(\d{{4}}))?"
+_DATE_SPAN = re.compile(rf"^{_FULL_DATE}(?:\s*–\s*{_FULL_DATE})?$", re.I)
+
+
+def parse_date_span(text: str | None) -> tuple[date, date] | None:
+    """Słowny zapis daty lub zakresu z rokiem → (od, do); od == do dla jednej daty.
+
+    '5 grudnia 2026' · '28 listopada - 5 grudnia 2026' · '5 - 6 grudnia 2026' · '5 grudnia 2026 - 2 lutego 2027'.
+    Brakujący miesiąc/rok początku bierzemy z końca; gdy początek wypada „po” końcu (zakres przez Nowy Rok,
+    '20 grudnia - 6 stycznia 2027') – rok wcześniej. Cały tekst musi pasować – inaczej None (nie zgadujemy).
+    """
+    t = normalize_dashes(normalize_space(text).rstrip(",").strip())
+    m = _DATE_SPAN.match(t)
+    if not m:
+        return None
+    d1, m1, y1, d2, m2, y2 = m.groups()
+    if d2 is None:  # jedna data – wymaga miesiąca i roku
+        if not (m1 and y1):
+            return None
+        try:
+            one = date(int(y1), month_from_name(m1), int(d1))  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return None
+        return one, one
+    if not (m2 and y2):
+        return None
+    try:
+        end = date(int(y2), month_from_name(m2), int(d2))  # type: ignore[arg-type]
+        mon1 = month_from_name(m1) if m1 else end.month
+        start = date(int(y1) if y1 else end.year, mon1, int(d1))  # type: ignore[arg-type]
+        if not y1 and m1 and start > end:
+            start = date(end.year - 1, mon1, int(d1))  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return (start, end) if start <= end else None
+
+
 def weekday_from_text(text: str) -> int | None:
     for token in re.findall(r"[a-ząćęłńóśźż]+", (text or "").lower()):
         if token in WEEKDAY_BY_NAME and len(token) > 3:

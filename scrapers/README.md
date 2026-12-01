@@ -1,15 +1,18 @@
 # Scrapery wydarzeń – „Gdańsk na dziś”
 
 Adaptery źródeł → JSON zgodny z [`data/EVENT_SCHEMA.md`](../data/EVENT_SCHEMA.md) → (opcjonalnie) import do backendu
-([`docs/BACKEND_EVENTS_SPEC.md`](../docs/BACKEND_EVENTS_SPEC.md) §2). Pierwszy adapter: **Gdański Archipelag Kultury**
-(`scrapers/gak`), który jest jednocześnie wzorem dla kolejnych.
+([`docs/BACKEND_EVENTS_SPEC.md`](../docs/BACKEND_EVENTS_SPEC.md) §2). Adaptery:
+- **Gdański Archipelag Kultury** (`scrapers/gak`) – pierwszy, wzór dla kolejnych,
+- **Trojmiasto.pl** (`scrapers/trojmiasto`) – wszystkie imprezy w Gdańsku z kalendarza portalu ([opis niżej](#adapter-trojmiastopl)).
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate      # Python 3.11+
 pip install -r scrapers/requirements.txt
 pytest scrapers                                              # bez sieci
 python -m scrapers.gak --today --debug                       # co jest dziś w GAK
+python -m scrapers.trojmiasto --today --debug                # co jest dziś w Gdańsku wg Trojmiasto.pl
 ```
+Oba adaptery mają **to samo CLI** (`scrapers/core/cli.py`) – wszystkie opcje poniżej działają dla `scrapers.trojmiasto`.
 
 ---
 
@@ -245,8 +248,10 @@ scrapers/
     event.py            dataclassy Event (= EVENT_SCHEMA.md) + validate_event_dict()
     http.py             CachedHttp: cache na dysku, 1 req/s, retry, --save-fixtures
     base.py             BaseAdapter.fetch(from, to) -> FetchResult (events, issues, complete)
-    pl.py               parsery PL: miesiące, dni tygodnia, godziny, ceny, dzielnice (czyste funkcje)
-    geocode.py          Nominatim (opcjonalny krok)
+    pl.py               parsery PL: miesiące, dni tygodnia, daty słownie, godziny, ceny, dzielnice (czyste funkcje)
+    occurrences.py      (kształt dat + godzina) -> wystąpienia; harmonogram z opisu (przeniesione z gak/)
+    text.py             skracanie opisu, wybór linku do zapisów/biletów (przeniesione z gak/)
+    geocode.py          Nominatim (opcjonalny krok) + geocode_query() (przeniesione z gak/)
     push.py             import do backendu
     report.py           tabela, raport jakości, diff
     cli.py              wspólne CLI
@@ -255,7 +260,8 @@ scrapers/
     normalize.py        dict -> list[Event] (lata dat, wystąpienia, venue, cena, grupy)
     adapter.py          GakAdapter: lista miesięcy -> strony wydarzeń -> Event
     __main__.py         python -m scrapers.gak
-  tests/                pytest, fixtures/ = zapisane strony GAK
+  trojmiasto/           ten sam podział: parse.py / normalize.py / adapter.py / __main__.py
+  tests/                pytest, fixtures/ = zapisane strony GAK, fixtures/trojmiasto/ = Trojmiasto.pl
 ```
 Przepływ: **pobieranie** (`CachedHttp`) → **parsowanie** (`parse.py`, HTML → dict z tekstami 1:1) →
 **normalizacja** (`normalize.py`) → walidacja → (geokodowanie) → JSON / `--push`.
@@ -354,6 +360,100 @@ uczestnictwa w wydarzeniach” (PDF) – nic o treściach strony ani pobieraniu 
 
 ---
 
+## Adapter Trojmiasto.pl
+
+```bash
+python -m scrapers.trojmiasto --from 2026-12-01 --to 2026-12-08 --out data/events_trojmiasto.json --debug
+python -m scrapers.trojmiasto --from 2026-12-01 --to 2026-12-08 --push --dry-run
+python -m scrapers.trojmiasto --url https://www.trojmiasto.pl/imprezy/W-samo-poludnie-Juli-Deak-imp603144.html
+python -m scrapers.trojmiasto --html scrapers/tests/fixtures/trojmiasto/list_2026-12-01_p0.html \
+                                     scrapers/tests/fixtures/trojmiasto/event_juli-deak_saved.html
+```
+Zakres: **wszystkie kategorie** kalendarza `/imprezy/` z filtrem miasta **Gdańsk** (Gdynia i Sopot pomijamy –
+aplikacja jest o Gdańsku). Klucz źródła / prefiks id: `trojmiasto` (`trojmiasto-603144-2026-12-06`).
+Przebieg tygodnia (2026-12-01..08, zmierzony): 32 strony list + 473 strony wydarzeń + geokodowanie ≈ 14,5 min bez cache (1 req/s); powtórka w ciągu 6 h – z cache, ~18 s. Wynik: 502 wydarzenia, 107 z `timeKnown: false`, kompletny.
+
+### Źródło: HTML z JSON-LD, ale daty z list dziennych
+- **robots.txt** (sprawdzone 2026-12-01): `/imprezy/` dozwolone; zakazane m.in. `/_ajax/`, `/bilety_online/`, `*.ical`
+  – nie pobieramy z nich nic (link do `/bilety_online/…` trafia co najwyżej do `bookingUrl`, nie jest odwiedzany).
+  `Content-Signal: search=yes, ai-train=no, ai-input=yes`. **Regulamin Portalu** (`/regulaminy/…-reg8.html`) dotyczy
+  treści dodawanych przez użytkowników; nie zakazuje pobierania automatycznego, zakazuje „destabilizowania serwisu”
+  – stąd 1 req/s i cache. Strony wydarzeń mają dopisek „Treść tworzona na podstawie materiałów prasowych organizatora”.
+- **Brak API / RSS / iCal** do użycia: lista dociąga karty z `/_ajax/imprezy__list_loader/` (zakazane w robots.txt),
+  eksport `.ical` też jest zakazany.
+- **JSON-LD `Event`** jest na liście i na stronie wydarzenia, ale: `startDate` ma **zawsze 00:00** (godzina jest tylko
+  w HTML), a `offers.price` bywa niezgodna z ceną na stronie (np. 70 przy „76 zł”) – dlatego z JSON-LD bierzemy tylko
+  daty od–do (kontrola zgodności), `eventStatus` (odwołane → pomijamy) i obrazek. Reszta – z HTML.
+- **Pełne listy bez AJAX-a**: serwer renderuje 20 z 50 kart strony; parametr `offset` zwykłej strony HTML („wznów od N”)
+  renderuje od razu całą stronę: `…dzien,RRRR-MM-DD.html?strona=K&offset=30` → 50 kart. Kompletność sprawdzamy:
+  suma unikalnych kart = licznik „Znaleziono N imprez” i `data-event-count ≥ data-page-count` na każdej stronie
+  – inaczej `list-incomplete` i `--push` odmawia.
+
+### Przebieg
+1. Dla każdego dnia zakresu lista `miasto,gdańsk,dzien,D` (wszystkie strony) → karty: id `impNNN`, link, tytuł,
+   kategoria + podtypy, **dzień tygodnia / zakres / reguła cyklu + godzina dla tego dnia**, cena, miejsce, ikona „dla dzieci”.
+2. Ten sam dzień z filtrem **„Plenerowe”** (`…,plenerowe,1`) → te wydarzenia mają `indoor: false` i tag `plener`.
+   Błąd tej listy nie gubi wydarzeń (zostaje `indoor: null`), więc nie blokuje `--push`.
+3. Dla każdego unikalnego id strona z linku karty:
+   - `…-impNNN.html` (także pod `/sport/`, `/dziecko/`, `/kulinaria/`) – pełne szczegóły,
+   - `/kultura/…-sNNN.html?imp=NNN` – strona spektaklu: blok „Najbliższe przedstawienie” z miejscem, adresem i ceną,
+   - landing festiwalu bez szczegółów / przekierowanie na listę (np. `/odpalamy-swieta/`) – Event tylko z karty
+     (ostrzeżenie `no-detail`), `url` = link z karty.
+
+### Wystąpienia
+Dzień wystąpienia wyznacza **lista dzienna** (karta na liście dnia D = „wydarzenie jest w dniu D”).
+
+| Data (strona / karta) | Godzina | Wynik |
+|---|---|---|
+| `6 grudnia 2026` / karta `niedziela` | `godz. 12:00`, `09:00, 11:00, 17:00`, `20.00` | event na każdy dzień z listy (godzina z karty tego dnia), kilka godzin → id z `-HHMM` |
+| `w każdy wtorek (do 15.12)`, `w każdą środę (od 02.12 do 09.12.2026)` | `godz. 19:00` | event na każdy pasujący dzień tygodnia w zakresie (od: z tekstu, inaczej `startDate` z JSON-LD), **który potwierdza też lista dzienna**; wspólne `seriesId`; rozbieżność → `list-mismatch` (bez list, w `--url` – sama reguła) |
+| `28 listopada - 5 grudnia 2026`, `5 - 6 grudnia 2026`, karta `piątek - niedziela` | brak / `godz. 19:00` / `10:00, 15:00` | **jedno** event od–do, `timeKnown: false`, `end` = ostatni dzień 23:59 (godzina nie mówi, w które dni – np. „Nocowisko … piątek - sobota, 19:30”); harmonogram z opisu jak w GAK (`core.occurrences`) |
+| dowolna | `Godz. różne - sprawdź w opisie` | `timeKnown: false` + `time-unparsed` |
+| nierozpoznana | – | `timeKnown: false` w dniu z listy + `date-unparsed` |
+
+Rok: ze strony wydarzenia (`5 grudnia 2026`, `26 maja - 31 grudnia 2026`); „do 15.12” bez roku – z JSON-LD `endDate`,
+gdy dzień i miesiąc się zgadzają, inaczej najbliższy rok ≥ dnia listy. Karta „piątek - niedziela” bez strony szczegółów
+→ zakres liczony od dnia listy wstecz/naprzód do podanych dni tygodnia (≤ 6 dni).
+
+### Mapowania
+- **Kategoria** (`sourceCategory` = kategoria główna karty): `koncerty → muzyka`, `film, kino → film` zawsze;
+  dla pozostałych decyduje pierwszy pasujący podtyp: `wernisaż/wystawa → wystawa`, `balet/teatr tańca/kurs tańca/dancing/
+  clubbing → taniec`, `warsztaty/warsztat kulinarny → warsztaty`, `wieczór literacki → literatura`,
+  `wykład/konferencja/debata/forum → nauka`, `spacer/gra miejska/rajd → spacer`, `muzyka na żywo/recital/opera → muzyka`,
+  `projekcje filmowe → film`, `mecz/turniej/bieg/trening/joga/zajęcia rekreacyjne → sport`; inaczej domyślna dla kategorii:
+  `spektakle → teatr`, `sport, rekreacja → sport`, `wystawy, spotkania → spotkanie`, `targi, konferencje → spotkanie`,
+  `imprezy rozrywkowe / okolicznościowe / kulinaria → inne`; nieznana kategoria → `inne` + `category-unknown`.
+  Bez karty (`--url`) kategoria główna z linków podtypów (`/imprezy/koncerty/jazz/`). Podtypy i tagi portalu → `tags`.
+- **Cena** = tekst z nagłówka strony (`60 zł, ulgowy 30 zł` → 30–60, `isFree: false`; `wstęp wolny` → 0/0, `true`),
+  bez strony – z karty (`bilety 52,90 zł przedsprzedaż 41,90-49,90 zł`). `wymagana rezerwacja` → `registrationRequired: true`.
+  `na zaproszenie`, `Szczegóły w opisie` → liczby `null`, tekst w `price.raw`.
+- **Miejsce**: `venue.name` = nazwa miejsca (`Fundacja Palma`), inaczej z karty, inaczej ulica/opis (`Sopocka 14`,
+  `Trójmiejski Park Krajobrazowy`), inaczej miasto (`Gdańsk` – np. festiwal w wielu miejscach). `venue.address` = tekst
+  źródła (`Gdańsk, Rajska 6 (I piętro)`). `district` tylko z dopisku w nawiasie, gdy to dzielnica (`(Oliwa)`, `(Letnica)`).
+  Geokodujemy tylko adresy z numerem.
+- **Dla kogo**: ikona „dla dzieci” na karcie albo podtyp `teatr dla dzieci` → `audience.groups: ["dzieci"]`
+  (`familyFriendly` zostaje `null` – źródło nie mówi „rodzinne”).
+- **Organizator**: `Organizator: …` ze strony wydarzenia, `wystawia: …` ze strony spektaklu (`Strona klubowa: Lechia Gdańsk`
+  to nie organizator → `null`).
+- **bookingUrl**: znany serwis zapisów (forms.gle, bilety24 …) albo jedyny link w „Informacji o biletach”
+  (`https://fpalma.pl/produkt/juli-deak/`), inaczej jedyny przycisk „Kup bilet”; kilka różnych → `null`.
+- **isOnline**: `true` tylko przy `eventAttendanceMode: Online…` w JSON-LD; `Offline` jest na każdej stronie (szablon),
+  więc nie traktujemy go jako informacji → `null`.
+- **Odwołane** (`eventStatus: EventCancelled`) – pomijane (ostrzeżenie `cancelled`).
+
+### Znane ograniczenia źródła
+- **Brak**: języka wydarzenia, dostępności (żadnych informacji o wózkach, pętli itp.), minimalnego wieku, końca
+  wydarzeń jednodniowych (`end: null`). `indoor: true` nigdy – źródło oznacza tylko plenerowe.
+- **Zakresy z godziną** („26 maja - 31 grudnia 2026, godz. 19:00”, „sobota - niedziela, Godz. 10:00, 15:00”) –
+  nie wiadomo, czy codziennie → jedno wydarzenie `timeKnown: false`. Moduł biletów na stronie wymienia czasem konkretne
+  terminy, ale bywa sprzeczny z nagłówkiem (19:00 vs 19:15, terminy innych dni) – nie używamy go.
+- **Te same wydarzenia co w GAK** (np. „Bursztyn przynosi szczęście, ale”, seanse w GAK Winda) – Trojmiasto.pl agreguje
+  inne źródła; deduplikacja między źródłami nie jest zadaniem adaptera (id mają różne prefiksy).
+- **Karty bez strony szczegółów** (landing festiwalu) – brak adresu i opisu, `venue.name` = `Gdańsk`.
+- Jak w GAK: wielodniowe wydarzenia zaczęte przed `from` mają `start` spoza `range` (backend usuwa nieaktualne po `start_at`).
+
+---
+
 ## Testy
 ```bash
 pytest scrapers -q
@@ -363,3 +463,9 @@ strony z `zadanie/` (`*_saved.html`) + strony zapisane 2026-12-01 (listy 10-2026
 cykl tygodniowy, lista dat, wystawa z wernisażem przez Nowy Rok, dwie sesje jednego dnia, godziny per data,
 płatne, mieszana cena, online, „różne godziny”, adres wielu placówek).
 Nową stronę do testów: `python -m scrapers.gak --url <URL> --save-fixtures scrapers/tests/fixtures/`.
+
+Trojmiasto.pl (`fixtures/trojmiasto/`, `test_trojmiasto.py`): 4 strony z `zadanie/trojmiatopl/` (`*_saved.html`) + zapisane
+2026-12-01: pełna lista dnia 2026-12-01 (2 strony, 78 kart) i „Plenerowe”, 16 stron wydarzeń (cykl „w każdy wtorek (do 15.12)”,
+cykl „od … do …”, zakres bez godziny, zakres z godziną, „różne godziny”, 3 godziny jednego dnia, „20.00”, strona spektaklu,
+landing bez szczegółów, brak nazwy miejsca, organizator, dzielnica w nawiasie, forms.gle, „na zaproszenie”, mecz).
+Testy adaptera budują okrojoną listę dnia z prawdziwej i sprawdzają blokadę `--push` (błąd strony, zła liczba kart, `--limit`).

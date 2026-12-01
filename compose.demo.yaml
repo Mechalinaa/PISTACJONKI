@@ -1,0 +1,54 @@
+# Demo: PostgreSQL + backend w kontenerach, dane z ./data (tylko do odczytu).
+#
+# Uruchomienie z katalogu głównego repo (sekrety z backend/.env - patrz backend/.env.example):
+#   docker compose -f compose.demo.yaml --env-file backend/.env up -d --build
+#   curl http://localhost:8080/actuator/health
+# Zatrzymanie: docker compose -f compose.demo.yaml down      (z -v: także usuwa bazę demo)
+#
+# Profil "demo" przy PUSTEJ bazie wczytuje wydarzenia z SEED_LOCATIONS. Żeby wczytać świeże pliki
+# z ./data, trzeba zacząć od pustej bazy: docker compose -f compose.demo.yaml down -v
+name: smartapp-demo
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smartapp}
+      POSTGRES_USER: ${POSTGRES_USER:-smartapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartapp}
+    volumes:
+      - demo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Bez publikowania portu: baza demo jest dostępna tylko dla backendu (i nie koliduje z lokalną z backend/compose.yaml).
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Pozostałe sekrety (JWT_SECRET, ELEVENLABS_*, GOOGLE_CLIENT_ID, CORS_ALLOWED_ORIGINS, limity).
+    env_file:
+      - path: backend/.env
+        required: false
+    # "environment" ma pierwszeństwo przed env_file - adres bazy zawsze wskazuje kontener postgres.
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SEED_LOCATIONS: file:/data/events_*.json
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-smartapp}
+      POSTGRES_USER: ${POSTGRES_USER:-smartapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartapp}
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+volumes:
+  demo-pgdata:
