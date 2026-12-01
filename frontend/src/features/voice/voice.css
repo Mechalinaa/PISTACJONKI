@@ -72,22 +72,46 @@
 
 /* ---------- PANEL ---------- */
 
+/* Zawartość panelu bocznego (SideDrawer) */
 .voice-panel {
-  position: fixed;
-  right: 26px;
-  bottom: 26px;
-  z-index: 45;
-  width: 380px;
-  max-height: calc(100vh - 52px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 25px 70px rgba(20, 35, 22, 0.2);
-  overflow-y: auto;
+  gap: 16px;
+  min-height: 100%;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+}
+
+.voice-panel .voice-stage {
+  padding: 18px 0 6px;
+}
+
+.voice-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.voice-caption {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-dark);
+  text-align: center;
+}
+
+.voice-caption.speaking {
+  color: var(--text);
+}
+
+.voice-panel .voice-privacy {
+  margin-top: auto;
+}
+
+.voice-status.error .voice-status-dot {
+  background: #c0605a;
+}
+
+.voice-status.disconnected .voice-status-dot {
+  background: var(--muted);
 }
 
 .voice-panel-header {
@@ -466,12 +490,6 @@
   }
 
   .voice-panel {
-    right: 0;
-    left: 0;
-    bottom: 0;
-    width: auto;
-    max-height: 88vh;
-    border-radius: 20px 20px 0 0;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 }

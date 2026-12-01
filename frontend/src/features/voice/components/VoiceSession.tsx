@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { ConversationProvider } from '@elevenlabs/react'
 import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, X } from 'lucide-react'
 
@@ -203,14 +203,34 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
         if (list) list.scrollTop = list.scrollHeight
     }, [transcript])
 
-    const statusLabel = phase === 'listening' && isMuted ? 'Mikrofon wyciszony' : PHASE_LABELS[phase]
+    // Stan połączenia: fazy z hooka + rozłączono / błąd (po zakończonej rozmowie)
+    const disconnected = phase === 'idle' && (transcript.length > 0 || notice !== null)
+    const statusClass = error ? 'error' : disconnected ? 'disconnected' : phase
+    const statusLabel = error
+        ? error.kind === 'mic-denied' || error.kind === 'mic-unavailable'
+            ? 'Brak mikrofonu'
+            : 'Błąd połączenia'
+        : disconnected
+          ? 'Rozłączono'
+          : phase === 'listening' && isMuted
+            ? 'Mikrofon wyciszony'
+            : PHASE_LABELS[phase]
+    const caption =
+        phase === 'listening'
+            ? isMuted
+                ? 'Mikrofon wyciszony – włącz go, aby mówić.'
+                : 'Słucham – możesz mówić.'
+            : phase === 'speaking'
+              ? 'Asystent odpowiada…'
+              : null
 
     return (
-        <section className="voice-panel" role="dialog" aria-label="Asystent głosowy" aria-modal="false">
+        <section className="voice-panel">
             <header className="voice-panel-header">
                 <div>
-                    <strong>Asystent głosowy</strong>
-                    <span className={`voice-status ${phase}`} role="status" aria-live="polite">
+                    <strong id="voice-drawer-title">Neon AI</strong>
+                    <span className="voice-subtitle">Twój głosowy asystent wydarzeń</span>
+                    <span className={`voice-status ${statusClass}`} role="status" aria-live="polite">
                         <span className="voice-status-dot" />
                         {statusLabel}
                     </span>
@@ -219,8 +239,8 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     type="button"
                     className="voice-icon-button"
                     onClick={onClose}
-                    aria-label={isActive ? 'Zwiń panel (rozmowa trwa dalej)' : 'Zamknij panel'}
-                    title={isActive ? 'Zwiń – rozmowa trwa dalej' : 'Zamknij'}
+                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij panel' : 'Zamknij panel asystenta'}
+                    title={isBusy ? 'Zakończ rozmowę i zamknij' : 'Zamknij'}
                 >
                     <X size={18} />
                 </button>
@@ -228,6 +248,12 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
 
             <div className="voice-stage">
                 <VoiceOrb agent={agent} />
+
+                {caption && (
+                    <p className={`voice-caption ${phase}`} aria-hidden="true">
+                        {caption}
+                    </p>
+                )}
 
                 {!isBusy && transcript.length === 0 && !error && (
                     <p className="voice-hint">
@@ -300,36 +326,43 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
     )
 }
 
-// Stan rozmowy żyje tutaj (nad panelem), więc zwinięcie panelu i zmiana strony jej nie przerywają.
-function VoiceAssistantInner() {
+export interface VoiceSessionProps {
+    open: boolean // panel boczny otwarty
+    onClose: () => void
+}
+
+// Stan rozmowy żyje w hooku; panel boczny (VoiceAssistant) decyduje tylko o widoczności.
+// Zamknięcie panelu kończy rozmowę – od razu (open=false) i awaryjnie przy odmontowaniu.
+function VoiceAssistantInner({ open, onClose }: VoiceSessionProps) {
     const agent = useVoiceAgent()
-    const [open, setOpen] = useState(true) // moduł wczytujemy po kliknięciu przycisku – panel od razu otwarty
-    const { isBusy, phase } = agent
+    const { isBusy, stop } = agent
 
-    return (
-        <>
-            {open && <VoicePanel agent={agent} onClose={() => setOpen(false)} />}
+    const stopRef = useRef(stop)
+    const busyRef = useRef(isBusy)
+    useEffect(() => {
+        stopRef.current = stop
+        busyRef.current = isBusy
+    })
 
-            {!open && (
-                <button
-                    type="button"
-                    className={`voice-fab ${isBusy ? 'live' : ''} ${phase}`}
-                    onClick={() => setOpen(true)}
-                    aria-label={isBusy ? 'Rozmowa trwa – otwórz panel asystenta' : 'Porozmawiaj z asystentem głosowym'}
-                >
-                    {phase === 'speaking' ? <AudioLines size={22} /> : <Mic size={22} />}
-                    <span>{isBusy ? 'Rozmowa trwa' : 'Zapytaj głosem'}</span>
-                </button>
-            )}
-        </>
+    useEffect(() => {
+        if (!open && busyRef.current) stopRef.current()
+    }, [open])
+
+    useEffect(
+        () => () => {
+            if (busyRef.current) stopRef.current()
+        },
+        []
     )
+
+    return <VoicePanel agent={agent} onClose={onClose} />
 }
 
 // Część z SDK ElevenLabs – wczytywana dynamicznie przy pierwszym otwarciu (VoiceAssistant.tsx).
-function VoiceSession() {
+function VoiceSession(props: VoiceSessionProps) {
     return (
         <ConversationProvider>
-            <VoiceAssistantInner />
+            <VoiceAssistantInner {...props} />
         </ConversationProvider>
     )
 }
