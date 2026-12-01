@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static pl.smartapp.backend.events.EventApiIntegrationTest.allMockDates;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -109,9 +110,25 @@ class EventSchemaV3CompatibilityTest {
         ingestGak();
         entityManager.flush();
 
-        mvc.perform(get("/api/events").param("category", "literatura"))
+        mvc.perform(allMockDates().param("category", "literatura"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void filtersUseV3FieldsOnGakData() throws Exception {
+        ingestGak();
+        entityManager.flush();
+
+        // timeKnown=false: tylko 6 wydarzeń GAK "sama data" (mock ma same znane godziny).
+        mvc.perform(allMockDates().param("timeKnown", "false"))
+                .andExpect(jsonPath("$.length()").value(6));
+        // dzieci: tylko przez audience.groups (7 w GAK; mock nie ma groups).
+        mvc.perform(allMockDates().param("audience", "dzieci"))
+                .andExpect(jsonPath("$.length()").value(7));
+        // seniorzy: 17 z mocka (flaga seniorFriendly) + 9 z GAK (groups) - bez dublowania.
+        mvc.perform(allMockDates().param("audience", "seniorzy").param("limit", "500"))
+                .andExpect(jsonPath("$.length()").value(26));
     }
 
     private IngestResult ingestGak() {

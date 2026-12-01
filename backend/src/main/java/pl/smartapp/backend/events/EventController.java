@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
+import pl.smartapp.backend.events.dto.EventSearchResultDto;
 
 import java.util.List;
 
@@ -25,13 +26,16 @@ class EventController {
     }
 
     /**
-     * GET /api/events?from=...&to=...&category=muzyka,teatr&maxPrice=50&free=true
-     *                &lat=54.38&lng=18.60&radiusKm=3&indoor=true&audience=family&lang=pl,en
-     * Zwraca tablicę wydarzeń (format EVENT_SCHEMA.md) posortowaną po start.
+     * GET /api/events?from=...&to=...&category=muzyka,teatr&maxPrice=50&includeUnknownPrice=false&free=true
+     *                &lat=54.38&lng=18.60&radiusKm=3&indoor=true&audience=seniorzy,rodziny&lang=pl,en
+     *                &tags=plener,gry&timeKnown=true&limit=50
+     * Zwraca tablicę wydarzeń (format EVENT_SCHEMA.md + distanceKm + fallback) posortowaną po start,
+     * najwyżej limit (domyślnie 100). Brak from/to = dziś; pusty wynik = najbliższy dzień z fallback = true.
      * Brak parametru = brak filtra. Nieprawidłowy parametr = 400 (ProblemDetail).
+     * Kontrakt dla frontendu i agenta: docs/EVENTS_API.md. Opis parametrów w kodzie: EventFilter.
      */
     @GetMapping
-    List<EventDto> search(@Valid EventFilter filter) {
+    List<EventSearchResultDto> search(@Valid EventFilter filter) {
         return queryService.search(filter);
     }
 
