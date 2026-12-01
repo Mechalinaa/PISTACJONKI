@@ -6,7 +6,7 @@ import pl.smartapp.backend.common.error.ApiException;
 import pl.smartapp.backend.districts.DistrictCatalog;
 import pl.smartapp.backend.districts.DistrictResolver;
 import pl.smartapp.backend.events.EventCategory;
-import pl.smartapp.backend.events.dto.EventFilter.AudienceType;
+import pl.smartapp.backend.events.dto.EventFilter.AudienceGroup;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -111,8 +111,11 @@ class AgentQueryParserTest {
 
     @Test
     void otherParameters() {
-        assertThat(AgentQueryParser.parseAudience("senior")).isEqualTo(AudienceType.SENIOR);
-        assertThat(AgentQueryParser.parseAudience("rodzina")).isEqualTo(AudienceType.FAMILY);
+        assertThat(AgentQueryParser.parseAudience("senior")).containsExactly(AudienceGroup.SENIORZY);
+        assertThat(AgentQueryParser.parseAudience("rodzina")).containsExactly(AudienceGroup.RODZINY);
+        assertThat(AgentQueryParser.parseAudience("dzieci")).containsExactly(AudienceGroup.DZIECI, AudienceGroup.RODZINY);
+        assertThat(AgentQueryParser.parseAudience("Głuche")).containsExactly(AudienceGroup.GLUCHI);
+        assertThat(AgentQueryParser.parseAudience(null)).isEmpty();
         assertThat(AgentQueryParser.parseBoolean("free", "true")).isTrue();
         assertThat(AgentQueryParser.parseBoolean("free", "tak")).isTrue();
         assertThat(AgentQueryParser.parseBoolean("free", null)).isNull();
@@ -133,5 +136,31 @@ class AgentQueryParserTest {
     private static AgentSearchParams params(String date, String fromHour, String toHour, String district) {
         return new AgentSearchParams(date, fromHour, toHour, district, null, null, null, null, null, null,
                 null, null, null, null);
+    }
+
+    @Test
+    void hoursAreWallClockOnDaylightSavingDays() {
+        // 28.03.2027 (zmiana na czas letni) i 31.10.2027 (na zimowy): godzina z zegarka, nie "północ + minuty".
+        AgentQueryParser march = parserAt("2027-03-27T10:00:00Z");
+        AgentQuery spring = march.parse(params("2027-03-28", "18", null, null));
+        assertThat(spring.from().toLocalTime()).hasToString("18:00");
+        assertThat(spring.to()).isEqualTo(LocalDate.of(2027, 3, 29).atStartOfDay(WARSAW));
+
+        AgentQueryParser october = parserAt("2027-10-30T10:00:00Z");
+        AgentQuery autumn = october.parse(params("2027-10-31", "18", null, null));
+        assertThat(autumn.from().toLocalTime()).hasToString("18:00");
+        assertThat(autumn.to()).isEqualTo(LocalDate.of(2027, 11, 1).atStartOfDay(WARSAW));
+    }
+
+    @Test
+    void hugeLimitIsClampedNotRejected() {
+        assertThat(AgentQueryParser.parseLimit("99999999999")).isEqualTo(10);
+        assertThat(AgentQueryParser.parseLimit("-99999999999")).isEqualTo(1);
+        assertThatThrownBy(() -> AgentQueryParser.parseLimit("dużo")).isInstanceOf(ApiException.class);
+    }
+
+    private static AgentQueryParser parserAt(String instant) {
+        Clock clock = Clock.fixed(Instant.parse(instant), ZoneId.of("UTC"));
+        return new AgentQueryParser(clock, WARSAW, new DistrictResolver(new DistrictCatalog()));
     }
 }

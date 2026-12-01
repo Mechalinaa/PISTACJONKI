@@ -63,9 +63,11 @@ check_backend() {
 
 run_cloudflared() {
   echo "Start: cloudflared quick tunnel -> ${LOCAL_URL}"
-  local log
+  # log i pid są globalne (bez "local"): pułapka EXIT odpala się już po wyjściu z funkcji,
+  # a przy "set -u" zmienna lokalna byłaby wtedy niezdefiniowana.
   log="$(mktemp -t smartapp-tunnel.XXXXXX)"
-  trap 'kill "${pid:-}" 2>/dev/null || true; rm -f "$log"' EXIT INT TERM
+  trap 'kill "${pid:-}" 2>/dev/null || true; rm -f "${log:-}"' EXIT
+  trap 'exit 130' INT TERM
   cloudflared tunnel --no-autoupdate --url "${LOCAL_URL}" >"$log" 2>&1 &
   pid=$!
   local url=""

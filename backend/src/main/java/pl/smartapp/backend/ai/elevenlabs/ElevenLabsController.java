@@ -41,9 +41,16 @@ class ElevenLabsController {
 
     @GetMapping("/signed-url")
     ResponseEntity<SignedUrlDto> signedUrl(@AuthenticationPrincipal Jwt jwt, HttpServletRequest request) {
-        // getRemoteAddr() uwzględnia X-Forwarded-For (server.forward-headers-strategy=framework).
-        rateLimiter.check(request.getRemoteAddr());
-        String signedUrl = client.getSignedUrl();
+        // getRemoteAddr() uwzględnia X-Forwarded-For tylko od zaufanego proxy (server.forward-headers-strategy=native).
+        SignedUrlRateLimiter.Permit permit = rateLimiter.check(request.getRemoteAddr());
+        String signedUrl;
+        try {
+            signedUrl = client.getSignedUrl();
+        } catch (RuntimeException e) {
+            // Błąd/timeout ElevenLabs: rozmowa się nie zaczęła, więc nie zabieramy użytkownikowi limitu.
+            permit.release();
+            throw e;
+        }
         String who = jwt == null ? "anonim" : CurrentUser.id(jwt).toString();
         log.info("Wydano signed URL ElevenLabs dla użytkownika {}", who); // samo id, bez adresu i IP
         // no-store: przeglądarka ani proxy nie mogą zapamiętać jednorazowego adresu.

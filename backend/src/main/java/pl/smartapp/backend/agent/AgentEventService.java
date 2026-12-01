@@ -10,6 +10,7 @@ import pl.smartapp.backend.events.EventCategory;
 import pl.smartapp.backend.events.EventQueryService;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
+import pl.smartapp.backend.events.dto.EventSearchResultDto;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -18,7 +19,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Narzędzia agenta głosowego: wyszukiwanie i szczegóły wydarzenia w formie "do przeczytania".
@@ -63,6 +63,10 @@ class AgentEventService {
         }
 
         List<EventDto> found = events.search(toFilter(query)).stream()
+                // Zastępstwa "najbliższy inny dzień" z GET /api/events pomijamy: agent odpowiada o oknie,
+                // o które pytano, a przy pustym wyniku podpowiada, co poluzować (emptyHint).
+                .filter(result -> !result.fallback())
+                .map(EventSearchResultDto::event)
                 .filter(event -> overlapsWindow(event, query))
                 .toList();
         List<Ranked> ranked = found.stream()
@@ -112,13 +116,18 @@ class AgentEventService {
                 q.to().toOffsetDateTime(),
                 q.categories().isEmpty() ? null : q.categories(),
                 q.maxPrice(),
+                null, // includeUnknownPrice: domyślnie true - nieznana cena wraca jako "brak danych o cenie"
                 q.free(),
                 q.start() == null ? null : q.start().lat(),
                 q.start() == null ? null : q.start().lng(),
                 q.start() == null ? null : q.radiusKm(),
                 q.indoor(),
-                q.audience(),
-                q.lang().isEmpty() ? null : q.lang());
+                q.audience().isEmpty() ? null : q.audience(),
+                q.lang().isEmpty() ? null : q.lang(),
+                null, // tags
+                null, // timeKnown - wydarzenia bez godziny też pokazujemy (z "godzina: brak danych")
+                // Okno i ranking liczymy sami po pobraniu, więc bierzemy maksymalną pulę, a przycinamy do limit później.
+                EventFilter.MAX_LIMIT);
     }
 
     /**
@@ -213,7 +222,8 @@ class AgentEventService {
                 q.maxPrice(),
                 q.free(),
                 q.indoor(),
-                q.audience() == null ? null : q.audience().name().toLowerCase(Locale.ROOT),
+                q.audience().isEmpty() ? null
+                        : String.join(",", q.audience().stream().map(EventFilter.AudienceGroup::value).toList()),
                 q.lang());
     }
 
@@ -233,7 +243,7 @@ class AgentEventService {
         if (q.indoor() != null) {
             tips.add("bez indoor");
         }
-        if (q.audience() != null) {
+        if (!q.audience().isEmpty()) {
             tips.add("bez audience");
         }
         if (!q.lang().isEmpty()) {

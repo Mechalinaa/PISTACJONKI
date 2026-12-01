@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -89,15 +90,34 @@ class ElevenLabsApiIntegrationTest extends ApiTestSupport {
         verify(client, times(10)).getSignedUrl(); // odrzucone żądanie nie dotarło do ElevenLabs
     }
 
+    /**
+     * server.forward-headers-strategy=native: X-Forwarded-For od klienta, który NIE jest zaufanym proxy,
+     * jest ignorowany - podrabianie nagłówka nie omija limitu per IP.
+     * (Zaufanie do tunelu/proxy z adresów prywatnych realizuje Tomcat RemoteIpValve, którego MockMvc nie uruchamia.)
+     */
     @Test
-    void limitUsesForwardedClientIpBehindTunnel() throws Exception {
+    void spoofedForwardedHeaderDoesNotBypassPerIpLimit() throws Exception {
         when(client.getSignedUrl()).thenReturn("wss://example.test/abc");
-        String proxy = randomIp();
-        // Za tunelem wszystkie żądania mają IP proxy - liczy się X-Forwarded-For.
-        for (int i = 0; i < 11; i++) {
-            mvc.perform(fromIp(get(URL), proxy).header("X-Forwarded-For", randomIp()))
+        String client = randomIp();
+        for (int i = 0; i < 10; i++) {
+            mvc.perform(fromIp(get(URL), client).header("X-Forwarded-For", randomIp()))
                     .andExpect(status().isOk());
         }
+        mvc.perform(fromIp(get(URL), client).header("X-Forwarded-For", randomIp()))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void failedElevenLabsCallsDoNotUseUpTheLimit() throws Exception {
+        when(client.getSignedUrl()).thenThrow(ApiException.of(HttpStatus.BAD_GATEWAY, "VOICE_PROVIDER_ERROR",
+                "Usługa głosowa chwilowo nie odpowiada."));
+        String ip = randomIp();
+        for (int i = 0; i < 12; i++) {
+            mvc.perform(fromIp(get(URL), ip)).andExpect(status().isBadGateway());
+        }
+        reset(client);
+        when(client.getSignedUrl()).thenReturn("wss://example.test/ok");
+        mvc.perform(fromIp(get(URL), ip)).andExpect(status().isOk()); // limit nietknięty przez nieudane próby
     }
 
     @Test

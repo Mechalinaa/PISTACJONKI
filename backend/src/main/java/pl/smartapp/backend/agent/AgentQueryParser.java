@@ -6,7 +6,7 @@ import pl.smartapp.backend.common.error.ApiException;
 import pl.smartapp.backend.districts.DistrictResolver;
 import pl.smartapp.backend.districts.SearchText;
 import pl.smartapp.backend.events.EventCategory;
-import pl.smartapp.backend.events.dto.EventFilter.AudienceType;
+import pl.smartapp.backend.events.dto.EventFilter.AudienceGroup;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -62,7 +62,7 @@ class AgentQueryParser {
             BigDecimal maxPrice,
             Boolean free,
             Boolean indoor,
-            AudienceType audience,
+            List<AudienceGroup> audience, // pusta lista = bez filtra
             List<String> lang,
             int limit,
             String unknownDistrict,
@@ -141,8 +141,8 @@ class AgentQueryParser {
         if (fromMinutes >= toMinutes) {
             throw invalid("fromHour musi być wcześniej niż toHour (np. fromHour=12, toHour=20).");
         }
-        ZonedDateTime from = date.atStartOfDay(zone).plusMinutes(fromMinutes);
-        ZonedDateTime to = date.atStartOfDay(zone).plusMinutes(toMinutes);
+        ZonedDateTime from = atWallClock(date, fromMinutes);
+        ZonedDateTime to = atWallClock(date, toMinutes);
         // Dziś nie proponujemy rzeczy, które już się skończyły: okno zaczyna się najwcześniej "teraz".
         if (date.equals(today) && from.isBefore(now)) {
             from = now;
@@ -253,13 +253,22 @@ class AgentQueryParser {
         return List.copyOf(result);
     }
 
-    static AudienceType parseAudience(String value) {
+    /**
+     * Grupa docelowa z rozmowy → grupy audience.groups z EVENT_SCHEMA.md (filtr "dowolna z podanych").
+     * "dzieci" szuka też wydarzeń rodzinnych - źródła często oznaczają zajęcia dla dzieci tylko jako rodzinne.
+     */
+    static List<AudienceGroup> parseAudience(String value) {
         String key = SearchText.normalize(value);
         return switch (key) {
-            case "" -> null;
-            case "family", "rodzina", "rodziny", "dzieci", "kids" -> AudienceType.FAMILY;
-            case "senior", "seniorzy", "seniors" -> AudienceType.SENIOR;
-            default -> throw invalid("audience przyjmuje family albo senior (dostałem '" + value + "').");
+            case "" -> List.of();
+            case "family", "rodzina", "rodziny", "rodzinne" -> List.of(AudienceGroup.RODZINY);
+            case "dzieci", "dziecko", "kids", "children" -> List.of(AudienceGroup.DZIECI, AudienceGroup.RODZINY);
+            case "senior", "seniorzy", "seniors", "seniorka" -> List.of(AudienceGroup.SENIORZY);
+            case "mlodziez", "youth", "teens" -> List.of(AudienceGroup.MLODZIEZ);
+            case "dorosli", "adults" -> List.of(AudienceGroup.DOROSLI);
+            case "gluchi", "gluche", "deaf", "pjm" -> List.of(AudienceGroup.GLUCHI);
+            default -> throw invalid("audience przyjmuje: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi (dostałem '"
+                    + value + "').");
         };
     }
 
@@ -287,12 +296,29 @@ class AgentQueryParser {
         if (blankToNull(value) == null) {
             return DEFAULT_LIMIT;
         }
-        try {
-            int limit = Integer.parseInt(value.trim());
-            return Math.max(1, Math.min(MAX_LIMIT, limit)); // poza zakresem przycinamy - to nie błąd rozmówcy
-        } catch (NumberFormatException e) {
+        String trimmed = value.trim();
+        if (!trimmed.matches("[+-]?\\d+")) {
             throw invalid("limit musi być liczbą 1-" + MAX_LIMIT + ".");
         }
+        // Poza zakresem przycinamy - to nie błąd rozmówcy. Liczbę porównujemy jako BigInteger,
+        // żeby np. limit=99999999999 (ponad zakres int) też dało MAX_LIMIT, a nie błąd "to nie liczba".
+        java.math.BigInteger limit = new java.math.BigInteger(trimmed);
+        if (limit.compareTo(java.math.BigInteger.ONE) < 0) {
+            return 1;
+        }
+        return limit.compareTo(java.math.BigInteger.valueOf(MAX_LIMIT)) > 0 ? MAX_LIMIT : limit.intValue();
+    }
+
+    /**
+     * Godzina "z zegarka" w danym dniu. Nie używamy atStartOfDay().plusMinutes(): w dniu zmiany czasu
+     * dodawanie minut liczy czas rzeczywisty, więc 18:00 wychodziło 19:00 (marzec) albo koniec dnia 23:00 (październik).
+     * 24:00 = początek następnego dnia.
+     */
+    private ZonedDateTime atWallClock(LocalDate date, int minutesOfDay) {
+        if (minutesOfDay >= 24 * 60) {
+            return date.plusDays(1).atStartOfDay(zone);
+        }
+        return date.atTime(java.time.LocalTime.of(minutesOfDay / 60, minutesOfDay % 60)).atZone(zone);
     }
 
     static Double parseDouble(String name, String value, double min, double max) {

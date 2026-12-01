@@ -411,3 +411,12 @@ def test_parse_files_offline_mode(tmp_path):
     from .conftest import FIXTURES
     r = TrojmiastoAdapter(http=_Http({})).parse_files([str(FIXTURES / FX / "event_joga_weekly.html")])
     assert len(r.events) == 3 and r.date_from == date(2026, 12, 1)
+
+
+def test_spectacle_page_without_list_card():
+    # tryb --url / --html: sama strona spektaklu, bez karty z listy dziennej
+    ev, geo, _ = run("601794", {}, page("spectacle_bursztyn.html", "601794"))
+    assert ev, "strona spektaklu powinna dać wydarzenie także bez karty"
+    e = ev[0]
+    assert e.url.endswith("?imp=601794")
+    assert (e.venue.name, geo) == ("GAK. Plama", "Pilotów 11, Gdańsk")

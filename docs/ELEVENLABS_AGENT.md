@@ -70,7 +70,7 @@ Wspólne ustawienia obu narzędzi:
 | `maxPrice` | number | Maksymalna cena biletu w zł. Wydarzenia z nieznaną ceną są wtedy pomijane. | `50` |
 | `free` | boolean | `true` = tylko potwierdzone bezpłatne. | `true` |
 | `categories` | string | Kategorie po przecinku: `muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura, inne`. Rozumie też np. `koncert`, `ruch`, `kino`, `spektakl`, `joga`. | `muzyka,sport` |
-| `audience` | string | `family` (przyjazne rodzinom) albo `senior` (przyjazne seniorom). Tylko potwierdzone w źródle. | `senior` |
+| `audience` | string | Grupa docelowa: `dzieci` (szuka też wydarzeń rodzinnych), `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi`. Stare `family`/`senior` nadal działają. Tylko potwierdzone w źródle. | `seniorzy` |
 | `indoor` | boolean | `true` = pod dachem (plan B na deszcz). Tylko potwierdzone w źródle. | `true` |
 | `lang` | string | Język wydarzenia, kody ISO po przecinku: `pl`, `en`, `uk`. | `uk,en` |
 | `limit` | integer | Ile wyników (domyślnie 5, max 10). Proponuj 2–3. | `5` |
@@ -156,7 +156,7 @@ Odpowiedź zawiera te same pola co w wyszukiwaniu oraz: `description` (do ~400 z
           "maxPrice":   { "type": "number",  "description": "Maksymalna cena biletu w zł." },
           "free":       { "type": "boolean", "description": "true = tylko potwierdzone bezpłatne." },
           "categories": { "type": "string",  "description": "Kategorie po przecinku: muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura, inne (rozumie też koncert, ruch, kino, spektakl, joga)." },
-          "audience":   { "type": "string",  "description": "family albo senior - tylko potwierdzone w źródle.", "enum": ["family", "senior"] },
+          "audience":   { "type": "string",  "description": "Grupa docelowa - tylko potwierdzone w źródle. dzieci = też wydarzenia rodzinne.", "enum": ["dzieci", "rodziny", "mlodziez", "dorosli", "seniorzy", "gluchi"] },
           "indoor":     { "type": "boolean", "description": "true = pod dachem (plan B na deszcz)." },
           "lang":       { "type": "string",  "description": "Język wydarzenia, kody ISO po przecinku: pl, en, uk." },
           "limit":      { "type": "integer", "description": "Ile wyników, domyślnie 5, max 10. Proponuj rozmówcy 2-3." }
@@ -219,7 +219,7 @@ JAK ROZMAWIASZ
   (narzędzia zwracają teksty po polsku – przetłumacz je wiernie, nazw własnych i tytułów nie tłumacz).
   Jeśli rozmówca chce wydarzeń w swoim języku, użyj parametru lang (uk, en).
 - „Za darmo”, „bez pieniędzy”, „0 zł” → free=true. Budżet kwotą → maxPrice.
-- „Pada deszcz”, „coś pod dachem” → indoor=true. Rodzina z dziećmi → audience=family. Senior → audience=senior.
+- „Pada deszcz”, „coś pod dachem” → indoor=true. Rodzina z dziećmi → audience=dzieci. Senior → audience=seniorzy. Osoba głucha → audience=gluchi.
 - Odległość (distanceKm) to odległość w linii prostej, nie czas dojazdu – nie podawaj czasu dojazdu,
   dopóki nie będzie do tego narzędzia. Pogody też nie znasz, dopóki nie dostaniesz narzędzia pogodowego –
   możesz zapytać, czy woli coś pod dachem.
@@ -250,7 +250,7 @@ Dane dev (`mock_events.json`) dotyczą dni 1–7.12.2026 (wt 1.12, sob 5.12). Oc
 | | „Powie pani coś więcej o tym pierwszym?” | `get_event_details(id=<id z wyników>)` | czyta krótki opis i organizatora, nie dodaje nic od siebie |
 | **Kuba**, student, 0 zł | „Hej, jestem we Wrzeszczu, wieczorem coś za darmo, najlepiej muzyka.” | `search_events(date=today, fromHour=18, district=Wrzeszcz, free=true, categories=muzyka)` | tylko `price: "bezpłatne"`; przy pustym wyniku proponuje poluzowanie (bez kategorii / większy promień), nie wymyśla koncertu |
 | | „A jutro?” | `search_events(date=tomorrow, fromHour=18, district=Wrzeszcz, free=true, categories=muzyka)` | |
-| **Rodzina z dziećmi** i wózkiem, Morena | „W sobotę z dziećmi, mamy wózek, ma padać.” | dopytuje: „Skąd ruszacie?” → „Z Moreny.” → `search_events(date=sobota, district=Morena, audience=family, indoor=true)` | `start: "Piecki-Migowo"` w `query`; przy dostępności mówi tylko to, co jest w polu (`dostęp dla wózków: tak` albo „brak danych”) |
+| **Rodzina z dziećmi** i wózkiem, Morena | „W sobotę z dziećmi, mamy wózek, ma padać.” | dopytuje: „Skąd ruszacie?” → „Z Moreny.” → `search_events(date=sobota, district=Morena, audience=dzieci, indoor=true)` | `start: "Piecki-Migowo"` w `query`; przy dostępności mówi tylko to, co jest w polu (`dostęp dla wózków: tak` albo „brak danych”) |
 | **Olena**, PL/UK/EN, Przymorze | „Привіт! Я живу на Пшиморжу. Що можна робити цього тижня?” | odpowiada po ukraińsku; `search_events(date=today, district=Przymorze, lang=uk,en)`, potem kolejne dni (`tomorrow`, `2026-12-03` …) | tłumaczy `when`/`price` wiernie, tytułów nie tłumaczy; jeśli brak wydarzeń po ukraińsku – mówi to i pyta, czy szukać bez filtra języka |
 | Nieznana dzielnica | „Jestem na Zaspie.” (model przekaże `district=Zaspie`) | `search_events(district=Zaspie)` → `didYouMean: ["Zaspa"]` → „Czy chodzi o Zaspę?” → `search_events(district=Zaspa)` | nie szuka „na ślepo” bez potwierdzenia |
 | Pułapka „00:00” | „O której jest Weekend Mikołajkowy w Windzie?” (dane demo GAK) | `get_event_details(id=gak-33876)` | mówi: „organizator nie podał godziny”, odsyła do linku; **nie mówi „o północy”** |
