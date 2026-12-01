@@ -6,6 +6,7 @@
 // także z przedrostkiem „Gdańsk” („Gdańsk Wrzeszcz”).
 
 import { apiRequest } from '../../../services/apiClient'
+import { USE_DEMO_DATA } from '../../../services/apiConfig'
 import type { UserCoordinates } from '../types/event'
 
 export interface District {
@@ -23,6 +24,8 @@ export interface StartPoint extends UserCoordinates {
 }
 
 export function fetchDistricts(): Promise<District[]> {
+    // Tryb demo (brak VITE_API_URL): bez backendu względny adres trafiłby do serwera Vite i dał 404
+    if (USE_DEMO_DATA) return Promise.resolve([])
     return apiRequest<District[]>('/api/districts')
 }
 
