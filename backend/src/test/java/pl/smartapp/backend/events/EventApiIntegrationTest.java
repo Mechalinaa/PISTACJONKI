@@ -220,9 +220,11 @@ class EventApiIntegrationTest {
     }
 
     @Test
-    void adminEndpointsAreBlockedForNow() throws Exception {
+    void importIsDisabledWithoutImportToken() throws Exception {
+        // W testach IMPORT_TOKEN jest pusty -> import wyłączony (scenariusze z tokenem: EventImportApiIntegrationTest).
         mvc.perform(post("/api/admin/events/import"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("IMPORT_DISABLED"));
     }
 
     @Test

@@ -152,8 +152,8 @@ class AuthIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/me").header("Authorization", "Bearer nie.jest.tokenem"))
                 .andExpect(status().isUnauthorized());
-        // admin dalej zablokowany (także z ważnym tokenem)
-        perform(post("/api/admin/events/import"), register("Admin?")).andExpect(status().isForbidden());
+        // JWT użytkownika nie otwiera admina (osobny łańcuch, tylko X-Import-Token); bez IMPORT_TOKEN import jest wyłączony
+        perform(post("/api/admin/events/import"), register("Admin?")).andExpect(status().isServiceUnavailable());
     }
 
     @Test
