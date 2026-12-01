@@ -73,7 +73,8 @@ final class AgentEventFormatter {
     /**
      * "środa 3 grudnia, 15:30–17:00"; bez końca: "środa 3 grudnia, 15:30";
      * timeKnown=false: "środa 3 grudnia, godzina: brak danych (źródło podaje: 18:00-20:00)";
-     * wielodniowe bez godzin: "od 4 marca do 16 grudnia, godzina: brak danych".
+     * wielodniowe bez godzin: "w okresie od 4 marca do 16 grudnia (źródło nie podaje, w które dni), godzina: brak danych".
+     * Dopisek o dniach jest celowy: bez niego model mówił „odbywa się dzisiaj”, choć źródło tego nie potwierdza.
      */
     String when(EventDto event) {
         ZonedDateTime start = event.start().atZoneSameInstant(zone);
@@ -82,7 +83,8 @@ final class AgentEventFormatter {
 
         if (!timeKnown) {
             String dates = end != null && end.toLocalDate().isAfter(start.toLocalDate())
-                    ? "od " + date(start.toLocalDate()) + " do " + date(end.toLocalDate())
+                    ? "w okresie od " + date(start.toLocalDate()) + " do " + date(end.toLocalDate())
+                            + " (źródło nie podaje, w które dni)"
                     : dayAndDate(start.toLocalDate());
             String sourceTime = event.raw() == null ? null : blankToNull(event.raw().timeText());
             return dates + ", godzina: " + NO_DATA + (sourceTime == null ? "" : " (źródło podaje: " + sourceTime + ")");

@@ -60,7 +60,7 @@ class AgentEventFormatterTest {
 
         String when = formatter.when(event);
 
-        assertThat(when).isEqualTo("od 4 marca do 16 grudnia, godzina: brak danych (źródło podaje: 18:00-20:00)");
+        assertThat(when).isEqualTo("w okresie od 4 marca do 16 grudnia (źródło nie podaje, w które dni), godzina: brak danych (źródło podaje: 18:00-20:00)");
         assertThat(when).doesNotContain("00:00").doesNotContain("23:59");
     }
 

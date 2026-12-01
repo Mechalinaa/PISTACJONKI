@@ -33,7 +33,9 @@ import java.util.List;
 class AgentEventService {
 
     static final String NOTE = "Podawaj tylko to, co jest w polach. Jeśli godzina lub cena to „brak danych”, "
-            + "powiedz to wprost i odeślij do linku (url). Nie dopowiadaj szczegółów spoza odpowiedzi.";
+            + "powiedz to wprost i odeślij do linku (url). Jeśli when zaczyna się od „w okresie”, NIE mów, że wydarzenie "
+            + "jest dziś – powiedz, że trwa w tym okresie, a konkretne dni są na stronie. "
+            + "Nie dopowiadaj szczegółów spoza odpowiedzi.";
     private static final double EARTH_RADIUS_KM = 6371.0;
 
     private final EventQueryService events;
