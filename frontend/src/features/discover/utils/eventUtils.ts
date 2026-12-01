@@ -85,11 +85,35 @@ function toDateKey(date: Date): string {
     }).format(date)
 }
 
+// Przesunięcie strefy Europe/Warsaw względem UTC (w minutach) w danej chwili
+function warsawOffsetMinutes(instant: number): number {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: TIME_ZONE,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+    }).formatToParts(new Date(instant))
+    const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value)
+    const wallAsUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'))
+    return Math.round((wallAsUtc - Math.floor(instant / 1000) * 1000) / 60000)
+}
+
 // Buduje datę ISO 8601 z offsetem, np. 2026-12-01T12:00:00+01:00
-// (backend wymaga offsetu w parametrach from / to)
+// (backend wymaga offsetu w parametrach from / to).
+// Godzina z formularza to czas w Gdańsku, więc offset liczymy dla Europe/Warsaw,
+// a nie dla strefy urządzenia (telefon może mieć np. czas kijowski).
 export function toIsoWithOffset(date: string, time: string): string {
-    const local = new Date(`${date}T${time}:00`)
-    const offsetMinutes = -local.getTimezoneOffset()
+    const wallAsUtc = Date.parse(`${date}T${time}:00Z`)
+    let offsetMinutes = 0
+    if (Number.isFinite(wallAsUtc)) {
+        // Dwa kroki – poprawnie także w dniach zmiany czasu
+        const guess = warsawOffsetMinutes(wallAsUtc)
+        offsetMinutes = warsawOffsetMinutes(wallAsUtc - guess * 60000)
+    }
     const sign = offsetMinutes >= 0 ? '+' : '-'
     const hours = String(Math.floor(Math.abs(offsetMinutes) / 60)).padStart(2, '0')
     const minutes = String(Math.abs(offsetMinutes) % 60).padStart(2, '0')

@@ -114,12 +114,17 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
     const [sources, setSources] = useState<EventSourceInfo[]>([])
 
     const resultsRef = useRef<HTMLElement>(null)
-    const { isSaved: isSavedLocally, toggleSaved: toggleSavedLocally, savedIds: localSavedIds } = useSavedEvents()
 
     // Zapisywanie wydarzeń wymaga konta – gość przegląda wszystko, ale przy zapisie
     // widzi niewielki komunikat z możliwością logowania lub rejestracji
-    const { status } = useAuth()
+    const { status, me } = useAuth()
     const isLoggedIn = status === 'authenticated'
+    // Zapisy osobno dla każdego konta (inna osoba na tym urządzeniu nie widzi cudzych)
+    const {
+        isSaved: isSavedLocally,
+        toggleSaved: toggleSavedLocally,
+        savedIds: localSavedIds,
+    } = useSavedEvents(isLoggedIn && me ? me.id : null)
     // Komunikat dla gościa: 'save' = zapis wydarzenia, 'match' = dopasowanie do profilu
     const [accountPrompt, setAccountPrompt] = useState<'save' | 'match' | null>(null)
     const isSaved = (id: string) => isLoggedIn && isSavedLocally(id)

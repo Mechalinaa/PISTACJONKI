@@ -170,12 +170,13 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
     }
 
     // Zapis: PUT/POST zawsze z PEŁNYM obiektem wymaganym przez API.
-    // maxBudget = null – funkcja budżetu została usunięta z aplikacji (null = „nie podano”).
+    // Budżetu nie ma w formularzu, ale PUT to pełna zamiana – odsyłamy zapisaną wartość,
+    // żeby edycja profilu jej nie kasowała (Odkrywaj używa jej jako limitu z profilu).
     const save = async (formValues: FormValues) => {
         const common = {
             displayName: formValues.displayName.trim(),
             birthYear: formValues.birthYear.trim() ? Number(formValues.birthYear) : null,
-            maxBudget: null,
+            maxBudget: profile?.maxBudget ?? null,
             languages: formValues.languages,
             labels: formValues.labels,
         }
@@ -185,8 +186,12 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
         try {
             let saved: Profile
             if (isSelf) {
-                // Notatka profilu własnego nie bierze udziału w dopasowaniu i nikt jej nie widzi – nie zbieramy jej
-                saved = await updateOwnProfile({ ...common, note: null, needsVisibleToGroups: formValues.needsVisibleToGroups })
+                // Notatki profilu własnego nie ma w formularzu – odsyłamy zapisaną bez zmian
+                saved = await updateOwnProfile({
+                    ...common,
+                    note: profile?.note ?? null,
+                    needsVisibleToGroups: formValues.needsVisibleToGroups,
+                })
             } else {
                 const dependent = {
                     ...common,

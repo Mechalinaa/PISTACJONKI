@@ -4,7 +4,7 @@ import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, 
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 import type { VoiceAgent } from '../hooks/useVoiceAgent'
-import type { VoicePhase, VoiceSuggestedEvent } from '../types/voice'
+import type { VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
 import { formatEventDate, formatEventTime } from '../../discover/utils/eventUtils'
 
 // Style ładuje lekki VoiceAssistant (przycisk jest widoczny, zanim wczytamy SDK)
@@ -102,8 +102,99 @@ function SuggestedEvents({ items }: { items: VoiceSuggestedEvent[] }) {
     )
 }
 
+const LEG_MODES: Record<string, string> = {
+    walk: 'pieszo',
+    transit: 'komunikacją',
+}
+
+function osmLink(lat: number, lng: number): string {
+    return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`
+}
+
+// Plan dnia z narzędzia showPlanOnMap: punkt startu, kolejne punkty z dojazdem i plan B na deszcz
+function PlanView({ plan }: { plan: VoicePlan | null }) {
+    if (!plan || plan.stops.length === 0) return null
+    const legTo = (order: number) => plan.legs.find((leg) => leg.toOrder === order) ?? null
+
+    return (
+        <section className="voice-events voice-plan" aria-label="Plan dnia z rozmowy">
+            <h3>Plan dnia</h3>
+            {plan.start && (
+                <p className="voice-plan-start">
+                    <MapPin size={13} />
+                    Start: {plan.start.label ?? 'wybrany punkt'}
+                </p>
+            )}
+            <ol>
+                {plan.stops.map((stop) => {
+                    const leg = legTo(stop.order)
+                    const time = [stop.start, stop.end].filter(Boolean).join('–')
+                    return (
+                        <li key={`${stop.order}-${stop.eventId}`}>
+                            {leg && (
+                                <span className="voice-plan-leg">
+                                    {leg.minutes > 0 ? `ok. ${leg.minutes} min ` : ''}
+                                    {LEG_MODES[leg.mode] ?? leg.mode}
+                                    {leg.mapsUrl && (
+                                        <>
+                                            {' · '}
+                                            <a href={leg.mapsUrl} target="_blank" rel="noreferrer">
+                                                trasa
+                                            </a>
+                                        </>
+                                    )}
+                                </span>
+                            )}
+                            <strong>
+                                {stop.order}. {stop.title}
+                            </strong>
+                            {time && <span>{time}</span>}
+                            <span className="voice-event-links">
+                                {stop.lat !== null && stop.lng !== null ? (
+                                    <a href={osmLink(stop.lat, stop.lng)} target="_blank" rel="noreferrer">
+                                        <MapPin size={13} />
+                                        Pokaż na mapie
+                                    </a>
+                                ) : (
+                                    <em>brak lokalizacji</em>
+                                )}
+                                {stop.url && (
+                                    <a href={stop.url} target="_blank" rel="noreferrer">
+                                        Strona wydarzenia
+                                    </a>
+                                )}
+                            </span>
+                        </li>
+                    )
+                })}
+            </ol>
+            {plan.rainVariant.length > 0 && (
+                <>
+                    <h3>Plan B na deszcz</h3>
+                    <ul>
+                        {plan.rainVariant.map((event) => (
+                            <li key={event.id}>
+                                <strong>{event.title}</strong>
+                                <span>
+                                    {formatEventDate(event)} · {event.venue.name}
+                                </span>
+                                <span className="voice-event-links">
+                                    <a href={event.url} target="_blank" rel="noreferrer">
+                                        Strona wydarzenia
+                                    </a>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </section>
+    )
+}
+
 function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent }) {
-    const { phase, isActive, isBusy, isMuted, error, notice, transcript, suggested, start, stop, toggleMute } = agent
+    const { phase, isActive, isBusy, isMuted, error, notice, transcript, suggested, plan, start, stop, toggleMute } =
+        agent
     const transcriptRef = useRef<HTMLOListElement>(null)
 
     // Nowa wypowiedź → przewiń transkrypcję na dół
@@ -197,6 +288,8 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     ))}
                 </ol>
             )}
+
+            <PlanView plan={plan} />
 
             <SuggestedEvents items={suggested} />
 
