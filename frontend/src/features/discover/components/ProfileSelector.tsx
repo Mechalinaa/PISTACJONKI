@@ -1,17 +1,21 @@
 import { Users } from 'lucide-react'
 
-import type { SearchProfile } from '../types/event'
+import type { SearchProfileOption } from '../types/event'
 
 type ProfileSelectorProps = {
-    profiles: SearchProfile[]
+    options: SearchProfileOption[] // z prawdziwego konta: mój profil, podopieczni, grupy
     value: string
-    onChange: (profileId: string) => void
+    onChange: (optionId: string) => void
+    isGuest: boolean
+    loading: boolean // trwa wczytywanie podopiecznych i grup
+    onLogin: () => void
 }
 
-// Pole „Dla kogo szukamy?” – mój profil albo jedna z moich grup
-function ProfileSelector({ profiles, value, onChange }: ProfileSelectorProps) {
-    const myProfiles = profiles.filter((profile) => profile.type === 'profile')
-    const groups = profiles.filter((profile) => profile.type === 'group')
+// Pole „Dla kogo szukamy?”. Gość nie ma profilu – nie podstawiamy przykładowych danych.
+function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }: ProfileSelectorProps) {
+    const own = options.filter((option) => option.type === 'profile')
+    const dependents = options.filter((option) => option.type === 'dependent')
+    const groups = options.filter((option) => option.type === 'group')
 
     return (
         <div className="form-field">
@@ -20,23 +24,44 @@ function ProfileSelector({ profiles, value, onChange }: ProfileSelectorProps) {
                 Dla kogo szukamy?
             </label>
 
-            <select id="profile" value={value} onChange={(e) => onChange(e.target.value)}>
-                {myProfiles.map((profile) => (
-                    <option key={profile.id} value={profile.id}>
-                        {profile.name}
-                    </option>
-                ))}
+            {isGuest ? (
+                <p className="discover-guest-field">
+                    <button type="button" className="text-button" onClick={onLogin}>
+                        Zaloguj się
+                    </button>
+                    , aby dopasować wyniki do siebie, bliskich lub grupy.
+                </p>
+            ) : (
+                <select id="profile" value={value} onChange={(e) => onChange(e.target.value)}>
+                    {own.map((option) => (
+                        <option key={option.id} value={option.id}>
+                            {option.label}
+                        </option>
+                    ))}
 
-                {groups.length > 0 && (
-                    <optgroup label="Moje grupy">
-                        {groups.map((group) => (
-                            <option key={group.id} value={group.id}>
-                                {group.name} ({group.members.length} os.)
-                            </option>
-                        ))}
-                    </optgroup>
-                )}
-            </select>
+                    {dependents.length > 0 && (
+                        <optgroup label="Podopieczni">
+                            {dependents.map((option) => (
+                                <option key={option.id} value={option.id}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                    )}
+
+                    {groups.length > 0 && (
+                        <optgroup label="Moje grupy">
+                            {groups.map((option) => (
+                                <option key={option.id} value={option.id}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                    )}
+
+                    {loading && <option disabled>Wczytuję podopiecznych i grupy…</option>}
+                </select>
+            )}
         </div>
     )
 }

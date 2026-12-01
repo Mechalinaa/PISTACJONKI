@@ -11,20 +11,49 @@ import {
     Wallet,
 } from 'lucide-react'
 
-import type { SearchFormValues, SearchProfile } from '../types/event'
+import type { SearchFormValues, SearchProfileOption } from '../types/event'
+import { useRecommendationProfile } from '../hooks/useSearchProfiles'
+import { SELF_OPTION_ID } from '../utils/profileMapping'
 import ProfileSelector from './ProfileSelector'
 import InterestPreview from './InterestPreview'
 
 type SearchFormProps = {
-    profiles: SearchProfile[]
+    options: SearchProfileOption[] // mój profil, podopieczni i grupy z prawdziwego konta
+    optionsLoading: boolean
+    isGuest: boolean
     initialValues: SearchFormValues
     onSearch: (values: SearchFormValues) => void
+    // Budżet działa od razu (filtr w przeglądarce), bez ponownego wyszukiwania.
+    // budgetMax = najwyższa znana cena wydarzeń spełniających pozostałe kryteria; null = brak znanych cen
+    budget: number
+    budgetMax: number | null
+    budgetBaseCount: number // ile wydarzeń spełnia pozostałe kryteria (podstawa zakresu)
+    budgetNote: string | null // np. limit z profilu
+    onBudgetChange: (budget: number) => void
+    locationSuggestions: string[] // nazwy dzielnic z GET /api/districts
+    locationError: string // wpisanego miejsca nie ma w słowniku dzielnic
     onEditProfile: () => void
+    onLogin: () => void
 }
 
 // Karta „Zaplanuj swój dzień”.
 // Formularz trzyma wpisywane wartości u siebie i przekazuje je dalej dopiero po kliknięciu przycisku.
-function SearchForm({ profiles, initialValues, onSearch, onEditProfile }: SearchFormProps) {
+function SearchForm({
+    options,
+    optionsLoading,
+    isGuest,
+    initialValues,
+    onSearch,
+    budget,
+    budgetMax,
+    budgetBaseCount,
+    budgetNote,
+    onBudgetChange,
+    locationSuggestions,
+    locationError,
+    onEditProfile,
+    onLogin,
+}: SearchFormProps) {
     const [values, setValues] = useState<SearchFormValues>(initialValues)
     const [error, setError] = useState('')
 
@@ -34,8 +63,9 @@ function SearchForm({ profiles, initialValues, onSearch, onEditProfile }: Search
         setError('')
     }
 
-    const selectedProfile =
-        profiles.find((profile) => profile.id === values.profileId) ?? profiles[0]
+    // Podgląd zainteresowań wybranej (jeszcze niezatwierdzonej) osoby lub grupy – z prawdziwego konta
+    const selectedOptionId = isGuest ? null : values.profileId || SELF_OPTION_ID
+    const selected = useRecommendationProfile(selectedOptionId)
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
@@ -71,9 +101,12 @@ function SearchForm({ profiles, initialValues, onSearch, onEditProfile }: Search
                 <div className="discover-form-grid">
                     <div className="discover-span-3">
                         <ProfileSelector
-                            profiles={profiles}
-                            value={values.profileId}
+                            options={options}
+                            value={selectedOptionId ?? ''}
                             onChange={(profileId) => updateField('profileId', profileId)}
+                            isGuest={isGuest}
+                            loading={optionsLoading}
+                            onLogin={onLogin}
                         />
                     </div>
 
@@ -85,10 +118,21 @@ function SearchForm({ profiles, initialValues, onSearch, onEditProfile }: Search
                         <input
                             id="location"
                             type="text"
-                            placeholder="Np. Zaspa, Gdańsk"
+                            placeholder="Np. Wrzeszcz albo Oliwa"
+                            list="discover-districts"
                             value={values.startLocation}
                             onChange={(e) => updateField('startLocation', e.target.value)}
+                            aria-invalid={locationError !== ''}
+                            aria-describedby="location-note"
                         />
+                        <datalist id="discover-districts">
+                            {locationSuggestions.map((name) => (
+                                <option key={name} value={name} />
+                            ))}
+                        </datalist>
+                        <small id="location-note" className={`discover-field-note ${locationError ? 'error' : ''}`}>
+                            {locationError || 'Dzielnica Gdańska – od niej policzymy odległość do wydarzeń.'}
+                        </small>
                     </div>
 
                     <div className="form-field discover-span-2">
@@ -140,29 +184,58 @@ function SearchForm({ profiles, initialValues, onSearch, onEditProfile }: Search
                             <Wallet size={17} />
                             Jaki masz budżet?
                         </label>
-                        <strong className="budget-value">{values.budget} zł</strong>
+                        <strong className="budget-value">
+                            {budgetMax === null
+                                ? 'bez limitu'
+                                : budgetMax === 0
+                                  ? 'tylko bezpłatne'
+                                  : budget >= budgetMax
+                                  ? `do ${budgetMax} zł · każda cena`
+                                  : `do ${budget} zł`}
+                        </strong>
                     </div>
 
+                    {/* Zakres 0 – najwyższa znana cena wydarzeń spełniających pozostałe kryteria */}
                     <input
                         id="budget"
                         className="budget-slider"
                         type="range"
                         min="0"
-                        max="300"
-                        step="10"
-                        value={values.budget}
-                        onChange={(e) => updateField('budget', Number(e.target.value))}
+                        max={budgetMax ?? 0}
+                        step="1"
+                        value={budgetMax === null ? 0 : Math.min(budget, budgetMax)}
+                        disabled={budgetMax === null || budgetMax === 0}
+                        onChange={(e) => onBudgetChange(Number(e.target.value))}
+                        aria-describedby="budget-note"
                     />
 
                     <div className="slider-labels">
                         <span>0 zł</span>
-                        <span>300 zł</span>
+                        <span>{budgetMax ?? 0} zł</span>
                     </div>
+
+                    <small id="budget-note" className="discover-field-note">
+                        {budgetBaseCount === 0
+                            ? 'Brak wydarzeń spełniających pozostałe kryteria – zakres ustalimy, gdy jakieś się pojawią.'
+                            : budgetMax === null
+                            ? 'Żadne pasujące wydarzenie nie ma znanej ceny – budżet niczego nie ogranicza.'
+                            : budgetMax === 0
+                              ? 'Wszystkie pasujące wydarzenia ze znaną ceną są bezpłatne.'
+                              : `Cena biletu na osobę. Najdroższe pasujące wydarzenie: ${budgetMax} zł.`}
+                        {budgetNote && ` ${budgetNote}`}
+                    </small>
                 </div>
 
                 <div className="form-divider" />
 
-                <InterestPreview profile={selectedProfile} onEditProfile={onEditProfile} />
+                <InterestPreview
+                    profile={selected.profile}
+                    type={selected.type}
+                    loading={selected.loading}
+                    failed={selected.error !== null}
+                    isGuest={isGuest}
+                    onEditProfile={onEditProfile}
+                />
 
                 <div className="form-divider" />
 

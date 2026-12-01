@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 
 import { fetchEvents } from '../../../services/eventsService'
+import type { OfflineReason } from '../../../services/eventsService'
 import type { Event, EventQuery } from '../types/event'
 
-interface EventsResult {
+interface LoadedEvents {
     requestKey: string // dla jakiego zapytania jest ten wynik
     events: Event[]
+    offlineDemo: boolean // nie udało się pobrać danych z backendu – pokazujemy dane demo z pliku
+    offlineReason: OfflineReason | null // 'unreachable' (serwer nie odpowiada) albo 'cors'
     error: string | null
 }
 
 // Pobiera wydarzenia za każdym razem, gdy zmieni się zapytanie.
-// Zwraca: listę, stan ładowania, błąd i funkcję „spróbuj ponownie”.
+// Zwraca: listę, stan ładowania, błąd, informację o trybie demo bez połączenia i funkcję „spróbuj ponownie”.
 export function useEvents(query: EventQuery) {
-    const [result, setResult] = useState<EventsResult | null>(null)
+    const [result, setResult] = useState<LoadedEvents | null>(null)
     const [retryCounter, setRetryCounter] = useState(0)
 
     // Zapytanie jako tekst – efekt uruchamia się tylko przy realnej zmianie zapytania
@@ -24,8 +27,8 @@ export function useEvents(query: EventQuery) {
         let cancelled = false
 
         fetchEvents(JSON.parse(queryKey) as EventQuery)
-            .then((events) => {
-                if (!cancelled) setResult({ requestKey, events, error: null })
+            .then(({ events, offlineDemo, offlineReason }) => {
+                if (!cancelled) setResult({ requestKey, events, offlineDemo, offlineReason, error: null })
             })
             .catch((err: unknown) => {
                 if (cancelled) return
@@ -33,6 +36,8 @@ export function useEvents(query: EventQuery) {
                 setResult({
                     requestKey,
                     events: [],
+                    offlineDemo: false,
+                    offlineReason: null,
                     error: `Nie udało się pobrać wydarzeń. ${message}`,
                 })
             })
@@ -47,6 +52,8 @@ export function useEvents(query: EventQuery) {
 
     return {
         events: result?.events ?? [],
+        offlineDemo: result?.offlineDemo ?? false,
+        offlineReason: result?.offlineReason ?? null,
         error: loading ? null : (result?.error ?? null),
         loading,
         retry: () => setRetryCounter((count) => count + 1),

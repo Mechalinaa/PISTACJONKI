@@ -3,6 +3,7 @@ import {
     BookmarkCheck,
     CalendarDays,
     ChevronRight,
+    CircleAlert,
     ClipboardCheck,
     Clock3,
     MapPin,
@@ -11,28 +12,28 @@ import {
     Ticket,
 } from 'lucide-react'
 
-import type { Event, SearchProfile } from '../types/event'
+import type { Event } from '../types/event'
+import type { EventMatch } from '../utils/matching'
+import { describeEventMatch } from '../utils/matching'
 import {
-    describeMatch,
     formatEventDate,
     formatEventTime,
     formatPrice,
     getCategoryLabel,
-    getMatchInfo,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 
 type EventCardProps = {
     event: Event
-    profile: SearchProfile
+    match: EventMatch | null // null = tryb „Odkrywaj wszystko” (bez personalizacji)
+    isGroup: boolean
     isSaved: boolean
     onToggleSave: (id: string) => void
     onOpenDetails: (event: Event) => void
 }
 
-function EventCard({ event, profile, isSaved, onToggleSave, onOpenDetails }: EventCardProps) {
+function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails }: EventCardProps) {
     const time = formatEventTime(event)
-    const isMatch = getMatchInfo(event, profile).isMatch
 
     return (
         <article className="discover-event-card">
@@ -89,7 +90,7 @@ function EventCard({ event, profile, isSaved, onToggleSave, onOpenDetails }: Eve
                         </span>
                     </li>
 
-                    {event.distanceKm !== undefined && (
+                    {typeof event.distanceKm === 'number' && (
                         <li>
                             <Navigation size={15} />
                             {event.distanceKm.toFixed(1)} km od Ciebie
@@ -125,10 +126,20 @@ function EventCard({ event, profile, isSaved, onToggleSave, onOpenDetails }: Eve
                     )}
                 </div>
 
-                <p className={`discover-match ${isMatch ? 'is-match' : ''}`}>
-                    <Sparkles size={14} />
-                    {describeMatch(event, profile)}
-                </p>
+                {match && (
+                    <>
+                        <p className="discover-match is-match">
+                            <Sparkles size={14} />
+                            {describeEventMatch(match, isGroup)}
+                        </p>
+                        {match.unconfirmedNeeds.length > 0 && (
+                            <p className="discover-match unconfirmed">
+                                <CircleAlert size={14} />
+                                Nie można potwierdzić: {match.unconfirmedNeeds.join(', ')} – sprawdź u organizatora
+                            </p>
+                        )}
+                    </>
+                )}
 
                 <button
                     type="button"

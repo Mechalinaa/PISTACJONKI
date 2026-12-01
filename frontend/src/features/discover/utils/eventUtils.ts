@@ -3,7 +3,6 @@ import type {
     EventCategory,
     EventPrice,
     EventQuery,
-    SearchProfile,
 } from '../types/event'
 
 // ============================================================
@@ -140,6 +139,18 @@ export function formatEventTime(event: Event): string | null {
     return startTime
 }
 
+// Dzień wyników zastępczych (fallback: true z GET /api/events).
+// Backend zwraca wydarzenia z najbliższego dnia po końcu okna – także wielodniowe wystawy,
+// które zaczęły się wcześniej. Dlatego dzień bierzemy z pierwszego wydarzenia, które zaczyna się
+// po końcu okna; gdy takiego nie ma – z najwcześniejszego startu.
+export function describeFallbackDay(events: Event[], windowEnd: string | undefined): string | null {
+    if (events.length === 0) return null
+    const end = windowEnd ? Date.parse(windowEnd) : Number.NEGATIVE_INFINITY
+    const starts = events.map((event) => Date.parse(event.start)).sort((a, b) => a - b)
+    const day = starts.find((start) => start >= end) ?? starts[0]
+    return formatDay(new Date(day).toISOString(), true)
+}
+
 // ============================================================
 // Cena
 // ============================================================
@@ -159,58 +170,6 @@ export function formatPrice(price: EventPrice): string {
     if (price.raw !== null && price.raw.trim() !== '') return price.raw
 
     return 'Brak danych o cenie'
-}
-
-// ============================================================
-// Profil i dopasowanie
-// ============================================================
-
-// Wszystkie zainteresowania profilu lub grupy (bez powtórzeń)
-export function getProfileInterests(profile: SearchProfile): EventCategory[] {
-    const all = profile.members.flatMap((member) => member.interests)
-    return [...new Set(all)]
-}
-
-export interface MatchInfo {
-    isMatch: boolean
-    memberNames: string[] // członkowie grupy, którym wydarzenie pasuje
-}
-
-export function getMatchInfo(event: Event, profile: SearchProfile): MatchInfo {
-    const memberNames = profile.members
-        .filter((member) => member.interests.includes(event.category as EventCategory))
-        .map((member) => member.name)
-
-    return { isMatch: memberNames.length > 0, memberNames }
-}
-
-// Krótki opis dopasowania do pokazania na karcie
-export function describeMatch(event: Event, profile: SearchProfile): string {
-    const match = getMatchInfo(event, profile)
-    const category = getCategoryLabel(event.category)
-
-    if (!match.isMatch) return 'Poza Twoimi zainteresowaniami – może coś nowego?'
-
-    if (profile.type === 'profile') {
-        return `Pasuje do Twoich zainteresowań: ${category}`
-    }
-
-    if (match.memberNames.length === profile.members.length) {
-        return `Pasuje całej grupie (${category})`
-    }
-
-    return `Pasuje: ${match.memberNames.join(', ')} (${category})`
-}
-
-// Sortowanie w trybie „Dopasuj do mnie”: najpierw to, co pasuje największej liczbie osób
-export function sortByMatch(events: Event[], profile: SearchProfile): Event[] {
-    return [...events].sort((a, b) => {
-        const diff =
-            getMatchInfo(b, profile).memberNames.length -
-            getMatchInfo(a, profile).memberNames.length
-        if (diff !== 0) return diff
-        return Date.parse(a.start) - Date.parse(b.start)
-    })
 }
 
 // ============================================================

@@ -1,28 +1,35 @@
 import { useState } from 'react'
-import { LocateFixed, RotateCcw } from 'lucide-react'
+import { LocateFixed, MapPin, RotateCcw } from 'lucide-react'
 
-import type { ExtraFilters, UserCoordinates } from '../types/event'
-import { AUDIENCE_LABELS, LANGUAGE_LABELS } from '../utils/eventUtils'
+import type { ExtraFilters } from '../types/event'
+import { AUDIENCE_LABELS } from '../utils/eventUtils'
+import { districtPoint } from '../utils/districts'
+import type { District, StartPoint } from '../utils/districts'
 
 type EventFiltersProps = {
     filters: ExtraFilters
     onChange: (filters: ExtraFilters) => void
     onReset: () => void
-    budget: number
-    coordinates: UserCoordinates | null
-    onCoordinatesChange: (coordinates: UserCoordinates | null) => void
+    budgetLabel: string
+    origin: StartPoint | null
+    onOriginChange: (origin: StartPoint | null) => void
+    districts: District[]
+    // Ile wydarzeń (spełniających pozostałe kryteria) ma współrzędne – do uczciwej informacji o promieniu
+    coordinateStats: { withCoordinates: number; total: number }
 }
 
-const RADIUS_OPTIONS = [1, 3, 5, 10, 20]
+const RADIUS_OPTIONS = [1, 3, 5, 10, 25]
 
-// Panel dodatkowych filtrów. Każdy filtr odpowiada parametrowi GET /api/events.
+// Panel dodatkowych filtrów. Widoczne = stosowane (w obu trybach).
 function EventFilters({
     filters,
     onChange,
     onReset,
-    budget,
-    coordinates,
-    onCoordinatesChange,
+    budgetLabel,
+    origin,
+    onOriginChange,
+    districts,
+    coordinateStats,
 }: EventFiltersProps) {
     const [locationStatus, setLocationStatus] = useState('')
 
@@ -42,9 +49,11 @@ function EventFilters({
 
         navigator.geolocation.getCurrentPosition(
             (position) => {
-                onCoordinatesChange({
+                onOriginChange({
                     lat: position.coords.latitude,
                     lng: position.coords.longitude,
+                    label: 'Twoja lokalizacja',
+                    source: 'device',
                 })
                 setLocationStatus('')
             },
@@ -56,8 +65,13 @@ function EventFilters({
     }
 
     const clearLocation = () => {
-        onCoordinatesChange(null)
+        onOriginChange(null)
         update('radiusKm', null)
+    }
+
+    const chooseDistrict = (id: string) => {
+        const district = districts.find((d) => d.id === id)
+        if (district) onOriginChange(districtPoint(district))
     }
 
     return (
@@ -68,7 +82,7 @@ function EventFilters({
                     <legend>Cena</legend>
 
                     <p className="discover-filter-note">
-                        Maksymalna cena: <strong>{budget} zł</strong> (zmienisz suwakiem budżetu).
+                        Budżet: <strong>{budgetLabel}</strong> (zmienisz suwakiem budżetu).
                     </p>
 
                     <label className="discover-checkbox">
@@ -90,18 +104,9 @@ function EventFilters({
                     </label>
                 </fieldset>
 
-                {/* MIEJSCE I GODZINA */}
+                {/* GODZINA (bez filtra „pod dachem”: źródła prawie nigdy nie podają pola indoor) */}
                 <fieldset className="discover-filter-group">
-                    <legend>Miejsce i czas</legend>
-
-                    <label className="discover-checkbox">
-                        <input
-                            type="checkbox"
-                            checked={filters.indoorOnly}
-                            onChange={(e) => update('indoorOnly', e.target.checked)}
-                        />
-                        Tylko w pomieszczeniu
-                    </label>
+                    <legend>Godzina</legend>
 
                     <label className="discover-checkbox">
                         <input
@@ -117,7 +122,7 @@ function EventFilters({
                     </p>
                 </fieldset>
 
-                {/* ODBIORCY I JĘZYK */}
+                {/* ODBIORCY (bez filtra języka: źródła nie podają języka wydarzeń) */}
                 <fieldset className="discover-filter-group">
                     <legend>Dla kogo</legend>
 
@@ -137,37 +142,45 @@ function EventFilters({
                         </select>
                     </div>
 
-                    <div className="form-field">
-                        <label htmlFor="filter-language">Język wydarzenia</label>
-                        <select
-                            id="filter-language"
-                            value={filters.language}
-                            onChange={(e) => update('language', e.target.value)}
-                        >
-                            <option value="">Dowolny</option>
-                            {Object.entries(LANGUAGE_LABELS).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <p className="discover-filter-note">
+                        Tylko wydarzenia, przy których źródło podaje grupę odbiorców.
+                    </p>
                 </fieldset>
 
                 {/* ODLEGŁOŚĆ */}
                 <fieldset className="discover-filter-group">
                     <legend>Odległość</legend>
 
-                    {coordinates === null ? (
-                        <button type="button" className="discover-outline-button" onClick={requestLocation}>
-                            <LocateFixed size={15} />
-                            Użyj mojej lokalizacji
-                        </button>
+                    {origin === null ? (
+                        <>
+                            <button type="button" className="discover-outline-button" onClick={requestLocation}>
+                                <LocateFixed size={15} />
+                                Użyj mojej lokalizacji
+                            </button>
+
+                            {districts.length > 0 && (
+                                <div className="form-field">
+                                    <label htmlFor="filter-district">albo wybierz dzielnicę</label>
+                                    <select
+                                        id="filter-district"
+                                        value=""
+                                        onChange={(e) => chooseDistrict(e.target.value)}
+                                    >
+                                        <option value="">Wybierz…</option>
+                                        {districts.map((district) => (
+                                            <option key={district.id} value={district.id}>
+                                                {district.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                        </>
                     ) : (
                         <div className="discover-location-ok">
                             <span>
-                                <LocateFixed size={15} />
-                                Lokalizacja ustawiona
+                                {origin.source === 'device' ? <LocateFixed size={15} /> : <MapPin size={15} />}
+                                Start: {origin.label}
                             </span>
                             <button type="button" className="text-button" onClick={clearLocation}>
                                 Usuń
@@ -182,7 +195,7 @@ function EventFilters({
                         <select
                             id="filter-radius"
                             value={filters.radiusKm ?? ''}
-                            disabled={coordinates === null}
+                            disabled={origin === null}
                             onChange={(e) =>
                                 update('radiusKm', e.target.value === '' ? null : Number(e.target.value))
                             }
@@ -196,11 +209,11 @@ function EventFilters({
                         </select>
                     </div>
 
-                    {coordinates === null && (
-                        <p className="discover-filter-note">
-                            Filtr odległości wymaga lokalizacji z urządzenia.
-                        </p>
-                    )}
+                    <p className="discover-filter-note">
+                        {origin === null ? 'Filtr odległości wymaga punktu startu. ' : ''}
+                        Współrzędne ma {coordinateStats.withCoordinates} z {coordinateStats.total} pasujących
+                        wydarzeń – pozostałe przy wybranym promieniu pomijamy (nie zgadujemy ich położenia).
+                    </p>
                 </fieldset>
             </div>
 

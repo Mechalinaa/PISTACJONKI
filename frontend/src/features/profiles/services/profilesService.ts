@@ -60,8 +60,8 @@ export function fetchLabels(lang: LabelLanguage = 'pl'): Promise<Label[]> {
 }
 
 // ---------- Profil połączony ----------
-// Wejście silnika rekomendacji i agenta głosowego. Na razie nie jest używany w UI –
-// przygotowany pod podłączenie do modułu Odkrywaj (wybór osób / grupy → rekomendacje).
+// Wejście silnika rekomendacji i agenta głosowego. Używany w module Odkrywaj
+// (tryb „Dopasuj do mnie”: wybór osoby / podopiecznego / grupy → features/discover/utils/matching.ts).
 
 export function fetchCombinedProfile(
     request: CombinedProfileRequest,

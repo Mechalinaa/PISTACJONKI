@@ -1,23 +1,26 @@
-import type { Event, SearchProfile } from '../types/event'
+import type { Event } from '../types/event'
+import type { EventMatch } from '../utils/matching'
 import EventCard from './EventCard'
 
 type EventGridProps = {
     events: Event[]
-    profile: SearchProfile
+    matches: Map<string, EventMatch> | null // tryb „Dopasuj do mnie”: dlaczego zaproponowano
+    isGroup: boolean
     isSaved: (id: string) => boolean
     onToggleSave: (id: string) => void
     onOpenDetails: (event: Event) => void
 }
 
 // Responsywna siatka kart wydarzeń
-function EventGrid({ events, profile, isSaved, onToggleSave, onOpenDetails }: EventGridProps) {
+function EventGrid({ events, matches, isGroup, isSaved, onToggleSave, onOpenDetails }: EventGridProps) {
     return (
         <div className="discover-grid">
             {events.map((event) => (
                 <EventCard
                     key={event.id}
                     event={event}
-                    profile={profile}
+                    match={matches?.get(event.id) ?? null}
+                    isGroup={isGroup}
                     isSaved={isSaved(event.id)}
                     onToggleSave={onToggleSave}
                     onOpenDetails={onOpenDetails}

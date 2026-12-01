@@ -90,8 +90,12 @@ export interface Event {
     isOnline: boolean | null
     bookingUrl: string | null
 
-    // Dodawane przez backend tylko, gdy zapytanie zawiera lat/lng
-    distanceKm?: number
+    // Pola wyników GET /api/events (docs/EVENTS_API.md) – zależą od zapytania, nie od wydarzenia.
+    // distanceKm: null = nie podano punktu albo wydarzenie nie ma współrzędnych.
+    // W trybie demo (plik lokalny) pola mogą nie występować.
+    distanceKm?: number | null
+    // fallback: true = w wybranym terminie nic nie było – to wydarzenia z najbliższego dnia
+    fallback?: boolean
 }
 
 // Parametry GET /api/events (BACKEND_EVENTS_SPEC.md, sekcja 3)
@@ -115,6 +119,8 @@ export interface EventQuery {
 // Odpowiedź GET /api/events/sources
 export interface EventSourceInfo {
     source: string
+    name?: string | null // nazwa instytucji, np. „Trojmiasto.pl” (z backendu)
+    upcomingCount?: number // wydarzenia, które jeszcze się nie skończyły (z backendu)
     count: number
     lastFetchedAt: string
     lastImportedAt: string | null
@@ -122,17 +128,11 @@ export interface EventSourceInfo {
 
 // ----- Typy używane tylko przez moduł Odkrywaj -----
 
-// Uproszczony profil – docelowo przyjdzie z modułu „Profile i grupy”
-export interface DemoPerson {
-    name: string
-    interests: EventCategory[]
-}
-
-export interface SearchProfile {
+// Pozycja listy „Dla kogo szukamy?” (bez szczegółów – te pobieramy po wyborze)
+export interface SearchProfileOption {
     id: string
-    type: 'profile' | 'group'
-    name: string
-    members: DemoPerson[]
+    type: 'profile' | 'dependent' | 'group'
+    label: string
 }
 
 export type SearchMode = 'match' | 'all'
@@ -146,16 +146,15 @@ export interface SearchFormValues {
     date: string // RRRR-MM-DD
     startTime: string // GG:MM
     endTime: string // GG:MM
-    budget: number
 }
 
 // Dodatkowe filtry z panelu „Filtry”
+// Filtry z panelu „Filtry” – tylko te, które mają pokrycie w danych scraperów
+// (bez „pod dachem” i „język”: indoor/languages są prawie zawsze puste – patrz raport z audytu).
 export interface ExtraFilters {
     freeOnly: boolean
     includeUnknownPrice: boolean
-    indoorOnly: boolean
     audience: string // '' = dowolna
-    language: string // '' = dowolny
     timeKnownOnly: boolean
     radiusKm: number | null // null = bez limitu
 }

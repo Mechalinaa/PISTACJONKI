@@ -12,23 +12,24 @@ import {
     X,
 } from 'lucide-react'
 
-import type { Event, SearchProfile } from '../types/event'
+import type { Event } from '../types/event'
+import type { EventMatch } from '../utils/matching'
+import { describeEventMatch } from '../utils/matching'
 import {
-    describeMatch,
     formatEventDate,
     formatEventTime,
     formatPrice,
     getAudienceLabel,
     getCategoryLabel,
     getLanguageLabel,
-    getMatchInfo,
     hasCoordinates,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 
 type EventDetailsProps = {
     event: Event
-    profile: SearchProfile
+    match: EventMatch | null // null = tryb „Odkrywaj wszystko”
+    isGroup: boolean
     isSaved: boolean
     onToggleSave: (id: string) => void
     onClose: () => void
@@ -62,7 +63,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 // Okno ze szczegółami wydarzenia
-function EventDetails({ event, profile, isSaved, onToggleSave, onClose }: EventDetailsProps) {
+function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose }: EventDetailsProps) {
     // Zamknięcie klawiszem Escape
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
@@ -97,10 +98,20 @@ function EventDetails({ event, profile, isSaved, onToggleSave, onClose }: EventD
                     <span className="eyebrow">{getCategoryLabel(event.category).toUpperCase()}</span>
                     <h2 id="event-details-title">{event.title}</h2>
 
-                    <p className={`discover-match ${getMatchInfo(event, profile).isMatch ? 'is-match' : ''}`}>
-                        <Sparkles size={14} />
-                        {describeMatch(event, profile)}
-                    </p>
+                    {match && (
+                        <>
+                            <p className="discover-match is-match">
+                                <Sparkles size={14} />
+                                {describeEventMatch(match, isGroup)}
+                            </p>
+                            {match.unconfirmedNeeds.length > 0 && (
+                                <p className="discover-match unconfirmed">
+                                    Nie można potwierdzić w danych wydarzenia: {match.unconfirmedNeeds.join(', ')}.
+                                    Sprawdź u organizatora.
+                                </p>
+                            )}
+                        </>
+                    )}
 
                     <div className="discover-modal-actions">
                         <a className="submit-button" href={event.url} target="_blank" rel="noreferrer">
