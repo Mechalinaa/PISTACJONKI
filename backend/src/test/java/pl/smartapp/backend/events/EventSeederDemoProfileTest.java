@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Osobny kontekst = osobna, pusta baza, więc seed naprawdę się wykonuje.
  */
-@SpringBootTest(properties = "SEED_LOCATIONS=classpath:import/events_gak.json,file:../data/mock_events.json")
+@SpringBootTest(properties = "SEED_LOCATIONS=classpath:import/events_gak.json,file:../data/events_wbp.json,file:../data/mock_events.json")
 @ActiveProfiles("demo")
 @Import(TestcontainersConfiguration.class)
 class EventSeederDemoProfileTest {
@@ -41,6 +41,14 @@ class EventSeederDemoProfileTest {
         assertThat(count("select count(*) from events where source_key = 'gak'")).isEqualTo(28);
         assertThat(count("select count(*) from events where id like 'mock-%'")).isZero();
         assertThat(count("select count(*) from event_imports where source_key = 'gak' and origin = 'SEED'"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void seedsRealWbpFileAsNewSource() {
+        // Trzecie źródło (biblioteka WBP) - prawdziwy plik scrapera, bez whitelisty źródeł w backendzie.
+        assertThat(count("select count(*) from events where source_key = 'wbp'")).isEqualTo(52);
+        assertThat(count("select count(*) from event_imports where source_key = 'wbp' and origin = 'SEED'"))
                 .isEqualTo(1);
     }
 
@@ -62,8 +70,8 @@ class EventSeederDemoProfileTest {
     void defaultDemoLocationFindsScraperFilesFromBackendDirectory() throws Exception {
         // Domyślna wartość z application-demo.properties; Maven uruchamia testy w katalogu backend/.
         Resource[] files = new PathMatchingResourcePatternResolver().getResources("file:../data/events_*.json");
-        assertThat(files).extracting(Resource::getFilename).contains("events_gak.json")
-                .doesNotContain("mock_events.json");
+        assertThat(files).extracting(Resource::getFilename).contains("events_gak.json", "events_wbp.json")
+                .doesNotContain("mock_events.json", "venues.json");
     }
 
     private long count(String sql) {
