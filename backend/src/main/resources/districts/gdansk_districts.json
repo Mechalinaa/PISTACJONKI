@@ -1,0 +1,415 @@
+{
+  "source": "OpenStreetMap (© OpenStreetMap contributors, ODbL) przez Nominatim https://nominatim.openstreetmap.org/search; dzielnice: punkt środkowy relacji boundary=administrative zwrócony przez Nominatim; węzły: współrzędne obiektu OSM (stacja / brama)",
+  "fetchedAt": "2026-12-01",
+  "groups": [
+    {
+      "alias": "Zaspa",
+      "districts": [
+        "zaspa-mlyniec",
+        "zaspa-rozstaje"
+      ]
+    },
+    {
+      "alias": "Wrzeszcz",
+      "districts": [
+        "wrzeszcz-gorny",
+        "wrzeszcz-dolny"
+      ]
+    },
+    {
+      "alias": "Przymorze",
+      "districts": [
+        "przymorze-male",
+        "przymorze-wielkie"
+      ]
+    }
+  ],
+  "districts": [
+    {
+      "id": "aniolki",
+      "name": "Aniołki",
+      "aliases": [],
+      "lat": 54.366544,
+      "lng": 18.629119,
+      "osm": "relation/2642940"
+    },
+    {
+      "id": "bretowo",
+      "name": "Brętowo",
+      "aliases": [],
+      "lat": 54.374142,
+      "lng": 18.567658,
+      "osm": "relation/2642942"
+    },
+    {
+      "id": "brzezno",
+      "name": "Brzeźno",
+      "aliases": [],
+      "lat": 54.407302,
+      "lng": 18.637305,
+      "osm": "relation/2642941"
+    },
+    {
+      "id": "chelm",
+      "name": "Chełm",
+      "aliases": [],
+      "lat": 54.337991,
+      "lng": 18.618669,
+      "osm": "relation/2642943"
+    },
+    {
+      "id": "jasien",
+      "name": "Jasień",
+      "aliases": [],
+      "lat": 54.340089,
+      "lng": 18.560014,
+      "osm": "relation/2642944"
+    },
+    {
+      "id": "kokoszki",
+      "name": "Kokoszki",
+      "aliases": [],
+      "lat": 54.354766,
+      "lng": 18.491171,
+      "osm": "relation/2642945"
+    },
+    {
+      "id": "krakowiec-gorki-zachodnie",
+      "name": "Krakowiec-Górki Zachodnie",
+      "aliases": [
+        "Krakowiec",
+        "Górki Zachodnie"
+      ],
+      "lat": 54.357964,
+      "lng": 18.754067,
+      "osm": "relation/2642946"
+    },
+    {
+      "id": "letnica",
+      "name": "Letnica",
+      "aliases": [],
+      "lat": 54.389572,
+      "lng": 18.648411,
+      "osm": "relation/2642947"
+    },
+    {
+      "id": "matarnia",
+      "name": "Matarnia",
+      "aliases": [],
+      "lat": 54.376347,
+      "lng": 18.508395,
+      "osm": "relation/2642948"
+    },
+    {
+      "id": "mlyniska",
+      "name": "Młyniska",
+      "aliases": [],
+      "lat": 54.378279,
+      "lng": 18.633132,
+      "osm": "relation/1763725"
+    },
+    {
+      "id": "nowy-port",
+      "name": "Nowy Port",
+      "aliases": [],
+      "lat": 54.399923,
+      "lng": 18.668784,
+      "osm": "relation/2642949"
+    },
+    {
+      "id": "oliwa",
+      "name": "Oliwa",
+      "aliases": [],
+      "lat": 54.408789,
+      "lng": 18.556846,
+      "osm": "relation/2642950"
+    },
+    {
+      "id": "olszynka",
+      "name": "Olszynka",
+      "aliases": [],
+      "lat": 54.33662,
+      "lng": 18.670905,
+      "osm": "relation/2642951"
+    },
+    {
+      "id": "orunia-gorna-gdansk-poludnie",
+      "name": "Orunia Górna-Gdańsk Południe",
+      "aliases": [
+        "Orunia Górna",
+        "Gdańsk Południe",
+        "Południe"
+      ],
+      "lat": 54.312943,
+      "lng": 18.608265,
+      "osm": "relation/10028712"
+    },
+    {
+      "id": "orunia-sw-wojciech-lipce",
+      "name": "Orunia-Św. Wojciech-Lipce",
+      "aliases": [
+        "Orunia",
+        "Orunia Dolna",
+        "Święty Wojciech",
+        "Lipce"
+      ],
+      "lat": 54.310105,
+      "lng": 18.629249,
+      "osm": "relation/2642952"
+    },
+    {
+      "id": "osowa",
+      "name": "Osowa",
+      "aliases": [],
+      "lat": 54.430132,
+      "lng": 18.469866,
+      "osm": "relation/2642953"
+    },
+    {
+      "id": "piecki-migowo",
+      "name": "Piecki-Migowo",
+      "aliases": [
+        "Morena",
+        "Piecki",
+        "Migowo"
+      ],
+      "lat": 54.357844,
+      "lng": 18.580268,
+      "osm": "relation/2642954"
+    },
+    {
+      "id": "przerobka",
+      "name": "Przeróbka",
+      "aliases": [],
+      "lat": 54.357649,
+      "lng": 18.683593,
+      "osm": "relation/1763762"
+    },
+    {
+      "id": "przymorze-male",
+      "name": "Przymorze Małe",
+      "aliases": [],
+      "lat": 54.409177,
+      "lng": 18.583213,
+      "osm": "relation/2642955"
+    },
+    {
+      "id": "przymorze-wielkie",
+      "name": "Przymorze Wielkie",
+      "aliases": [],
+      "lat": 54.409525,
+      "lng": 18.598261,
+      "osm": "relation/2642956"
+    },
+    {
+      "id": "rudniki",
+      "name": "Rudniki",
+      "aliases": [],
+      "lat": 54.350043,
+      "lng": 18.698252,
+      "osm": "relation/1753817"
+    },
+    {
+      "id": "siedlce",
+      "name": "Siedlce",
+      "aliases": [],
+      "lat": 54.348688,
+      "lng": 18.616092,
+      "osm": "relation/2642957"
+    },
+    {
+      "id": "stogi",
+      "name": "Stogi",
+      "aliases": [],
+      "lat": 54.361101,
+      "lng": 18.712824,
+      "osm": "relation/2642958"
+    },
+    {
+      "id": "strzyza",
+      "name": "Strzyża",
+      "aliases": [],
+      "lat": 54.386945,
+      "lng": 18.58291,
+      "osm": "relation/2642959"
+    },
+    {
+      "id": "suchanino",
+      "name": "Suchanino",
+      "aliases": [],
+      "lat": 54.355805,
+      "lng": 18.607162,
+      "osm": "relation/2642960"
+    },
+    {
+      "id": "srodmiescie",
+      "name": "Śródmieście",
+      "aliases": [
+        "Stare Miasto",
+        "Starówka",
+        "centrum",
+        "Główne Miasto",
+        "Dolne Miasto"
+      ],
+      "lat": 54.350204,
+      "lng": 18.654309,
+      "osm": "relation/2642969"
+    },
+    {
+      "id": "ujescisko-lostowice",
+      "name": "Ujeścisko-Łostowice",
+      "aliases": [
+        "Ujeścisko",
+        "Łostowice"
+      ],
+      "lat": 54.331029,
+      "lng": 18.58445,
+      "osm": "relation/2642961"
+    },
+    {
+      "id": "vii-dwor",
+      "name": "VII Dwór",
+      "aliases": [
+        "Siódmy Dwór"
+      ],
+      "lat": 54.38806,
+      "lng": 18.571195,
+      "osm": "relation/2642962"
+    },
+    {
+      "id": "wrzeszcz-dolny",
+      "name": "Wrzeszcz Dolny",
+      "aliases": [],
+      "lat": 54.383019,
+      "lng": 18.61511,
+      "osm": "relation/2642963"
+    },
+    {
+      "id": "wrzeszcz-gorny",
+      "name": "Wrzeszcz Górny",
+      "aliases": [],
+      "lat": 54.37777,
+      "lng": 18.607344,
+      "osm": "relation/2642964"
+    },
+    {
+      "id": "wyspa-sobieszewska",
+      "name": "Wyspa Sobieszewska",
+      "aliases": [
+        "Sobieszewo"
+      ],
+      "lat": 54.3343,
+      "lng": 18.87854,
+      "osm": "relation/2642965"
+    },
+    {
+      "id": "wzgorze-mickiewicza",
+      "name": "Wzgórze Mickiewicza",
+      "aliases": [],
+      "lat": 54.343387,
+      "lng": 18.608308,
+      "osm": "relation/2642966"
+    },
+    {
+      "id": "zaspa-mlyniec",
+      "name": "Zaspa-Młyniec",
+      "aliases": [
+        "Młyniec"
+      ],
+      "lat": 54.391994,
+      "lng": 18.597409,
+      "osm": "relation/2642967"
+    },
+    {
+      "id": "zaspa-rozstaje",
+      "name": "Zaspa-Rozstaje",
+      "aliases": [
+        "Rozstaje"
+      ],
+      "lat": 54.398861,
+      "lng": 18.60745,
+      "osm": "relation/2642968"
+    }
+  ],
+  "hubs": [
+    {
+      "id": "gdansk-glowny",
+      "name": "Gdańsk Główny",
+      "aliases": [
+        "dworzec",
+        "dworzec główny",
+        "Główny",
+        "Gdańsk Główny PKP",
+        "dworzec PKP"
+      ],
+      "lat": 54.356434,
+      "lng": 18.644195,
+      "osm": "node/3784638270"
+    },
+    {
+      "id": "gdansk-wrzeszcz-pkp",
+      "name": "Gdańsk Wrzeszcz (PKP/SKM)",
+      "aliases": [
+        "Wrzeszcz PKP",
+        "Wrzeszcz SKM",
+        "dworzec Wrzeszcz"
+      ],
+      "lat": 54.38177,
+      "lng": 18.605511,
+      "osm": "node/3785967847"
+    },
+    {
+      "id": "brama-wyzynna",
+      "name": "Brama Wyżynna",
+      "aliases": [],
+      "lat": 54.34993,
+      "lng": 18.646524,
+      "osm": "way/39518679"
+    },
+    {
+      "id": "gdansk-oliwa-skm",
+      "name": "Gdańsk Oliwa (SKM)",
+      "aliases": [
+        "Oliwa SKM",
+        "Oliwa PKP"
+      ],
+      "lat": 54.409488,
+      "lng": 18.571977,
+      "osm": "node/3786011913"
+    },
+    {
+      "id": "gdansk-zaspa-skm",
+      "name": "Gdańsk Zaspa (SKM)",
+      "aliases": [
+        "Zaspa SKM",
+        "Zaspa PKP"
+      ],
+      "lat": 54.389773,
+      "lng": 18.591526,
+      "osm": "node/2709437948"
+    },
+    {
+      "id": "gdansk-przymorze-uniwersytet-skm",
+      "name": "Gdańsk Przymorze-Uniwersytet (SKM)",
+      "aliases": [
+        "Przymorze SKM",
+        "Uniwersytet SKM",
+        "Przymorze-Uniwersytet"
+      ],
+      "lat": 54.400728,
+      "lng": 18.576618,
+      "osm": "node/5169352117"
+    },
+    {
+      "id": "gdansk-srodmiescie-skm",
+      "name": "Gdańsk Śródmieście (SKM)",
+      "aliases": [
+        "Śródmieście SKM",
+        "Śródmieście PKP"
+      ],
+      "lat": 54.346879,
+      "lng": 18.644353,
+      "osm": "node/3430288561"
+    }
+  ]
+}

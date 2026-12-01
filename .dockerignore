@@ -1,0 +1,18 @@
+# Kontekst budowania obrazu backendu = katalog główny repo (backend/Dockerfile kopiuje backend/ i data/).
+# Wszystko inne wycinamy: mniejszy kontekst i zero ryzyka, że sekrety trafią do obrazu.
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.idea
+**/.DS_Store
+backend/target
+backend/.idea
+scrapers
+frontend
+prompts
+zadanie
+docs
+**/node_modules
+**/.venv
+**/__pycache__
