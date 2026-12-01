@@ -308,6 +308,37 @@
   flex-shrink: 0;
 }
 
+/* Modal „Edytuj dane profilu” */
+.edit-name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.edit-name-form .form-field input:disabled {
+  opacity: 0.7;
+}
+
+.edit-name-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding: 16px 0 14px;
+}
+
+.edit-name-actions .submit-button:disabled,
+.edit-name-actions .ui-button-outline:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
+}
+
+.my-account > .ui-alert {
+  margin-top: 0;
+}
+
 .app.accessible .account-rows > div,
 .app.accessible .account-info-list {
   font-size: 15px;
@@ -327,6 +358,14 @@
 
   .account-row-actions button,
   .account-manage-row button {
+    width: 100%;
+  }
+
+  .edit-name-actions {
+    flex-direction: column-reverse;
+  }
+
+  .edit-name-actions button {
     width: 100%;
   }
 }

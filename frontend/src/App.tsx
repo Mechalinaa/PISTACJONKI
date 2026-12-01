@@ -112,10 +112,7 @@ function App() {
 
       case 'Moje konto':
         return (
-          <AccountPage
-            onSignedOut={() => navigate('Odkrywaj', { replace: true })}
-            onEditProfile={() => navigate('Profile i grupy')}
-          />
+          <AccountPage onSignedOut={() => navigate('Odkrywaj', { replace: true })} />
         )
 
       case 'Logowanie':

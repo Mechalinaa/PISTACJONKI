@@ -5,12 +5,11 @@ import { useAuth } from '../features/auth/useAuth'
 
 type AccountPageProps = {
     onSignedOut: () => void // po wylogowaniu / usunięciu konta – widok gościa
-    onEditProfile: () => void
 }
 
 // Strona „Moje konto” (/konto) – otwierana kartą użytkownika w Sidebarze.
 // Chroniona w App.tsx: gość zamiast niej widzi logowanie.
-function AccountPage({ onSignedOut, onEditProfile }: AccountPageProps) {
+function AccountPage({ onSignedOut }: AccountPageProps) {
     const { status } = useAuth()
 
     return (
@@ -26,7 +25,7 @@ function AccountPage({ onSignedOut, onEditProfile }: AccountPageProps) {
                 </div>
             </section>
 
-            {status === 'authenticated' && <MyAccount onSignedOut={onSignedOut} onEditProfile={onEditProfile} />}
+            {status === 'authenticated' && <MyAccount onSignedOut={onSignedOut} />}
         </div>
     )
 }

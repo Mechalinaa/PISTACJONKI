@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChevronRight, CircleAlert, Clock3, EyeOff, LogOut, ShieldCheck, ShieldOff, Trash2, UserRound } from 'lucide-react'
+import { CircleAlert, CircleCheck, Clock3, EyeOff, LogOut, Pencil, ShieldCheck, ShieldOff, Trash2, UserRound } from 'lucide-react'
 
 import ConfirmDialog from '../../../components/ConfirmDialog'
 import Modal from '../../../components/Modal'
@@ -9,24 +9,33 @@ import { formatDateTime } from '../../../utils/format'
 import HealthConsent from '../../profiles/components/HealthConsent'
 import { deleteAccount, giveHealthDataConsent, withdrawHealthDataConsent } from '../accountService'
 import { useAuth } from '../useAuth'
+import EditNameModal from './EditNameModal'
 import '../auth.css'
 
-type Dialog = 'giveConsent' | 'withdrawConsent' | 'deleteAccount' | null
+type Dialog = 'editName' | 'giveConsent' | 'withdrawConsent' | 'deleteAccount' | null
 
 type MyAccountProps = {
     onSignedOut: () => void // po wylogowaniu / usunięciu konta – powrót do widoku gościa
-    onEditProfile: () => void // imię zmienia się w profilu („Profile i grupy”)
 }
 
 // Strona „Moje konto” (/konto): dane konta, prywatność i bezpieczeństwo, zarządzanie kontem.
 // Korzysta z istniejących endpointów /api/me i /api/me/consents/health-data.
-function MyAccount({ onSignedOut, onEditProfile }: MyAccountProps) {
+function MyAccount({ onSignedOut }: MyAccountProps) {
     const { me, logout, refreshMe } = useAuth()
     const [dialog, setDialog] = useState<Dialog>(null)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
 
     if (!me) return null
+
+    // Po zapisie imienia: odświeżamy dane konta (strona i karta w Sidebarze) i pokazujemy potwierdzenie
+    const handleNameSaved = async () => {
+        await refreshMe()
+        setDialog(null)
+        setSuccess('Imię zostało zmienione')
+        setTimeout(() => setSuccess(''), 4000)
+    }
 
     const signOut = () => {
         logout()
@@ -62,6 +71,13 @@ function MyAccount({ onSignedOut, onEditProfile }: MyAccountProps) {
                 </div>
             </section>
 
+            {success && (
+                <div className="ui-alert success" role="status">
+                    <CircleCheck size={17} />
+                    {success}
+                </div>
+            )}
+
             {/* DANE KONTA */}
             <AccountSection icon={<UserRound size={18} />} title="Dane konta">
                 <dl className="account-rows">
@@ -69,9 +85,9 @@ function MyAccount({ onSignedOut, onEditProfile }: MyAccountProps) {
                         <dt>Imię</dt>
                         <dd>
                             {me.profile.displayName}
-                            <button type="button" className="text-button" onClick={onEditProfile}>
-                                Zmień w profilu
-                                <ChevronRight size={14} />
+                            <button type="button" className="text-button" onClick={() => setDialog('editName')}>
+                                <Pencil size={14} />
+                                Edytuj imię
                             </button>
                         </dd>
                     </div>
@@ -153,6 +169,14 @@ function MyAccount({ onSignedOut, onEditProfile }: MyAccountProps) {
                     </button>
                 </div>
             </AccountSection>
+
+            {dialog === 'editName' && (
+                <EditNameModal
+                    currentName={me.profile.displayName}
+                    onSaved={handleNameSaved}
+                    onClose={() => setDialog(null)}
+                />
+            )}
 
             {dialog === 'giveConsent' && (
                 <Modal title="Zgoda na dane o zdrowiu" onClose={() => setDialog(null)}>
