@@ -174,6 +174,29 @@ def parse_date_shape(text: str | None, ref: date | None, ld_end: date | None = N
     return DateShape("unknown")
 
 
+def _yearless_date(text: str, today: date) -> date | None:
+    """„Wtorek, 1 grudnia” → najbliższa taka data nie wcześniejsza niż ~miesiąc przed `today`.
+
+    Dzień tygodnia (jeśli jest) musi pasować do wyliczonej daty, inaczej None.
+    """
+    t = normalize_space(text).rstrip(",").strip()
+    wd = None
+    if "," in t:
+        head, rest = t.split(",", 1)
+        wd = _weekday(head.strip())
+        if wd is not None:
+            t = rest.strip()
+    for year in (today.year, today.year + 1):
+        span = parse_date_span(f"{t} {year}")
+        if not span or span[0] != span[1]:
+            return None
+        d = span[0]
+        if d < today - timedelta(days=31):
+            continue
+        return d if wd is None or d.weekday() == wd else None
+    return None
+
+
 def _ld_date(value: str | None) -> date | None:
     try:
         return datetime.fromisoformat(value).date() if value else None
@@ -261,10 +284,13 @@ def normalize(
     detail = detail or {}
     days = sorted(cards_by_day)
     card = cards_by_day[days[0]] if days else None
-    if card is None and detail.get("kind") != "event":
+    # Strona spektaklu (kind="spectacle") ma ten sam zestaw pól co strona wydarzenia (data, godzina,
+    # miejsce dla danego imp_id), więc traktujemy ją jako pełne źródło szczegółów - także bez karty z listy
+    # (tryb --url / --html na pojedynczym spektaklu).
+    is_imp_page = detail.get("kind") in ("event", "spectacle")
+    if card is None and not is_imp_page:
         raise ValueError("brak karty z listy i strony wydarzenia")
     base_id = f"trojmiasto-{imp_id}"
-    is_imp_page = detail.get("kind") == "event"
     ld = detail.get("ld") or {}
     if "Cancelled" in (ld.get("eventStatus") or ""):
         warn("cancelled", "wydarzenie odwołane (JSON-LD eventStatus=EventCancelled) – pomijam")
@@ -285,6 +311,13 @@ def normalize(
         date_text, time_text = card.get("dateText"), card.get("timeText")
         if shape.kind == "unknown" and detail.get("dateText") and is_imp_page:
             warn("date-unparsed", f"nierozpoznana data {detail['dateText']!r} / karta {card.get('dayText')!r}")
+    if shape.kind == "unknown" and not days and detail.get("kind") == "spectacle" and detail.get("dateText"):
+        # Harmonogram spektaklu podaje datę bez roku („Wtorek, 1 grudnia”), a karty z listy (która daje dzień)
+        # nie ma. Rok ustalamy z daty pobrania i sprawdzamy zgodność dnia tygodnia - gdy się nie zgadza,
+        # nie zgadujemy.
+        d = _yearless_date(detail["dateText"], fetched_at.date())
+        if d is not None:
+            shape = DateShape("single", d, d)
     if shape.kind == "unknown" and not days:
         raise ValueError(f"nie da się ustalić daty: {detail.get('dateText')!r}")
 
@@ -369,7 +402,16 @@ def normalize(
     if (card or {}).get("kids") or KIDS_TYPES & {t.lower() for t in types}:
         groups.append("dzieci")
     is_online = True if "Online" in (ld.get("attendanceMode") or "") else None
-    url = detail.get("url") if is_imp_page and detail.get("url") else (card or {}).get("url") or detail.get("url")
+    # Kanoniczny adres spektaklu nie ma ?imp=, więc wskazywałby cały cykl zamiast tego przedstawienia -
+    # dla spektaklu wolimy link z karty (ma ?imp=), a bez karty dokładamy imp_id sami.
+    if detail.get("kind") == "event" and detail.get("url"):
+        url = detail["url"]
+    elif (card or {}).get("url"):
+        url = card["url"]
+    elif detail.get("kind") == "spectacle" and detail.get("url"):
+        url = f"{detail['url']}?imp={imp_id}"
+    else:
+        url = detail.get("url")
     if not url:
         raise ValueError("brak URL wydarzenia")
     title = detail.get("title") or (card or {}).get("title")

@@ -141,8 +141,8 @@ class AgentQueryParser {
         if (fromMinutes >= toMinutes) {
             throw invalid("fromHour musi być wcześniej niż toHour (np. fromHour=12, toHour=20).");
         }
-        ZonedDateTime from = date.atStartOfDay(zone).plusMinutes(fromMinutes);
-        ZonedDateTime to = date.atStartOfDay(zone).plusMinutes(toMinutes);
+        ZonedDateTime from = atWallClock(date, fromMinutes);
+        ZonedDateTime to = atWallClock(date, toMinutes);
         // Dziś nie proponujemy rzeczy, które już się skończyły: okno zaczyna się najwcześniej "teraz".
         if (date.equals(today) && from.isBefore(now)) {
             from = now;
@@ -287,12 +287,29 @@ class AgentQueryParser {
         if (blankToNull(value) == null) {
             return DEFAULT_LIMIT;
         }
-        try {
-            int limit = Integer.parseInt(value.trim());
-            return Math.max(1, Math.min(MAX_LIMIT, limit)); // poza zakresem przycinamy - to nie błąd rozmówcy
-        } catch (NumberFormatException e) {
+        String trimmed = value.trim();
+        if (!trimmed.matches("[+-]?\\d+")) {
             throw invalid("limit musi być liczbą 1-" + MAX_LIMIT + ".");
         }
+        // Poza zakresem przycinamy - to nie błąd rozmówcy. Liczbę porównujemy jako BigInteger,
+        // żeby np. limit=99999999999 (ponad zakres int) też dało MAX_LIMIT, a nie błąd "to nie liczba".
+        java.math.BigInteger limit = new java.math.BigInteger(trimmed);
+        if (limit.compareTo(java.math.BigInteger.ONE) < 0) {
+            return 1;
+        }
+        return limit.compareTo(java.math.BigInteger.valueOf(MAX_LIMIT)) > 0 ? MAX_LIMIT : limit.intValue();
+    }
+
+    /**
+     * Godzina "z zegarka" w danym dniu. Nie używamy atStartOfDay().plusMinutes(): w dniu zmiany czasu
+     * dodawanie minut liczy czas rzeczywisty, więc 18:00 wychodziło 19:00 (marzec) albo koniec dnia 23:00 (październik).
+     * 24:00 = początek następnego dnia.
+     */
+    private ZonedDateTime atWallClock(LocalDate date, int minutesOfDay) {
+        if (minutesOfDay >= 24 * 60) {
+            return date.plusDays(1).atStartOfDay(zone);
+        }
+        return date.atTime(java.time.LocalTime.of(minutesOfDay / 60, minutesOfDay % 60)).atZone(zone);
     }
 
     static Double parseDouble(String name, String value, double min, double max) {

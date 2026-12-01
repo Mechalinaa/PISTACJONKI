@@ -23,8 +23,12 @@ COPY --from=build /build/app.jar /app/app.jar
 COPY data/ /data/
 USER app
 
+# APP_SEED_* (relaxed binding Springa -> app.seed.enabled / app.seed.locations) włączają seed niezależnie
+# od tego, czy istnieje application-demo.properties. SEED_LOCATIONS zostaje dla profilu demo z gałęzi importu.
 ENV SPRING_PROFILES_ACTIVE=demo \
     SEED_LOCATIONS=file:/data/events_*.json \
+    APP_SEED_ENABLED=true \
+    APP_SEED_LOCATIONS=file:/data/events_*.json \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 
