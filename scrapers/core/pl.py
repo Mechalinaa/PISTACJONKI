@@ -188,6 +188,82 @@ def parse_time_text(text: str | None) -> TimeInfo:
     return TimeInfo("unknown", raw=raw)
 
 
+# --- harmonogram z opisu ---------------------------------------------------
+# Opisy GAK zawierają terminy w stylu:
+#   „Kiedy: 24 marca 2026, godz. 12:00–14:00”, „17 i 24 listopada 2026, godz. 12:00–14:00”,
+#   „„Rzepka” 28 października, godz. 17:30”, „5 maja i 12 maja 2026, godz. 12:00–14:00”.
+# Bierzemy TYLKO pary „data → godz. HH:MM” stojące bezpośrednio obok siebie.
+_MONTH_WORDS = "|".join(sorted({re.escape(n) for n in MONTH_BY_NAME if len(n) > 3}, key=len, reverse=True))
+_SCHED_TIME = re.compile(rf"\bgodz(?:ina|\.)?\s*:?\s*({_T})(?:\s*–\s*({_T}))?")
+_DAY_ITEM = rf"\d{{1,2}}(?:\s+(?:{_MONTH_WORDS}))?"
+_SCHED_DATE = re.compile(
+    rf"(?P<days>{_DAY_ITEM}(?:\s*(?:,|\bi\b|\boraz\b)\s*{_DAY_ITEM})*)"
+    rf"\s+(?P<month>{_MONTH_WORDS})?(?:\s+(?P<year>\d{{4}}))?\s*(?:r\.)?\s*,?\s*(?:od\s+)?$",
+    re.I,
+)
+# słowa, przy których data NIE jest terminem wydarzenia (zapisy, terminy zgłoszeń…)
+# Samo „Termin:” / „Terminy:” to zwykle data wydarzenia – wykluczamy tylko terminy zapisów/zgłoszeń
+# (łapane przez „zapis”/„zgłosz”/„nadsył”).
+_SCHED_EXCLUDE = re.compile(r"(zapis|zgłosz|rejestr|nadsył|do dnia|deadline|nabór|przyjmujemy)\w*\s*[^.\n]{0,25}$", re.I)
+
+
+@dataclass
+class ScheduleEntry:
+    day: int
+    month: int
+    year: int | None
+    slot: Slot
+    text: str  # fragment źródła (do debugowania)
+
+
+def extract_schedule(text: str | None) -> list[ScheduleEntry]:
+    """Wyciąga z wolnego tekstu terminy postaci „<dzień/dni> <miesiąc> [rok], godz. HH:MM[–HH:MM]”.
+
+    Rok bywa pominięty („28 października, godz. 17:30”) – wtedy `year=None`, a ustala go adapter
+    na podstawie zakresu dat wydarzenia. Dni bez miesiąca biorą najbliższy następny („17 i 24 listopada”).
+    """
+    out: list[ScheduleEntry] = []
+    if not text:
+        return out
+    t = normalize_dashes(text.replace("\xa0", " "))
+    for tm in _SCHED_TIME.finditer(t):
+        start = _to_time(tm.group(1))
+        end = _to_time(tm.group(2)) if tm.group(2) else None
+        if end is not None and end <= start:
+            continue
+        prefix = t[max(0, tm.start() - 90):tm.start()]
+        dm = _SCHED_DATE.search(prefix)
+        if not dm:
+            continue
+        before = prefix[: dm.start()]
+        if _SCHED_EXCLUDE.search(before):
+            continue
+        items = re.findall(rf"(\d{{1,2}})(?:\s+({_MONTH_WORDS}))?", dm.group("days"), re.I)
+        trailing = dm.group("month")
+        if trailing is None and items and items[-1][1]:
+            trailing = items[-1][1]
+        if trailing is None:
+            continue  # sam numer dnia bez miesiąca – nie zgadujemy
+        year = int(dm.group("year")) if dm.group("year") else None
+        # dni bez miesiąca dziedziczą pierwszy miesiąc stojący po nich
+        resolved: list[tuple[int, int]] = []
+        pending: list[int] = []
+        for day_s, mon_s in items:
+            pending.append(int(day_s))
+            if mon_s:
+                mon = month_from_name(mon_s)
+                resolved += [(d, mon) for d in pending]  # type: ignore[misc]
+                pending = []
+        if pending:
+            mon = month_from_name(trailing)
+            resolved += [(d, mon) for d in pending]  # type: ignore[misc]
+        frag = normalize_space(t[max(0, tm.start() - len(dm.group(0))):tm.end()])
+        for d, mo in resolved:
+            if mo and 1 <= d <= 31:
+                out.append(ScheduleEntry(d, mo, year, Slot(start, end), frag))
+    return out
+
+
 # --- ceny -----------------------------------------------------------------
 @dataclass
 class PriceInfo:

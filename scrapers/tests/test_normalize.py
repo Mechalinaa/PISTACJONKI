@@ -269,11 +269,48 @@ def test_mixed_price_and_booking():
     assert e.raw.timeText is None and not e.timeKnown
 
 
-def test_unparsed_time_is_reported():
+def test_unparsed_time_uses_schedule_from_description():
+    # pole „godzina”: „różne godziny”; opis: „3 października 2026, godz. 10:00–13:00” itd.
     events, issues = run("event_kultura-laczy.html")
+    assert len(events) == 12 and all(e.timeKnown for e in events)
+    assert events[0].start == "2026-10-03T10:00:00+02:00" and events[0].end == "2026-10-03T13:00:00+02:00"
+    # „17 i 24 października 2026” → dwa dni
+    assert {"gak-33209-2026-10-17", "gak-33209-2026-10-24"} <= {e.id for e in events}
+    # dwa terminy 6 grudnia → sufiksy godzin
+    assert [e.id for e in events if "2026-12-06" in e.id] == ["gak-33209-2026-12-06-1000", "gak-33209-2026-12-06-1300"]
+    assert {e.seriesId for e in events} == {"gak-33209"}
+    assert events[0].raw.timeText == "różne godziny"  # oryginał pola zostaje
+    kinds = [k for k, _ in issues]
+    assert "time-unparsed" in kinds and "time-from-description" in kinds
+
+
+def test_misleading_header_time_replaced_by_description_schedule():
+    # pole „godzina”: „od 10:00”, a opis: „Kiedy: 1 grudnia 2026, godz. 12:00–14:00”
+    events, _ = run("event_seniorki.html", (date(2026, 12, 1), date(2026, 12, 31)))
+    assert [(e.id, e.start, e.end) for e in events] == [
+        ("gak-30551-2026-12-01", "2026-12-01T12:00:00+01:00", "2026-12-01T14:00:00+01:00"),
+        ("gak-30551-2026-12-15", "2026-12-15T12:00:00+01:00", "2026-12-15T14:00:00+01:00")]
+    assert events[0].raw.timeText == "od 10:00"
+
+
+def test_schedule_without_year_and_out_of_range_dates():
+    # Tuwim: „16 września, godz. 17:30”… (bez roku); opis ma też 8.12, ale karta kończy się 06.12
+    events, issues = run("event_tuwim.html")
+    assert events[0].start == "2026-09-16T17:30:00+02:00"
+    assert "gak-32590-2026-10-19" in {e.id for e in events} and events[3].start.endswith("17:00:00+02:00")
+    assert not any("2026-12-08" in e.id for e in events)
+    assert any(k == "schedule-out-of-range" and "08.12" in m for k, m in issues)
+
+
+def test_exhibition_is_not_replaced_by_vernissage_from_description():
+    events, issues = run("event_laka-siedmiu-kolorow.html")
+    assert [(e.id, e.timeKnown) for e in events] == [("gak-33707-2026-11-26", True), ("gak-33707", False)]
+    assert not any(k == "time-from-description" for k, _ in issues)
+
+
+def test_range_without_schedule_stays_untimed():
+    events, _ = run("event_cyrk.html")
     assert len(events) == 1 and not events[0].timeKnown
-    assert events[0].raw.timeText == "różne godziny"
-    assert ("time-unparsed", "nierozpoznana godzina 'różne godziny' → timeKnown=false") in issues
 
 
 def test_paid_single_event():
@@ -298,3 +335,27 @@ def test_kino_per_date_times_from_october_list():
         ("2026-10-24T14:45:00+02:00", True), ("2026-10-27T18:00:00+01:00", True)]
     assert events[0].price.min == 15 and events[0].category == "film"
     assert not issues
+
+
+def test_partial_schedule_does_not_cut_series():
+    # Radio Stogi: zakres 28.09–07.12, opis podaje tylko „28 września 2026, godz. 17:00”
+    events, issues = run("event_radio-stogi.html")
+    assert len(events) == 1 and not events[0].timeKnown and events[0].end.startswith("2026-12-07")
+    assert any(k == "schedule-partial" for k, _ in issues)
+
+
+def test_header_times_missing_from_schedule_block_replacement():
+    from scrapers.gak.normalize import apply_description_schedule
+    issues = []
+    tinfo = parse_time_text("film: 18:00, spacery: 13:00 i 15:00")
+    occs = build_occurrences("single", [date(2026, 10, 16)], tinfo, lambda *a: None)
+    out = apply_description_schedule(occs, "single", [date(2026, 10, 16)], tinfo,
+                                     "Kiedy: 16 października 2026, godz. 18:00 – film", "kino",
+                                     lambda k, m: issues.append(k))
+    assert out == occs and not out[0].time_known
+    assert issues == ["schedule-partial"]
+    # gdy harmonogram ma wszystkie godziny z pola – zamiana
+    out = apply_description_schedule(occs, "single", [date(2026, 10, 16)], tinfo,
+                                     "16 października 2026, godz. 18:00; 16 października 2026, godz. 13:00; "
+                                     "16 października 2026, godz. 15:00", "kino", lambda *a: None)
+    assert [o.start.strftime("%H:%M") for o in out] == ["13:00", "15:00", "18:00"]

@@ -298,6 +298,18 @@ Przepływ: **pobieranie** (`CachedHttp`) → **parsowanie** (`parse.py`, HTML �
 | zakres | cokolwiek innego (`18:00-20:00`, `różne godziny`, puste) | **jedno** event od–do, `timeKnown: false`, `end` = ostatni dzień 23:59 |
 | dowolne | nierozpoznane (`różne godziny`, `całą dobę`, `film: 18:00, spacery: 13:00 i 15:00`) | `timeKnown: false`, `start` 00:00, ostrzeżenie |
 
+**Harmonogram z opisu.** Gdy z powyższych reguł wychodzi `timeKnown: false`, adapter szuka w opisie terminów
+w postaci „<dzień> <miesiąc> [rok], godz. HH:MM[–HH:MM]” (np. „Kiedy: 17 i 24 listopada 2026, godz. 12:00–14:00”,
+„„Rzepka” 28 października, godz. 17:30”) i robi z nich wystąpienia z `timeKnown: true`. To częsty przypadek w GAK:
+pole „godzina” bywa wręcz mylące („od 10:00”, a w opisie wszystkie terminy 12:00–14:00). Zabezpieczenia:
+- termin musi leżeć w zakresie dat z karty (rok uzupełniany z zakresu); terminy spoza → ostrzeżenie `schedule-out-of-range`,
+- pomijamy daty przy słowach „zapisy / zgłoszenia / termin / rejestracja” (to terminy zapisów, nie wydarzenia),
+- zakres: harmonogram musi zaczynać się w dniu startu karty i sięgać jej końca – inaczej to np. tylko „pierwsze
+  spotkanie” i zamiana usunęłaby resztę cyklu (`schedule-partial`, zostaje `timeKnown: false`),
+- pojedyncze daty: każda godzina z pola „godzina” musi być w harmonogramie (inaczej `schedule-partial`),
+- nie dotyczy wystaw (godzina w opisie to wernisaż, a wystawa trwa cały okres) ani jednoznacznych reguł z pola „godzina”.
+Każda zamiana jest w raporcie jako `time-from-description` z fragmentami tekstu, z których powstała – do szybkiej weryfikacji.
+
 ### Mapowania
 - **Kategoria** (klasa `gak-event-category--X`): `kino→film`, `warsztat→warsztaty`, `online→inne` + `isOnline: true`,
   `konkurs→inne`, reszta 1:1; oryginał w `sourceCategory`; nieznana → `inne` + ostrzeżenie.
@@ -319,8 +331,13 @@ Przepływ: **pobieranie** (`CachedHttp`) → **parsowanie** (`parse.py`, HTML �
 
 ### Znane ograniczenia źródła
 - **Lista nie ma roku ani godziny**; rok zależy od kotwicy ze strony wydarzenia (obsłużone, patrz wyżej).
-- **Cykle bez dni tygodnia** („04 marzec – 16 grudzień”, godzina „18:00-20:00”) – nie wiadomo, w które dni;
-  dni bywają tylko w opisie wolnym tekstem („w każdy wtorek”, „drugi poniedziałek miesiąca”). Nie parsujemy opisu → `timeKnown: false`.
+- **Cykle bez dni tygodnia** („04 marzec – 16 grudzień”, godzina „18:00-20:00”) – nie wiadomo, w które dni.
+  Konkretne daty z opisu („Kiedy: 1 grudnia 2026, godz. 12:00–14:00”) wyciągamy (patrz „Harmonogram z opisu”),
+  ale reguł opisowych („w każdy wtorek”, „drugi poniedziałek miesiąca”) już nie → `timeKnown: false`.
+- **Pole „godzina” bywa sprzeczne z opisem** („od 10:00” vs „godz. 12:00–14:00”), a zakres karty z opisem
+  (karta „do 06.12”, opis wymienia warsztat 8.12 i spektakl 13.12). Wygrywa harmonogram z opisu w obrębie zakresu karty.
+- **Wystawy** mają godziny otwarcia co najwyżej opisowo („w dni powszednie do godz. 16:00”) → wystawa jako
+  przedział `timeKnown: false`; godzinę ma tylko wernisaż.
 - **Godzina wolnym tekstem**: „różne godziny”, „całą dobę”, „brak wyznaczonych godzin”, „film: 18:00, spacery: 13:00 i 15:00” → `timeKnown: false`.
 - **Brak**: języka wydarzenia, „pod dachem/plener”, minimalnego wieku, ustrukturyzowanej dostępności
   (jest tylko tekst „Dostępność” → `accessibility.raw`; booleany zostają `null`, bo tekst zawiera zaprzeczenia

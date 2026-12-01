@@ -55,6 +55,7 @@ Wszystkie nowe pola są **opcjonalne i addytywne** – istniejący mock dalej je
 Addytywne, opcjonalne – backend ignoruje nieznane pola, mock dalej poprawny.
 - **Nowe pole `bookingUrl`** – GAK przy większości wydarzeń „bezpłatny, zapisy” / „bilety” podaje w opisie link do formularza lub bilety24. Bez niego agent może tylko powiedzieć „trzeba się zapisać”, a nie „zapisz się tutaj”. Wypełniane tylko, gdy strona podaje dokładnie jeden taki link.
 - **Wydarzenia wielodniowe bez jednoznacznej godziny** (wystawy, cykle „04 marzec – 16 grudzień” z samą godziną bez dni tygodnia): jedno `Event` z `timeKnown: false`, `start` = pierwszy dzień `00:00`, `end` = ostatni dzień `23:59`. Dzięki temu `GET /api/events?from&to` (filtr „trwa w oknie”) pokazuje wystawę każdego dnia. `id` takiego wydarzenia nie ma sufiksu daty (`gak-33421`), pojedyncze wystąpienia mają (`gak-29563-2026-12-02`, przy kilku godzinach jednego dnia także `-1730`).
+- **Godziny z harmonogramu w opisie**: gdy pola strony nie dają godziny, a opis podaje konkretne terminy („Kiedy: 1 grudnia 2026, godz. 12:00–14:00”), wystąpienia mają `timeKnown: true` i godziny z opisu; `raw.timeText` dalej zawiera oryginalne pole „godzina” ze strony (może się różnić – źródło bywa niespójne).
 - **Wernisaż** (`godzina: „wernisaż 18:00”` przy zakresie dat) → dodatkowe `Event` w dniu otwarcia z tytułem „… – wernisaż”, wspólne `seriesId` z wystawą.
 - `languages: []` = źródło nie podaje języka (GAK nigdzie go nie podaje). Nie wpisujemy domyślnie `pl`.
 

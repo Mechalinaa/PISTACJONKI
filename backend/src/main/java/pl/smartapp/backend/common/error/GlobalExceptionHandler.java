@@ -1,6 +1,7 @@
 package pl.smartapp.backend.common.error;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,6 +23,7 @@ import java.util.List;
  * ResponseEntityExceptionHandler (z Springa) obsługuje już standardowe wyjątki MVC
  * (zły typ parametru, 404 dla nieznanej ścieżki, ErrorResponseException...). Tu tylko:
  *  - dokładamy listę pól z błędami walidacji,
+ *  - konflikty z bazy (unikalność) zamieniamy na 409 bez ujawniania wartości,
  *  - zamieniamy nieoczekiwane wyjątki na 500 bez ujawniania szczegółów.
  */
 @Slf4j
@@ -34,6 +36,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Nieprawidłowe parametry zapytania");
         problem.setProperty("errors", describe(ex));
         return ResponseEntity.status(status).headers(headers).body(problem);
+    }
+
+    /**
+     * Naruszenie ograniczenia w bazie (najczęściej wyścig dwóch równoległych żądań, np. ten sam email).
+     * Celowo NIE logujemy komunikatu: PostgreSQL wkleja do niego wartości ("Key (email)=(...)").
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Naruszenie ograniczenia bazy danych ({})", ex.getClass().getSimpleName());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Operacja koliduje z istniejącymi danymi. Odśwież dane i spróbuj ponownie.");
+        problem.setProperty("code", "CONFLICT");
+        return problem;
     }
 
     @ExceptionHandler(Exception.class)

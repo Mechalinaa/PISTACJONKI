@@ -85,7 +85,7 @@ def quality_report(result: FetchResult) -> str:
     by_kind = collections.Counter(i.kind for i in result.issues)
     if by_kind:
         out.append("\nostrzeżenia wg typu: " + ", ".join(f"{k}={v}" for k, v in by_kind.most_common()))
-        for kind in ("time-unparsed", "time-range-ambiguous", "price-unparsed", "date-unparsed",
+        for kind in ("time-from-description", "schedule-partial", "schedule-out-of-range", "time-unparsed", "time-range-ambiguous", "price-unparsed", "date-unparsed",
                      "date-mismatch", "audience-unknown", "category-unknown", "parse", "validation",
                      "detail-fetch", "list-fetch"):
             examples = [i for i in result.issues if i.kind == kind]

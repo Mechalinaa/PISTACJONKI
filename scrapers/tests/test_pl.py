@@ -4,7 +4,7 @@ from datetime import date, time
 import pytest
 
 from scrapers.core.pl import (
-    match_district, month_from_name, parse_price_text, parse_short_date, parse_time_text,
+    extract_schedule, match_district, month_from_name, parse_price_text, parse_short_date, parse_time_text,
 )
 
 
@@ -133,3 +133,37 @@ def test_price(text, mn, mx, free, reg):
 ])
 def test_district(seg, expected):
     assert match_district(seg) == expected
+
+
+def _sched(text):
+    return [(e.day, e.month, e.year, e.slot.start, e.slot.end) for e in extract_schedule(text)]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Kiedy: 24 marca 2026, godz. 12:00–14:00 Gdzie: Gama", [(24, 3, 2026, time(12), time(14))]),
+    ("Kiedy: 5 maja i 12 maja 2026, godz. 12:00–14:00",
+     [(5, 5, 2026, time(12), time(14)), (12, 5, 2026, time(12), time(14))]),
+    ("Kiedy: 17 i 24 listopada 2026, godz. 12:00–14:00",
+     [(17, 11, 2026, time(12), time(14)), (24, 11, 2026, time(12), time(14))]),
+    ("„Rzepka”\n28 października, godz. 17:30\nWnuczek", [(28, 10, None, time(17, 30), None)]),
+    ("1 grudnia 2026, godzina 18.00", [(1, 12, 2026, time(18), None)]),
+    ("Termin: 5 maja 2026, godz. 12:00", [(5, 5, 2026, time(12), None)]),
+    ("Terminy: 17 i 24 listopada 2026, godz. 12:00-14:00",
+     [(17, 11, 2026, time(12), time(14)), (24, 11, 2026, time(12), time(14))]),
+])
+def test_extract_schedule(text, expected):
+    assert _sched(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "Zapisy do 10 września, godz. 12:00 przez formularz",
+    "Termin zgłoszeń: 3 grudnia 2026, godz. 23:59",
+    "Termin zapisów: 3 grudnia 2026, godz. 12:00",
+    "Termin nadsyłania prac: 3 grudnia 2026, godz. 12:00",
+    "Spotkanie zaczyna się o godz. 18:00 w sali",          # brak daty
+    "Zajęcia 12, godz. 18:00",                              # dzień bez miesiąca
+    "5 grudnia 2026, godz. 20:00–18:00",                     # przedział wstecz
+    "",
+])
+def test_extract_schedule_ignores(text):
+    assert _sched(text) == []
