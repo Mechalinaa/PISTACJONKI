@@ -42,14 +42,16 @@ public class EventIngestService {
     private final EventMapper mapper;
     private final JsonMapper jsonMapper;
     private final Validator validator;
+    private final EventDuplicateService duplicateService;
     private final boolean rejectMock;
 
     EventIngestService(EventRepository repository, EventMapper mapper, JsonMapper jsonMapper, Validator validator,
-                       Environment environment) {
+                       EventDuplicateService duplicateService, Environment environment) {
         this.repository = repository;
         this.mapper = mapper;
         this.jsonMapper = jsonMapper;
         this.validator = validator;
+        this.duplicateService = duplicateService;
         // Sprawdzamy profil wprost (a nie osobną flagą w properties), żeby nie dało się tego wyłączyć przypadkiem.
         this.rejectMock = environment.matchesProfiles("demo");
     }
@@ -67,6 +69,7 @@ public class EventIngestService {
     /**
      * Zapisuje poprawne wydarzenia (insert albo update po id) w jednej transakcji.
      * Ponowne wczytanie tego samego wydarzenia nadpisuje rekord, nie tworzy duplikatu.
+     * Na koniec przelicza duplikaty między różnymi id (EventDuplicateService) - tak samo jak import.
      * Bez sprawdzania prefiksu źródła - to ścieżka dla gołej tablicy (np. mock_events.json na dev).
      */
     @Transactional
@@ -76,6 +79,7 @@ public class EventIngestService {
         // Id jest przypisane z góry, więc Spring Data robi merge: SELECT, potem INSERT albo UPDATE.
         // Przy setkach wydarzeń to wystarczy; przy dużych paczkach można przejść na INSERT ... ON CONFLICT.
         repository.saveAll(validated.valid());
+        duplicateService.refresh();
 
         List<String> savedIds = validated.valid().stream().map(Event::getId).toList();
         return new IngestResult(nodes.size(), savedIds, validated.rejected());

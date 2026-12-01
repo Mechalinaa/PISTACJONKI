@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * Filtry GET /api/events jako Specifications: jeden filtr = jedna mała metoda,
- * a {@link #from(EventFilter)} skleja aktywne filtry warunkiem AND.
+ * a {@link #from(EventFilter)} skleja aktywne filtry warunkiem AND (plus zawsze {@link #notDuplicate()}).
  *
  * Zasada null: SQL-owe porównanie z NULL nigdy nie jest prawdziwe, więc wydarzenie
  * z nieznaną wartością (np. indoor = NULL) nie przejdzie przez filtr indoor=true ani indoor=false.
@@ -32,6 +32,7 @@ final class EventSpecifications {
 
     static Specification<Event> from(EventFilter filter) {
         List<Specification<Event>> specs = new ArrayList<>();
+        specs.add(notDuplicate()); // zawsze - z tej metody korzystają wszystkie wyszukiwania (też agent)
         if (filter.from() != null) specs.add(endsAfter(filter.from()));
         if (filter.to() != null) specs.add(startsBefore(filter.to()));
         if (filter.category() != null && !filter.category().isEmpty()) specs.add(categoryIn(filter.category()));
@@ -44,6 +45,14 @@ final class EventSpecifications {
         if (isPresent(filter.tags())) specs.add(anyTag(filter.tags()));
         if (filter.timeKnown() != null) specs.add(timeKnown(filter.timeKnown()));
         return Specification.allOf(specs); // pusta lista = brak warunków
+    }
+
+    /**
+     * Pomija kopie tego samego wydarzenia z innych ogłoszeń/źródeł (oznacza je EventDuplicateService).
+     * W wynikach zostaje tylko wydarzenie główne; kopia jest dalej dostępna pod GET /api/events/{id}.
+     */
+    static Specification<Event> notDuplicate() {
+        return (root, query, cb) -> cb.isNull(root.get("duplicateOf"));
     }
 
     private static boolean isPresent(List<?> values) {
