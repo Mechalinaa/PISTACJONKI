@@ -1,0 +1,3340 @@
+{
+  "source": "wbp",
+  "fetchedAt": "2026-12-01T23:35:07+01:00",
+  "range": {
+    "from": "2026-12-01",
+    "to": "2026-12-08"
+  },
+  "events": [
+    {
+      "id": "wbp-32733",
+      "title": "Zajęcia dla przedszkoli i szkół. Terminy ustalane indywidualnie.",
+      "category": "inne",
+      "start": "2026-09-01T00:00:00+02:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/zajecia-dla-przedszkoli-i-szkol/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy do zapisów na zajęcia warsztatowe dla przedszkoli i szkół podstawowych. Zajęcia odbywają się w trzech grupach wiekowych i są inspirowane wartościową i najpiękniej, naszym zdaniem, wydaną literaturą dziecięcą i młodzieżową. Rozbudzenie czytelniczej ciekawości i zarażenie bakcylem czytania to główny cel tych warsztatów. Zajęcia są bezpłatne i trwają mniej więcej godzinę.\nKsiążki i wstążki – warsztaty dla przedszkolaków\nKsiążkowe Biuro Podróży- warsztaty dla uczniów klas 1-4\nBiblioteczny GPS – warsztaty dla uczniów klas 5-8\nChęć udziału w warsztatach prosimy zgłaszać dzwoniąc do Biblioteki Oliwskiej (58 552-03-83)",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "lekcje_biblioteczne"
+      ],
+      "end": "2027-06-30T23:59:00+02:00",
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Zajęcia są bezpłatne i trwają mniej więcej godzinę."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.09.2026 – 30/06/2027",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/04/Kafle-strona-wyd.-cykliczne-2.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35370",
+      "title": "Klockomania w bibliotece",
+      "category": "inne",
+      "start": "2026-09-02T00:00:00+02:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/klockomania-w-bibliotece-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Lubisz budować i tworzyć?\nZapraszamy dzieci, młodzież oraz całe rodziny na kreatywne spotkania z klockami LEGO® w Bibliotece Ratuszowej.\nPrzyjdź i buduj według własnych pomysłów, rozwijaj wyobraźnię i spędź czas w twórczej atmosferze.\nCodziennie w godzinach otwarcia biblioteki.",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": "2026-12-31T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "02.09.2026 – 31/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/09/Kopia-%E2%80%93-Zapraszamy-do-Biblioteki-Ratuszowej-na-spotkanie-Dyskusyjnego-Klubu-Ksiazki-%E2%80%93-19.03.2026-czwartek-godz.-1800.-Bedziemy-rozmawiac-o-ksiazce-%E2%80%9ELekcje-greki-Han-Kang.-4.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35033",
+      "title": "Ćwicz umysł – zajęcia z technik pamięci dla seniorów",
+      "category": "inne",
+      "start": "2026-09-07T00:00:00+02:00",
+      "venue": {
+        "name": "Biblioteka Babie Lato",
+        "address": "ul. Opolska 3 80-395 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.403894,
+        "lng": 18.600282
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/cwicz-umysl-zajecia-z-technik-pamieci-dla-seniorow-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Biblioteka Babie Lato rozpoczyna kolejną edycję zajęć z treningu pamięci dla seniorów. Pierwsze spotkanie odbędzie się 7 września 2026 roku, w poniedziałek, o godzinie 14:00.\nZajęcia będą prowadzone regularnie dwa razy w tygodniu – w każdy poniedziałek i piątek o godz. 14:00. Spotkania mają na celu rozwijanie i podtrzymywanie sprawności umysłowej, a także stworzenie przestrzeni do aktywności i integracji.\nDo udziału zapraszamy wszystkie osoby zainteresowane ćwiczeniem pamięci i koncentracji.\nWstęp wolny.",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów",
+        "#edukacja zdrowotna",
+        "#treningi pamięci",
+        "#warsztaty dla seniorów"
+      ],
+      "end": "2026-12-21T23:59:00+01:00",
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "07.09.2026 – 21/12/2026",
+        "timeText": "14:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Babie Lato",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/08/obrazek-do-podstrony6.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-27128",
+      "title": "Warsztaty z komiksu dla młodzieży – MANGA (13-17 lat )",
+      "category": "warsztaty",
+      "start": "2026-09-28T00:00:00+02:00",
+      "venue": {
+        "name": "Biblioteka na Fali",
+        "address": "ul. Jagiellońska 8 80-371 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.413634,
+        "lng": 18.597348
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/warsztaty-z-komiksu-manga-13/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Rysuj jak mistrzowie mangi! Chcesz tworzyć jak Akira Toriyama (Dragon Ball), Masahi Kishimoto (Naruto) czy Eiichiro Oda (One Piece)? Poznaj fascynujący świat mangi i japońskiej kultury! Zobacz, jak powstaje manga w prawdziwych wydawnictwach japońskich. Stwórz własna historię i rozwiń swój artystyczny talent!",
+      "tags": [
+        "Wydarzenia dla młodzieży"
+      ],
+      "end": "2027-06-28T23:59:00+02:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 15,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "mlodziez"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "28.09.2026 – 28/06/2027",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka na Fali",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2025/10/EF00F09B-AF45-46C6-A2E6-753CAE527183-683x1024.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36201",
+      "title": "Wystawa ilustracji Marzeny Świtały „Lato na wyspie”",
+      "category": "wystawa",
+      "start": "2026-10-20T00:00:00+02:00",
+      "venue": {
+        "name": "Biblioteka Niedźwiednik",
+        "address": "ul. Podkarpacka 1 80-292 Gdańsk Niedźwiednik",
+        "district": null,
+        "lat": 54.375812,
+        "lng": 18.5684
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wystawa-ilustracji-marzeny-switaly-lato-na-wyspie/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy na wystawę prac akwarelowych autorstwa Marzeny Świtały, gdańskiej malarki amatorki. Prezentowane obrazy powstały jako ilustracje do książki dla dzieci pt. „Lato na Wyspie” Oriany Filipionek. Historia opowiada o rodzeństwie, Hani i Tymku, poznającym tajemnice jednej z najpiękniejszych dzielnic Gdańska, Wyspy Sobieszewskiej. Wakacyjna wizyta u dziadków staje się dla nich wspaniałą przygodą, pełną nieoczekiwanych atrakcji. Akwarelowe impresje oddają atmosferę gorącego lata i zachęcają do wizyty na Wyspie, gdzie można spotkać nie tylko sieweczkę obrożną, znaleźć bursztyny czy wdrapać się na sam szczyt Zbiornika Kazimierz, ale również stanąć oko w oko z…. prawdziwym łosiem!\nWystawa…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla dzieci"
+      ],
+      "end": "2026-12-30T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli",
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "20.10.2026 – 30/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Niedźwiednik",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/10/0ebcc1c518de4c6390b85252db35be5b.webp",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36169",
+      "title": "Poetycka jesień w Oliwskiej. Zaplanuj wieczory z poezją w bibliotece!",
+      "category": "literatura",
+      "start": "2026-11-03T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/poetycka-jesien-w-oliwskiej-zaplanuj-wieczory-z-poezja-w-bibliotece/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Tej jesieni w Bibliotece Oliwskiej wiersze będziemy czytać, dzielić się nimi i spotykać z ich autorami. Chcesz otworzyć się na piękno poetyckiego słowa, posłuchać poezji czytanej na głos, poznać cenionych poetów, a może wyciągnąć z szuflady własne utwory? Biblioteka Oliwska to właściwy adres. Sprawdź nasze poetyckie inicjatywy i plan wydarzeń! Spotkania są organizowane we współpracy z Gdańskim Klubem Poetów oraz Działem Promocji WiMBP w Gdańsku.",
+      "tags": [
+        "Wydarzenia literackie"
+      ],
+      "end": "2026-12-18T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": []
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.11.2026 – 18/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia literackie",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/10/Kafle-strona-19.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36491",
+      "title": "Wystawa minibiblioteczek w Bibliotece Ratuszowej",
+      "category": "wystawa",
+      "start": "2026-11-04T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wystawa-minibiblioteczek-w-bibliotece-ratuszowej-3/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy do odwiedzenia Biblioteki Ratuszowej i obejrzenia wyjątkowej wystawy minibiblioteczek autorstwa Katarzyny Pusz – pracowniczki biblioteki. To niezwykłe, pełne detali prace, które zachwycą miłośników książek i miniatur.\nO minibiblioteczkach można przeczytać tu: https://www.gdansk.pl/rewitalizacja/Miniaturowe-cudenka-z-Biblioteki-Ratuszowej-na-Oruni,a,312850",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": "2026-12-31T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.11.2026 – 31/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kopia-%E2%80%93-Zapraszamy-do-Biblioteki-Ratuszowej-na-spotkanie-Dyskusyjnego-Klubu-Ksiazki-%E2%80%93-19.03.2026-czwartek-godz.-18_00.-Bedziemy-rozmawiac-o-ksiazce-%E2%80%9ELekcje-greki-Han-Kang.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36492",
+      "title": "Wystawa „Znalezione w książkach”",
+      "category": "wystawa",
+      "start": "2026-11-04T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wystawa-znalezione-w-ksiazkach-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy do obejrzenia wystawy „Znalezione w książkach”, prezentującej niezwykłe przedmioty odnalezione przez bibliotekarzy w zwracanych książkach na przestrzeni lat. Każdy z nich skrywa własną historię i pobudza wyobraźnię, przypominając o czytelnikach, ich codzienności i ulotnych chwilach zatrzymanych między stronami.\nTo pełna sentymentu, humoru i zaskoczeń podróż przez małe ślady pozostawione w książkach.\nSerdecznie zapraszamy do Biblioteki Ratuszowej i życzymy inspirujących odkryć!",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": "2026-12-31T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.11.2026 – 31/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kopia-%E2%80%93-Zapraszamy-do-Biblioteki-Ratuszowej-na-spotkanie-Dyskusyjnego-Klubu-Ksiazki-%E2%80%93-19.03.2026-czwartek-godz.-1800.-Bedziemy-rozmawiac-o-ksiazce-%E2%80%9ELekcje-greki-Han-Kang.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36496",
+      "title": "Wystawa malarstwa Krystyny Włodkowskiej",
+      "category": "wystawa",
+      "start": "2026-11-10T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Niedźwiednik",
+        "address": "ul. Podkarpacka 1 80-292 Gdańsk Niedźwiednik",
+        "district": null,
+        "lat": 54.375812,
+        "lng": 18.5684
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wystawa-malarstwa-krystyny-wlodkowskiej/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy do obejrzenia wystawy prac Krystyny Włodkowskiej – artystki, która z pasją łączy malarstwo z zainteresowaniem historią sztuki.\nJest absolwentką Ogólnokształcącej Szkoły Sztuk Pięknych w Gdyni oraz historii sztuki na Uniwersytecie Gdańskim. W swojej twórczości zajmuje się malarstwem olejnym na płótnie, a także pisze artykuły poświęcone sztuce.\nSzczególne miejsce w jej dorobku zajmuje również ikonopisarstwo. Od wielu lat tworzy ikony, posługując się tradycyjną techniką tempery jajecznej, a swoją wiedzą i doświadczeniem dzieli się, prowadząc warsztaty poświęcone malowaniu ikon.\nWystawa jest okazją do poznania twórczości artystki, w której spotykają się wrażliwość malarska, wiedza o…",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": "2026-12-30T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "10.11.2026 – 30/12/2026",
+        "timeText": "10:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Niedźwiednik",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/IMG_20251024_141018662_HDR3-962x1024.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36850",
+      "title": "Żuławy – wystawa fotografii",
+      "category": "wystawa",
+      "start": "2026-11-27T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Suchanino",
+        "address": "ul. Paderewskiego 11 80-169 Gdańsk Suchanino",
+        "district": "Suchanino",
+        "lat": 54.353788,
+        "lng": 18.606181
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/zulawy-wystawa-fotografii/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy na wystawę fotografii Leszka Błaszczyka.",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": "2027-02-01T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "27.11.2026 – 01/02/2027",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Suchanino",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/fotografia_l.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36897",
+      "title": "Festiwal Filmowy EUROSHORTS",
+      "category": "film",
+      "start": "2026-11-30T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka pod Żółwiem",
+        "address": "ul. Św. Ducha 111/113 80-834 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.350164,
+        "lng": 18.655913
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/festiwal-filmowy-euroshorts/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Festiwal EUROSHORTS w naszych bibliotekach: 70 filmów z 31 krajów\nW poniedziałek, 30 listopada w Bibliotece pod Żółwiem rozpoczną się projekcje 35. Międzynarodowego Festiwalu Filmowego EUROSHORTS Młodzi Filmowcy. Seanse odbędą się też w Filii Gdańskiej WiMBP\ni w American Corner. Wstęp jest wolny.\nBiblioteki zamienią się w małe kina: kameralna sala, ekran i wspólne oglądanie. W programie są krótkie metraże, fabuły, dokumenty, animacje i filmy eksperymentalne dla każdego widza, także dla dzieci.\nSeanse zaczynają się wieczorem, o 18:00 i 19:30, a w American Corner także o 16:00. Seans dla dzieci jest o 11:00. Będą też warsztaty filmowe i literackie (Zostań Sigmą greckiej poezji) oraz spotkania…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla młodzieży",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": "2026-12-01T23:59:00+01:00",
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp jest wolny. | Wstęp jest wolny, ale obowiązują zapisy: ."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "mlodziez",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "30.11.2026 – 01/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla młodzieży, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka pod Żółwiem",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/euro-zdj-1024x767.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-37104",
+      "title": "Wystawa fotografii Macieja Kosycarza – „Kioski”",
+      "category": "wystawa",
+      "start": "2026-12-01T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Chełm",
+        "address": "ul. Dragana 26 80-807 Gdańsk Chełm",
+        "district": "Chełm",
+        "lat": 54.341021,
+        "lng": 18.615434
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wystawa-fotografii-macieja-kosycarza-kioski/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Serdecznie zapraszamy do oglądania wystawy „Kioski” – fotografii Macieja Kosycarza,\nktóra znajduje się w Bibliotece Chełm.\nKiosk – wolnostojąca budka (lub pawilon), w której sprzedaje się gazety, papierosy, bilety komunikacji miejskiej, słodycze i drobne artykuły codziennego użytku.\nWspółczesny świat szybkiego przepływu informacji mógłby kręcić się dalej z tą definicją, nie doszukując się w niej poważniejszych braków, gdyby nie pamięć pokoleń, które dorastały w epoce Ruchu. Maciek Kosycarz na pewno protestowałby na takie bezduszne potraktowanie tematu. W jego świecie kioski zawsze łączyły ludzi, a kiedy zaczęły odchodzić z naszej codzienności, starał się w swoich fotograficznych podróżach…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "#maciejkosycarz"
+      ],
+      "end": "2026-12-31T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 31/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Chełm",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/k00064312-2-697x1024.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-19669-2026-12-01",
+      "title": "Gratka dla gracza – gry planszowe w Bibliotece Kokoszki",
+      "category": "spotkanie",
+      "start": "2026-12-01T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kokoszki",
+        "address": "ul. Azaliowa 18 80-177 Gdańsk Kokoszki",
+        "district": "Kokoszki",
+        "lat": 54.353434,
+        "lng": 18.507093
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/gratka-dla-gracza-gry-planszowe-i-inne/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Gry planszowe w Bibliotece Kokoszki\nGra w planszówki to nie tylko świetna zabawa, ale również doskonały sposób na aktywizację umysłu. Regularne ćwiczenie pamięci i koncentracji pomaga utrzymać sprawność intelektualną na dłużej, a wspólna zabawa z innymi uczestnikami to okazja do nawiązania nowych znajomości. Spotkania odbywają się w atmosferze sprzyjającej relaksowi i pozytywnym emocjom, co dodatkowo wpływa na dobre samopoczucie uczestników.\nBiblioteka Kokoszki przy ul. Azaliowej zaprasza wszystkich miłośników gier na cotygodniowe spotkania z planszówkami, szachami i brydżem.\nSpotkania gier planszowych w bibliotece to świetna okazja, aby:\nrozwijać zdolności logicznego myślenia,\nćwiczyć…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów",
+        "gratka dla gracza",
+        "gry planszowe",
+        "planszówki",
+        "spotkania dla seniorów"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Kokoszki",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2024/09/strona-internetowa-10-e1782892286133-1024x770.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-30566-2026-12-01",
+      "title": "Kreatywne warsztaty dla dzieci 8-11 lat",
+      "category": "warsztaty",
+      "start": "2026-12-01T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka na Fali",
+        "address": "ul. Jagiellońska 8 80-371 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.413634,
+        "lng": 18.597348
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/kreatywne-warsztaty-dla-dzieci-7-11-lat/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy serdecznie na twórcze warsztaty rozwijające wyobraźnię i zdolności manualne!\nW grudniu dzieci będą robiły kartki okolicznościowe w tematyce świątecznej.\nZajęcia odbywają się cyklicznie – raz w miesiącu.\nLista miejsc jest ograniczona.\nObowiązują zapisy!\ne-mail :\ntel. (58) 553-05-51",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "#warsztatydladzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 8,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka na Fali",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/10/Kreatywne-zajecia-1-1024x1021.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36701-2026-12-01",
+      "title": "Zabawa świąteczna dla dzieci w wieku 7-12 lat",
+      "category": "inne",
+      "start": "2026-12-01T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Żabianka",
+        "address": "ul. Gospody 3b 80-344 Gdańsk Żabianka",
+        "district": "Żabianka",
+        "lat": 54.420801,
+        "lng": 18.584104
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/zabawa-swiateczna-dla-dzieci-w-wieku-7-12-lat/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Drodzy Mali Przyjaciele!\nZapraszamy Was serdecznie na zabawę świąteczną, która odbędzie się w naszej bibliotece! To wyjątkowy dzień pełen radości, śmiechu i magicznych chwil. Czeka na Was mnóstwo świątecznych konkursów, zabaw i niespodzianek, które wprowadzą Was w prawdziwie świąteczny nastrój.\nZabawa jest przeznaczona dla dzieci w wieku 7-12 lat. Wstęp wolny, obowiązują zapisy telefoniczne 58 556 18 13 lub mailowe",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny, obowiązują zapisy telefoniczne 58 556 18 13 lub mailowe"
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 7,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "17.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Żabianka",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/podstrona-3.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36843-2026-12-01",
+      "title": "„Rum omnium fundamenta”? Gdańskie napoje na przestrzeni wieków, cz.2",
+      "category": "inne",
+      "start": "2026-12-01T17:30:00+01:00",
+      "venue": {
+        "name": "Filia Gdańska",
+        "address": "ul. Mariacka 42 80-833 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.349668,
+        "lng": 18.655123
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/rum-omnium-fundamenta-gdanskie-napoje-na-przestrzeni-wiekow-cz-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Wykład stanowi element projektu: „Gdańsk w 6 szklankach. Historia miasta do wypicia”, realizowanego ze środków Miasta Gdańska w ramach Gdańskiego Stypendium Kulturalnego Fundusz Twórczy.\nGdańsk to nie tylko miasto na szlaku tradycji, kultur, ludzi, ale i smaków. W portowym mieście, słynącym z dostępności wielu towarów warto było dobrze zjeść i się napić. Ale co stanowiło zawartość wychylonego naczynia? W dniu 1 grudnia kolejne ciekawostki na temat spożywanych napojów w Gdańsku od średniowiecza do czasów nowożytnych przybliży nam Maciej Badowicz, historyk, wykładowca i przewodnik PTTK po Trójmieście\nMaciej Badowicz – Historyk, wykładowca i szkoleniowiec. Absolwent historii i ekonomii…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Filia Gdańska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/image-e1795511989592.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36568-2026-12-01",
+      "title": "Spotkanie z Moniką Milewską wokół książki „Boskie trele. Szkice o Oświeceniu i Rewolucji”.",
+      "category": "literatura",
+      "start": "2026-12-01T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-z-monika-milewska-wokol-ksiazki-boskie-trele-szkice-o-oswieceniu-i-rewolucji/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Monika Milewska – eseistka, antropolog historii, poetka – opowie we wtorkowy wieczór o swoim najnowszym zbiorze szkiców „Boskie Trele” (wyd. słowo/obraz terytoria). Książka jest poświęcona francuskiej kulturze przełomu XVIII i XIX wieku. Zapraszamy 1 grudnia o godz. 18:00 do Biblioteki Oliwskiej. Spotkanie poprowadzi Joanna Borowik.",
+      "tags": [
+        "Wydarzenia literackie"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": []
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia literackie",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kafle-strona-22.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36833-2026-12-01",
+      "title": "Spotkanie z Darią Kaszubowską w Bibliotece Ratuszowej",
+      "category": "literatura",
+      "start": "2026-12-01T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-z-daria-kaszubowska-w-bibliotece-ratuszowej/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Spotkanie z Darią Kaszubowską – premiera książki „Na wygnaniu”\nZapraszamy na wyjątkowe spotkanie z Darią Kaszubowską – autorką powieści obyczajowo-historycznych, których akcja rozgrywa się na Kaszubach. Okazją do spotkania będzie premiera jej najnowszej książki „Na wygnaniu” – drugiego tomu sagi „Piorunowe Dzieci”, będącego kontynuacją powieści „Z grzmotu i wojny” (Wydawnictwo MUZA SA).\nGościem będzie również Adrian Wiśniewski – aktor musicalowy i lektor audiobooków „Z grzmotu i wojny” oraz „Na wygnaniu”.\nSpotkanie poprowadzi Katarzyna Bajdak, znana w internecie jako czarnooka_czyta – miłośniczka książek i popularyzatorka literatury.\n🗓️ 1 grudnia (wtorek), godz. 18.00\n📍 Biblioteka…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów",
+        "Wydarzenia literackie"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "01.12.2026 – 01/12/2026",
+        "timeText": "18.00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów, Wydarzenia literackie",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Daria-Kaszubowska.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36846",
+      "title": "Festiwal EUROSHORTS w naszych bibliotekach: 70 filmów z 31 krajów",
+      "category": "film",
+      "start": "2026-12-02T00:00:00+01:00",
+      "venue": {
+        "name": "Filia Gdańska",
+        "address": "ul. Mariacka 42 80-833 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.349668,
+        "lng": 18.655123
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/festiwal-euroshorts-w-naszych-bibliotekach-70-filmow-z-31-krajow/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "W poniedziałek, 30 listopada w Bibliotece pod Żółwiem rozpoczną się projekcje 35. Międzynarodowego Festiwalu Filmowego EUROSHORTS Młodzi Filmowcy. Seanse odbędą się też w Filii Gdańskiej WiMBP i w American Corner. Wstęp jest wolny.\nBiblioteki zamienią się w małe kina: kameralna sala, ekran i wspólne oglądanie. W programie są krótkie metraże, fabuły, dokumenty, animacje i filmy eksperymentalne dla każdego widza, także dla dzieci.\nSeanse zaczynają się wieczorem, o 18:00 i 19:30, a w American Corner także o 16:00. Seans dla dzieci jest o 11:00. Będą też warsztaty filmowe i literackie (Zostań Sigmą greckiej poezji) oraz spotkania z twórcami.\nDo wygrania jest 500 zł w konkursie „Oglądaj filmy…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla młodzieży",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": "2026-12-04T23:59:00+01:00",
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp jest wolny."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "mlodziez",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "02.12.2026 – 04/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla młodzieży, Wydarzenia dla seniorów",
+      "organizer": "Filia Gdańska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/filia-gdanska-projekcje-4x3-2-e1795515404593-1024x791.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-32610-2026-12-02",
+      "title": "Baletowe demi-plié w Bibliotece Ratuszowej",
+      "category": "sport",
+      "start": "2026-12-02T11:45:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/baletowe-demi-plie-w-bibliotece-ratuszowej-3/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "W każdą środę zapraszamy osoby 50+ na gimnastykę prowadzoną przez pedagog baletu. Zajęcia są bezpłatne.\nProsimy o telefoniczną deklarację udziału: 58 309 41 16.",
+      "tags": [
+        "Wydarzenia dla seniorów"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Zajęcia są bezpłatne."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 50,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "02.12.2026 – 02/12/2026",
+        "timeText": "11.45"
+      },
+      "sourceCategory": "Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/05/balet-2026-27.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35428-2026-12-02",
+      "title": "Spotkania z Panią Bajką",
+      "category": "literatura",
+      "start": "2026-12-02T16:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Manhattan",
+        "address": "al. Grunwaldzka 82 80-244 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.377382,
+        "lng": 18.607968
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkania-z-pania-bajka/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "W każdą środę (od września do czerwca) o godz. 16.00 zapraszamy dzieci w wieku przedszkolnym i wczesnoszkolnym na twórcze spotkania z Panią Bajką. W programie: plastyka, spotkania z literaturą dziecięcą, zabawy integracyjne.\nProwadząca: Anna Franek (Pani Bajka).",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "02.12.2026 – 02/12/2026",
+        "timeText": "16:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Manhattan",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2025/09/spotkania-z-pania-bajka.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36925",
+      "title": "Prezent z półki Mikołaja",
+      "category": "spotkanie",
+      "start": "2026-12-03T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka pod Kotem i Myszą",
+        "address": "ul. Lelewela 21/22 80-442 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.383429,
+        "lng": 18.613413
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/prezent-z-polki-mikolaja/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Z okazji Mikołajek nasza biblioteka wypełni się\nksiążkami – niespodziankami dla dzieci.\nPrzyjdź do nas 3 lub 4 grudnia\nWybierz jedną paczkę – niespodziankę i zabierz ją na własność\nKto pierwszy, ten czyta – liczba prezentów ograniczona",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": "2026-12-04T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 04/12/2026",
+        "timeText": null
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka pod Kotem i Myszą",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kopia-na-strone-szablon-2-1024x724.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35429-2026-12-03",
+      "title": "Spotkania Klubu Origami",
+      "category": "warsztaty",
+      "start": "2026-12-03T16:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Manhattan",
+        "address": "al. Grunwaldzka 82 80-244 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.377382,
+        "lng": 18.607968
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-klubu-origami/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy dzieci w wieku od 6 lat do wspólnego składania papieru w Klubie Origami. Zajęcia odbywają się w każdy czwartek (od września do czerwca) o godz. 16.00.\nProwadząca: Anna Franek (Pani Bajka)",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "ORIGAMI"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 6,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "16:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Manhattan",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2025/09/origami.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36648-2026-12-03",
+      "title": "Legenda o Smoku Wawelskim – Teatrzyk pacynkowy",
+      "category": "teatr",
+      "start": "2026-12-03T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Manhattan",
+        "address": "al. Grunwaldzka 82 80-244 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.377382,
+        "lng": 18.607968
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/legenda-o-smoku-wawelskim-teatrzyk-pacynkowy/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy dzieci na teatrzyk pacynkowy. Przedstawimy lekko ubarwioną legendę o Smoku Wawelskim.\nPo teatrzyku zapraszamy do wykonania z nami prostej pracy plastycznej.",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "pacynki",
+        "teatrzyk"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Manhattan",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Teatrzyk-pacynkowy.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-5907-2026-12-03",
+      "title": "Konsultacje poetyckie",
+      "category": "literatura",
+      "start": "2026-12-03T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/konsultacje-poetyckie-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Na kolejne konsultacje poetyckie zapraszamy 3 grudnia 2026 r.",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/03/Porady-komputerowe-5.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-31093-2026-12-03",
+      "title": "Let’s talk! Konwersacje po angielsku",
+      "category": "nauka",
+      "start": "2026-12-03T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/lets-talk-konwersacje-po-angielsku/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Na najbliższe konwersacje po angielsku zapraszamy 3 grudnia o 17:30.",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla młodzieży",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "💰Bezpłatnie | 💰 Free of charge"
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 16,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "mlodziez",
+          "seniorzy"
+        ]
+      },
+      "languages": [
+        "en"
+      ],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla młodzieży, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/03/Kafle-strona-wyd.-cykliczne-3.png",
+      "isOnline": null,
+      "bookingUrl": "https://nc.wbpg.org.pl/index.php/apps/forms/SSq6FGZoS6gdw5Tm"
+    },
+    {
+      "id": "wbp-36383-2026-12-03",
+      "title": "Spotkanie autorskie z Martą Nowicką-Gawior",
+      "category": "literatura",
+      "start": "2026-12-03T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kokoszki",
+        "address": "ul. Azaliowa 18 80-177 Gdańsk Kokoszki",
+        "district": "Kokoszki",
+        "lat": 54.353434,
+        "lng": 18.507093
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/36383/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Biblioteka Kokoszki zaprasza na spotkanie autorskie z Martą Nowicką-Gawior, autorką powieści \"Upał\". Wstęp wolny!",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów",
+        "Wydarzenia literackie",
+        "bliski wschód",
+        "emiraty arabskie",
+        "marta nowicka-gawior",
+        "powieść",
+        "spotkanie autorskie",
+        "spotkanie literackie",
+        "upał"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny!"
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów, Wydarzenia literackie",
+      "organizer": "Biblioteka Kokoszki",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/10/strona-internetowa-15-1024x770.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36903-2026-12-03",
+      "title": "Koncert międzypokoleniowy „Niedosłowny”",
+      "category": "muzyka",
+      "start": "2026-12-03T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Żabianka",
+        "address": "ul. Gospody 3b 80-344 Gdańsk Żabianka",
+        "district": "Żabianka",
+        "lat": 54.420801,
+        "lng": 18.584104
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/koncert-miedzypokoleniowy-niedoslowny/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy na wyjątkowy międzypokoleniowy koncert, podczas którego wystąpią Julia Gierszewska i Dawid Krzyk.\nPrzed nami wieczór z piosenką aktorską i poezją śpiewaną. Nie zabraknie klimatycznych kompozycji, ciekawych interpretacji i tekstów.\nSerdecznie zapraszamy!\nWstęp wolny!",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny!"
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Żabianka",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/podstrona-7.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36862-2026-12-03",
+      "title": "Za drzwiami prosektorium: Kryminał vs. Rzeczywistość. Wykład | Afera Kryminalna 2026",
+      "category": "nauka",
+      "start": "2026-12-03T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kolonia",
+        "address": "ul. Manifestu Połanieckiego 32-34 80-406 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.387092,
+        "lng": 18.62615
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/wyklad-malgorzata-miesiak/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Co naprawdę dzieje się za drzwiami prosektorium? ile prawdy jest w tym, co pokazują nam kryminały, seriale i true crime?\nWojewódzka i Miejska Biblioteka Publiczna w Gdańsku zaprasza 3 grudnia 2026 roku o godz. 18.00 do Biblioteki Kolonia na wykład Małgorzaty Mięsiak – techniczki sekcyjnej i tanatopraktyczki. Gościni opowie o swojej pracy przy sekcjach zwłok i przybliży kulisy zawodu, który dla wielu pozostaje tajemnicą. Wyjaśni, jak wygląda przygotowanie stanowiska pracy oraz jakie procedury obowiązują w prosektorium. Część wykładu będzie poświęcona rozważaniom na temat fascynacji śmiercią oraz pojęcia „bezpiecznej grozy”.\nSprawdźmy, gdzie kończy się fikcja, a zaczyna…",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Pobierz bezpłatny bilet lub zadzwoń 58 344-02-59 (w godz."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "03.12.2026 – 03/12/2026",
+        "timeText": "18.00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Kolonia",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Obrazek-wyrozniajacy-384-px-x-289-px-1-1.png",
+      "isOnline": null,
+      "bookingUrl": "https://app.evenea.pl/event/aferakryminalna2026-3/"
+    },
+    {
+      "id": "wbp-36934",
+      "title": "Rodzinne warsztaty robienia kartek świątecznych",
+      "category": "warsztaty",
+      "start": "2026-12-04T00:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kolonia",
+        "address": "ul. Manifestu Połanieckiego 32-34 80-406 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.387092,
+        "lng": 18.62615
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/rodzinne-warsztaty-robienia-kartek-swiatecznych/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": false,
+      "description": "Zapraszamy dzieci od lat 5 oraz dorosłych na kreatywne warsztaty, podczas których z kolorowych kartek i dodatków powstaną kartki Świąteczne. Niech ta zabawa umili czas oczekiwania na Święta. Komu dasz swoją kartkę?\nUczestnicy będą mieli zapewnione materiały do zajęć!\nNa zajęcia obowiązują zapisy.\nMożesz to zrobić poprzez:\ne-mail: ;\ntelefonicznie: 58 344-02-59;\nlub osobiście w bibliotece",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla dzieci",
+        "Wydarzenia dla młodzieży",
+        "DIY",
+        "kartki",
+        "święta"
+      ],
+      "end": "2026-12-05T23:59:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 5,
+        "familyFriendly": true,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli",
+          "dzieci",
+          "mlodziez",
+          "rodziny"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.12.2026 – 05/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla dzieci, Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka Kolonia",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/BK_kartki_swiateczne-1024x1005.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36603-2026-12-04",
+      "title": "TEATR KASETA „O Diabołaju, co chciał zepsuć święta”",
+      "category": "teatr",
+      "start": "2026-12-04T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka na Fali",
+        "address": "ul. Jagiellońska 8 80-371 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.413634,
+        "lng": 18.597348
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/teatr-kaseta-o-diabolaju-co-chcial-zepsuc-swieta/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy dzieci na świąteczny spektakl przygotowany przez TEATR KASETA!",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "WSTĘP WOLNY"
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.12.2026 – 04/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka na Fali",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/teatr-kaseta-1024x683.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36583-2026-12-04",
+      "title": "Koncert świąteczny solistów Trójmiejskiej Grupy Wokalnej",
+      "category": "muzyka",
+      "start": "2026-12-04T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Chełm",
+        "address": "ul. Dragana 26 80-807 Gdańsk Chełm",
+        "district": "Chełm",
+        "lat": 54.341021,
+        "lng": 18.615434
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/koncert-swiateczny-solistow-trojmiejskiej-grupy-wokalnej/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy na Koncert świąteczny solistów Trójmiejskiej Grupy Wokalnej pt. „Gwiazdki promień”.\nSpecjalnie wyselekcjonowane i zaaranżowane najpiękniejsze polskie kolędy i pastorałki oraz polskie i zagraniczne świąteczne przeboje, świetnie znanej szerokiej publiczności. Ten wyjątkowy czas w roku spędzimy wspólnie kolędując i zanurzając się w świąteczne opowieści o bożonarodzeniowych tradycjach. To także czas wzruszeń, artystycznych uniesień i dobrej energii.\nTrójmiejska Grupa Wokalna to kolektyw fantastycznych wokalistów z Trójmiasta, wykonujących różne programy artystyczne. Świetne brzmienie, zróżnicowany repertuar, humor i wdzięk to ich cechy charakterystyczne. Do ich dorobku…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "#koncertswiateczny"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.12.2026 – 04/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Chełm",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/TGW-foto-christmas-1-1024x899.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36581-2026-12-04",
+      "title": "Spotkanie z Tomaszem Słomczyńskim wokół reportażu „Delta. Przez Żuławy”",
+      "category": "literatura",
+      "start": "2026-12-04T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-z-tomaszem-slomczynskim-wokol-reportazu-delta-przez-zulawy/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy na opowieść o malowniczych Żuławach oraz pracy reportera, który podążył śladem historii, kultury, mieszkańców i niezwykłych krajobrazów regionu. Za reportaż „Delta. Przez Żuławy” (wyd. Czarne) Tomasz Słomczyński został uhonorowany Pomorską Nagrodą Literacką „Wiatr od morza” w kategorii Pomorska Książka Roku. W Bibliotece Oliwskiej przybliży czytelnikom swoją książkę i opowie o procesie jej powstawania. Spotkanie odbędzie się 4 grudnia o 18:00. Poprowadzi je Dagny Kurdwanowska.",
+      "tags": [
+        "Wydarzenia literackie"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": []
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.12.2026 – 04/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia literackie",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kafle-strona-25.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36703-2026-12-04",
+      "title": "Spektakl teatru Bajki Agi „Świąteczny psikus”",
+      "category": "teatr",
+      "start": "2026-12-04T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Żabianka",
+        "address": "ul. Gospody 3b 80-344 Gdańsk Żabianka",
+        "district": "Żabianka",
+        "lat": 54.420801,
+        "lng": 18.584104
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spektakl-teatru-bajki-agi-swiateczny-psikus/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Wydarzenie sfinansowano ze środków Rady Dzielnicy Żabianka-Wejhera-Jelitkowo-Tysiąclecia.\nZapraszamy dzieci wraz z rodzicami na spektakl teatru Bajki Agi „Świąteczny psikus”.\nCórka św. Mikołaja prowadzi swoją kawiarenkę „U Róży”. Jest bardzo szczęśliwa, ponieważ w tym roku postanowiła wyjechać w czasie świąt do ciepłych krajów. Gdy żegna się z gośćmi nagle dzwoni telefon… Róża nie chce, ale wie, że musi odebrać. O tej porze mogą dzwonić tylko z centrali. Okazuje się, że dostanie bardzo poważne zadanie. Przyjmie na nauki niesfornego Elfa, który zrobił coś czego nie powinien. Czy Elfowi uda się odzyskać zaufanie św. Mikołaja? Róża pomoże mu zrozumieć co zrobił źle i podpowie jak to…",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "04.12.2026 – 04/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Żabianka",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/podstrona-4.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35435-2026-12-05",
+      "title": "Planszówki w Bibliotece Ratuszowej",
+      "category": "spotkanie",
+      "start": "2026-12-05T09:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/planszowki-w-bibliotece-ratuszowej-4/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Szukasz pomysłu na wolny czas? Wpadnij do Biblioteki Ratuszowej na planszówki! To świetna okazja, by spotkać się ze znajomymi, oderwać od ekranów i dobrze się bawić w miłej atmosferze.\nZapraszamy dzieci, młodzież i dorosłych — w każdą sobotę w godzinach pracy biblioteki (9.00–15.00). Można przynieść własne planszówki.",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "Wydarzenia dla młodzieży"
+      ],
+      "end": "2026-12-05T15:00:00+01:00",
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci",
+          "mlodziez"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "05.12.2026 – 05/12/2026",
+        "timeText": "9.00-15.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci, Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/03/planszowki.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-37069-2026-12-05",
+      "title": "Spotkanie Pomorskiego Towarzystwa Genealogicznego – wykład o ruchach migracyjnych i przemieszczeniach ludności na Pomorzu po I wojnie światowej",
+      "category": "nauka",
+      "start": "2026-12-05T10:00:00+01:00",
+      "venue": {
+        "name": "American Corner Gdańsk",
+        "address": "Targ Rakowy 5/6 80-806 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.351162,
+        "lng": 18.644009
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-pomorskiego-towarzystwa-genealogicznego-wyklad-o-ruchach-migracyjnych-i-przemieszczeniach-ludnosci-na-pomorzu-po-i-wojnie-swiatowej/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Pomorskie Towarzystwo Genealogiczne (PTG) oraz Dział Regionalny Wojewódzkiej i Miejskiej Biblioteki Publicznej w Gdańsku zapraszają 5 grudnia br. (sobota) na spotkanie, którego głównym punktem będzie wykład dr. Arkadiusza Wełniaka „Ruchy migracyjne i przemieszczenia ludności na Pomorzu Nadwiślańskim w latach 1919-1922 w świetle źródeł genealogicznych”. Dr Arkadiusz Wełniak jest historykiem, archiwistą, genealogiem, badaczem zagadnień narodowościowych na styku polsko-niemieckim.\nOprócz tego zaplanowano czas na indywidualne konsultacje i luźne rozmowy.\nPoczątek: godz. 10.\nMiejsce: sala American Corner (parter siedziby głównej Wojewódzkiej i Miejskiej Biblioteki Publicznej przy Targu Rakowym…",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "05.12.2026",
+        "timeText": "10:00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "American Corner Gdańsk",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Mapa-narodowosciowa-ziem-polskich-Carte-des-Nationalites-en-Polog.-Maliszewski-Edward-1875-1.-1r-1024x821.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36829-2026-12-05",
+      "title": "Oszukaj swój mózg — warsztaty rysowania do góry nogami",
+      "category": "warsztaty",
+      "start": "2026-12-05T11:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/oszukaj-swoj-mozg-warsztaty-rysowania-do-gory-nogami/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "OSZUKAJ SWÓJ MÓZG! — warsztaty rysowania do góry nogami\nCzy da się narysować zachwycający obrazek, nie wiedząc, co tak naprawdę rysujesz?\nPrzyjdź i sprawdź niezwykłą metodę Betty Edwards!\n· Wyłączymy w głowie marudnego „Nazywacza”, a włączymy „Artystę”.\n· Narysujemy skomplikowane wzory do góry nogami.\n· Na koniec zrobimy wspólny, spektakularny odczyt i zobaczymy gotowe dzieła!\nZapraszamy dzieci i młodzież w wieku 8–13 lat.\nOBOWIĄZUJĄ ZAPISY (tel. 58 309-41-16).\nNie musisz mieć żadnego doświadczenia ani talentu — ta technika działa u każdego!\n🗓️ 5 grudnia 2026, godz. 11.00\n📍 Biblioteka Ratuszowa, ul. Gościnna 1",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "Wydarzenia dla młodzieży"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 8,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci",
+          "mlodziez"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "05.12.2026 – 05/12/2026",
+        "timeText": "11.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci, Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kopia-%E2%80%93-Zapraszamy-do-Biblioteki-Ratuszowej-na-spotkanie-Dyskusyjnego-Klubu-Ksiazki-%E2%80%93-19.03.2026-czwartek-godz.-18_00.-Bedziemy-rozmawiac-o-ksiazce-%E2%80%9ELekcje-greki-Han-Kang.-1.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-37048-2026-12-05",
+      "title": "Spotkanie ze Świętym Mikołajem",
+      "category": "spotkanie",
+      "start": "2026-12-05T12:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Ratuszowa",
+        "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+        "district": "Orunia",
+        "lat": 54.32718,
+        "lng": 18.628221
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-ze-swietym-mikolajem/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Ho, ho, ho! Święty Mikołaj zawita do Biblioteki Ratuszowej! Zapraszamy wszystkie dzieci na to wyjątkowe, pełne świątecznej radości spotkanie. Będzie okazja, by posłuchać niezwykłych opowieści naszego wyjątkowego gościa, porozmawiać z nim oraz zrobić pamiątkowe zdjęcie.\n📅 Data: 5 grudnia (sobota) godz. 12.00\n📍 Miejsce: Biblioteka Ratuszowa",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "05.12.2026 – 05/12/2026",
+        "timeText": "12.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Ratuszowa",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Mikolaj2026.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36794-2026-12-05",
+      "title": "KONIEC ZAPISÓW/ Warsztaty rysunkowo-książkowe z Bartkiem Glazą na podstawie książki Adama Robińskiego „Wodyseja”.",
+      "category": "warsztaty",
+      "start": "2026-12-05T15:15:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/warsztaty-rysunkowo-ksiazkowe/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Młodzież w wieku powyżej 7 lat zapraszamy do zapisów na kolejne warsztatowe spotkanie autorskie. Tym razem naszym gościem będzie Bartek Glaza. Spotykamy się w sobotę 5 grudnia o 15:15.",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "Wydarzenia dla młodzieży",
+        "bartek_glaza",
+        "Henryk",
+        "rada_dzielnicy_oliwa"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Warsztaty są bezpłatne."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 7,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci",
+          "mlodziez"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "05.12.2026 – 05/12/2026",
+        "timeText": "15:15"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci, Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kafle-strona-29.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36878-2026-12-07",
+      "title": "W obiektywie seniora – WERNISAŻ WYSTAWY",
+      "category": "wystawa",
+      "start": "2026-12-07T15:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka na Fali",
+        "address": "ul. Jagiellońska 8 80-371 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.413634,
+        "lng": 18.597348
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/w-obiektywie-seniora-wernisaz-wystawy/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Wystawa prezentuje różnorodność widzenia świata przez seniorów,\nnależących do Klubu Seniora „Punkt widzenia” działającego\nprzy fundacji Kultury Fotograficznej “Fotografia Bez Granic”\nz siedzibą w Gdańsku.\n07.12.2026\ngodz. 15:30\nBiblioteka na Fali\nul. Jagiellońska 8",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla seniorów",
+        "#seniorzpasją",
+        "#wernisażwystawy",
+        "#wystawa fotografii"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "07.12.2026 – 07/12/2026",
+        "timeText": "15:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla seniorów",
+      "organizer": "Biblioteka na Fali",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/foto-na-plakat-1024x768.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36676-2026-12-07",
+      "title": "“O Diabołaju, co chciał zepsuć święta” – teatrzyk dla dzieci w wieku 3-7 lat",
+      "category": "teatr",
+      "start": "2026-12-07T16:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka pod Kotem i Myszą",
+        "address": "ul. Lelewela 21/22 80-442 Gdańsk Wrzeszcz",
+        "district": "Wrzeszcz",
+        "lat": 54.383429,
+        "lng": 18.613413
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/o-diabolaju-co-chcial-zepsuc-swieta-teatrzyk-dla-dzieci-w-wieku-3-7-lat/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Biblioteka pod Kotem i Myszą oraz Kreatywna Akademia KASETA\nzapraszają dzieci w wieku 3-7 lat na spektakl:\n“O Diabołaju, co chciał zepsuć święta”\n7 grudnia 2026 (poniedziałek), godz. 16:00\nObowiązują zapisy:\nSpektakl sfinansowany ze środków Rady Dzielnicy Wrzeszcz Dolny",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 3,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "07.12.2026 – 07/12/2026",
+        "timeText": "16:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka pod Kotem i Myszą",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Kopia-na-strone-szablon-1024x724.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-35842-2026-12-07",
+      "title": "Kamishibai – teatr ilustracji dla dzieci w Bibliotece Babie Lato",
+      "category": "teatr",
+      "start": "2026-12-07T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Babie Lato",
+        "address": "ul. Opolska 3 80-395 Gdańsk Przymorze",
+        "district": "Przymorze",
+        "lat": 54.403894,
+        "lng": 18.600282
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/kamishibai-teatr-ilustracji-dla-dzieci-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy na zajęcia dla dzieci do lat 7 połączone z pokazem teatru ilustracji Kamishibai. W ramach zajęć dzieci poznają porywającą opowieść pt. „Jelonek Lucek i sanie Świętego Mikołaja”.\nTeatrzyk Kamishibai „Jelonek Lucek i sanie Świętego Mikołaja” odbędzie się w dwóch terminach:\n7 grudnia (poniedziałek) o godz. 17:00\n11 grudnia (piątek) o godz. 17:00 (wszystkie miejsca zajęte – możliwość zapisu na listę rezerwową).\nIlość miejsc jest ograniczona, przyjmujemy zapisy telefoniczne, mailowe lub osobiste w siedzibie Biblioteki Babie Lato.\ne-mail:\ntel.: 58-556-38-27\nZapraszamy do zapisów!",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "#kamishibai",
+        "#teatrzykdladzieci",
+        "teatrzyk"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "07.12.2026 – 07/12/2026",
+        "timeText": "17:00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Babie Lato",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2025/08/kamishibai.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-26078-2026-12-07",
+      "title": "Piknik Czytelniczy – warsztaty literackie dla dzieci",
+      "category": "warsztaty",
+      "start": "2026-12-07T17:15:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kokoszki",
+        "address": "ul. Azaliowa 18 80-177 Gdańsk Kokoszki",
+        "district": "Kokoszki",
+        "lat": 54.353434,
+        "lng": 18.507093
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/piknik-czytelniczy-warsztaty-literackie-dla-dzieci/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Mamy przyjemność przedstawić Państwu cykl twórczych warsztatów. Kreatywne spotkania z literaturą dla dzieci w wieku 5-9 lat. Temat grudnia: święta.",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "piknik czytelniczy",
+        "święta",
+        "warsztaty dla dzieci",
+        "warsztaty świąteczne",
+        "zajęcia kreatywne"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": null,
+      "audience": {
+        "ageMin": 5,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "07.12.2026 – 07/12/2026",
+        "timeText": "17:15"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Kokoszki",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2025/08/strona-internetowa-2-1024x770.jpg",
+      "isOnline": null,
+      "bookingUrl": "https://nc.wbpg.org.pl/index.php/apps/forms/MtjbEE6r69zmicxX"
+    },
+    {
+      "id": "wbp-6628-2026-12-08",
+      "title": "Klub Malucha Karczemkowe Mamy",
+      "category": "spotkanie",
+      "start": "2026-12-08T11:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Kokoszki",
+        "address": "ul. Azaliowa 18 80-177 Gdańsk Kokoszki",
+        "district": "Kokoszki",
+        "lat": 54.353434,
+        "lng": 18.507093
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/klub-malucha-karczemkowe-mamy-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy rodziców i opiekunów z dziećmi w wieku 2+ na spotkania klubu, w co drugi wtorek o godzinie 11:30. Przyjdź koniecznie ze swoim Maluszkiem! Obowiązują zapisy!",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "#warsztaty plastyczne",
+        "dla dzieci",
+        "karczemkowe mamy",
+        "klub malucha",
+        "zajęcia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 2,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "11:30"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Kokoszki",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2023/02/strona-internetowa-21-1024x770.png",
+      "isOnline": null,
+      "bookingUrl": "https://nc.wbpg.org.pl/index.php/apps/forms/EbQeRiaXeg9PXoKe"
+    },
+    {
+      "id": "wbp-6861-2026-12-08",
+      "title": "Koło szachowe – cykl zajęć z instruktorem w każdy wtorek",
+      "category": "sport",
+      "start": "2026-12-08T16:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Suchanino",
+        "address": "ul. Paderewskiego 11 80-169 Gdańsk Suchanino",
+        "district": "Suchanino",
+        "lat": 54.353788,
+        "lng": 18.606181
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/kolo-szachowe/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Zapraszamy dorosłych i młodzież na spotkania koła szachowego.\nGramy w szachy w każdy wtorek w godz. od 16.00 do 19.00.\nZajęcia obejmują naukę gry pod nadzorem instruktora dla początkujących oraz rozgrywki szachowe dla zaawansowanych.",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla młodzieży"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli",
+          "mlodziez"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "16.00"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla młodzieży",
+      "organizer": "Biblioteka Suchanino",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2023/02/1-1.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36900-2026-12-08",
+      "title": "Jantarkowo – warsztaty bursztynowe dla dzieci",
+      "category": "warsztaty",
+      "start": "2026-12-08T16:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Chełm",
+        "address": "ul. Dragana 26 80-807 Gdańsk Chełm",
+        "district": "Chełm",
+        "lat": 54.341021,
+        "lng": 18.615434
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/jantarkowo-warsztaty-bursztynowe-dla-dzieci/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy dzieci w wieku 5 – 8 lat na warsztaty bursztynowe.\nTo ogromna dawka wiedzy, sensoryki i zabawy. Opowiemy jak powstaje bursztyn, pokażemy inkluzje z owadami sprzed 40 mln lat. Zobaczymy m.in. osę, żuki, duże komary, ćmy, pajęczynę z pająkiem i muszkami, wodę zamkniętą wewnątrz, sierść, mrówki i wiele wiele innych. Zaprosimy dzieci do samodzielnego poszukiwania bursztynu na zaimprowizowanej plaży z muszelkami, patykami i oczywiście bursztynami zakopanymi do odszukania. Wykonamy również ozdobę świąteczną na choinkę z wykorzystaniem drobinek bursztynowych.\nProponujemy dwa terminy warsztatów:\n8 grudnia (wtorek) godz. 16:30 lub 17:30.\nCzas trwania zajęć to ok. 60…",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "#jantarkowo"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 5,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "16:30"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Chełm",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/12895-478x1024.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36860-2026-12-08",
+      "title": "zajęcia plastyczne dla dzieci",
+      "category": "warsztaty",
+      "start": "2026-12-08T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Żabianka",
+        "address": "ul. Gospody 3b 80-344 Gdańsk Żabianka",
+        "district": "Żabianka",
+        "lat": 54.420801,
+        "lng": 18.584104
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/zajecia-plastyczne-dla-dzieci/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "W grudniu na zajęciach plastycznych będziemy tworzyć cekinowe bombki.\nMałymi szpileczkami będziemy wkuwać cekiny w styropianowe kule.\nZajęcia będą miały miejsce 8 grudnia 2026 (wtorek) w godz: 17.00-18.00 w Bibliotece Żabianka. Zapraszamy dzieci od 8 do 14 roku życia, które są cierpliwe i lubią tworzyć.\nObowiązują zapisy: tel: 58 556-18-13, e-mail: lub osobiście. Liczba miejsc jest ograniczona\nZapraszamy do zapisów",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "17.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Żabianka",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/podstrona.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-6836-2026-12-08",
+      "title": "Bajeczki-czytaneczki",
+      "category": "literatura",
+      "start": "2026-12-08T17:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Suchanino",
+        "address": "ul. Paderewskiego 11 80-169 Gdańsk Suchanino",
+        "district": "Suchanino",
+        "lat": 54.353788,
+        "lng": 18.606181
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/bajeczki-czytaneczki-4/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Cykl zajęć literacko-plastycznych dla dzieci, podczas których czytamy, opowiadamy, rozmawiamy, bawimy się i twórczo się spełniamy. Obowiązują zapisy: telefonicznie, mailowo lub osobiście w bibliotece.",
+      "tags": [
+        "Wydarzenia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": true,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "17.00"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Suchanino",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2023/02/1-2.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36663-2026-12-08",
+      "title": "Spotkanie autorskie z Pauliną Prokop",
+      "category": "literatura",
+      "start": "2026-12-08T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Dobry Moment",
+        "address": "ul. Łódzka 64/81, 80-180 Gdańsk",
+        "district": null,
+        "lat": 54.32416,
+        "lng": 18.60283
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-autorskie-z-paulina-prokop/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy na spotkanie z autorką Pauliną Prokop. Rozmowa będzie się toczyła wokół książki ⹂Dobrze stracone życie”.\nWydarzenie poprowadzi Patrycja Wójtowicz.\nKilka słów o autorce:\nPaulina Prokop (ur. w 1993 roku w Brodnicy) to autorka na co dzień związana z Gdańskiem, w którym mieszka i tworzy. Pisanie od lat stanowi jej największą pasję i sposób wyrażania emocji.\nAktywnie prowadzi swoje profile w mediach społecznościowych – na Instagramie i TikToku (prokopwsieci), a także autorską stronę na Facebooku, gdzie dzieli się z czytelnikami kulisami pracy twórczej.\nZadebiutowała książką „Jeszcze jeden dzień”, która spotkała się z bardzo dobrym przyjęciem. Od lat tworzy również poezję i…",
+      "tags": [
+        "Wydarzenia dla dorosłych"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dorosli"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "17.30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych",
+      "organizer": "Biblioteka Dobry Moment",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/DSZ-promo-819x1024.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36856-2026-12-08",
+      "title": "OKO na książkę #12 Oko na okładkę – Patryk Mogilnicki / Patryk Hardziej",
+      "category": "literatura",
+      "start": "2026-12-08T17:30:00+01:00",
+      "venue": {
+        "name": "Filia Gdańska",
+        "address": "ul. Mariacka 42 80-833 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.349668,
+        "lng": 18.655123
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/oko-na-ksiazke-12-oko-na-okladke-patryk-mogilnicki-patryk-hardziej/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Fundacja Muzeum Ilustracji we współpracy z Wojewódzką i Miejską Biblioteką Publiczną im. Josepha Conrada Korzeniowskiego w Gdańsku zapraszają na spotkanie z cyklu „OKO na książkę”:\nOko na okładkę\n8 grudnia 2026 r. (wtorek) o godzinie 17.30 w Filii Gdańskiej WiMBP przy ul. Mariackiej 42.\nGościem spotkania będzie Patryk Mogilnicki, ilustrator, projektant graficzny i kurator wystaw.\nRozmowę poprowadzi Patryk Hardziej.\nWstęp wolny.\nOkładka jest wizytówką książki (płyty, czasopisma itp.), często decyduje o tym, czy odbiorca sięgnie po zawartość, jaką skrywa. Patryk Mogilnicki wie o okładkach naprawdę sporo, bo nie tylko je projektuje, lecz także kolekcjonuje, omawia, pokazuje w mediach…",
+      "tags": [
+        "Wydarzenia dla dorosłych",
+        "Wydarzenia dla młodzieży",
+        "Wydarzenia dla seniorów"
+      ],
+      "end": null,
+      "price": {
+        "min": 0,
+        "max": 0,
+        "currency": "PLN",
+        "isFree": true,
+        "raw": "Wstęp wolny."
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": 2,
+        "familyFriendly": null,
+        "seniorFriendly": true,
+        "groups": [
+          "dorosli",
+          "mlodziez",
+          "seniorzy"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dorosłych, Wydarzenia dla młodzieży, Wydarzenia dla seniorów",
+      "organizer": "Filia Gdańska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/Patryk-Mogilnicki-05_Foto-Bart-Rozalski-scaled-e1795517925844-1024x712.jpg",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36896-2026-12-08",
+      "title": "Ozdoby choinkowe. Głośne czytanie oraz warsztaty plastyczne dla dzieci",
+      "category": "warsztaty",
+      "start": "2026-12-08T17:30:00+01:00",
+      "venue": {
+        "name": "Biblioteka Główna",
+        "address": "Targ Rakowy 5/6 80-806 Gdańsk Śródmieście",
+        "district": "Śródmieście",
+        "lat": 54.351179,
+        "lng": 18.643951
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/ozdoby-choinkowe-glosne-czytanie-oraz-warsztaty-plastyczne-dla-dzieci-2/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Serdecznie zapraszamy dzieci powyżej 5. roku\nna głośne czytanie świątecznych opowieści oraz warsztaty plastyczne\npodczas których wykonamy ozdoby choinkowe",
+      "tags": [
+        "Wydarzenia dla dzieci",
+        "#Boże Narodzenie",
+        "#głośne czytanie",
+        "#ozdoby choinkowe",
+        "#warsztaty kreatywne",
+        "święta",
+        "warsztaty dla dzieci",
+        "zajęcia dla dzieci"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": [
+          "dzieci"
+        ]
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "17:30"
+      },
+      "sourceCategory": "Wydarzenia dla dzieci",
+      "organizer": "Biblioteka Główna",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/11/christmas-male.png",
+      "isOnline": null,
+      "bookingUrl": null
+    },
+    {
+      "id": "wbp-36619-2026-12-08",
+      "title": "Spotkanie autorskie z Pauliną Hendel",
+      "category": "literatura",
+      "start": "2026-12-08T18:00:00+01:00",
+      "venue": {
+        "name": "Biblioteka Oliwska",
+        "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa",
+        "district": "Oliwa",
+        "lat": 54.409928,
+        "lng": 18.564213
+      },
+      "source": {
+        "name": "Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku",
+        "url": "https://wbpg.org.pl/nadchodzace-wydarzenia/"
+      },
+      "url": "https://wbpg.org.pl/wydarzenia/spotkanie-autorskie-z-paulina-hendel/",
+      "fetchedAt": "2026-12-01T23:35:07+01:00",
+      "timeKnown": true,
+      "description": "Paulina Hendel - autorka poczytnych powieści fantasy inspirowanych ludowymi wierzeniami - będzie gościć w Bibliotece Oliwskiej 8 grudnia o godz. 18:00. Jeśli należycie do miłośników fantastyki i słowiańszczyzny w nowoczesnej odsłonie, lubicie twórczość pisarki lub po prostu jesteście ciekawi tego spotkania, zaplanujcie wtorkowy wieczór z nami. Rozmowę z autorką poprowadzi Zuzanna Gajewska.",
+      "tags": [
+        "Wydarzenia literackie",
+        "Paulina Hendel",
+        "powieści fantasy",
+        "słowiańska demonologia",
+        "spotkanie autorskie",
+        "Zuzanna Gajewska"
+      ],
+      "end": null,
+      "price": {
+        "min": null,
+        "max": null,
+        "currency": "PLN",
+        "isFree": null,
+        "raw": null
+      },
+      "indoor": true,
+      "audience": {
+        "ageMin": null,
+        "familyFriendly": null,
+        "seniorFriendly": null,
+        "groups": []
+      },
+      "languages": [],
+      "accessibility": {
+        "wheelchair": null,
+        "elevator": null,
+        "accessibleToilet": null,
+        "inductionLoop": null,
+        "stepFree": null,
+        "signLanguage": null,
+        "raw": null
+      },
+      "registrationRequired": null,
+      "seriesId": null,
+      "raw": {
+        "dateText": "08.12.2026 – 08/12/2026",
+        "timeText": "18:00"
+      },
+      "sourceCategory": "Wydarzenia literackie",
+      "organizer": "Biblioteka Oliwska",
+      "imageUrl": "https://wbpg.org.pl/wp-content/uploads/2026/10/Kafle-strona-8.png",
+      "isOnline": null,
+      "bookingUrl": null
+    }
+  ],
+  "meta": {
+    "complete": true,
+    "incompleteReasons": [],
+    "warnings": 40
+  }
+}

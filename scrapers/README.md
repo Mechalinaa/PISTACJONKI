@@ -454,6 +454,108 @@ gdy dzień i miesiąc się zgadzają, inaczej najbliższy rok ≥ dnia listy. Ka
 
 ---
 
+## Adapter WBP Gdańsk (Biblioteka)
+
+```bash
+python -m scrapers.wbp --from 2026-12-01 --to 2026-12-08 --out data/events_wbp.json --debug
+python -m scrapers.wbp --from 2026-12-01 --to 2026-12-08 --push --dry-run
+python -m scrapers.wbp --url https://wbpg.org.pl/wydarzenia/lets-talk-konwersacje-po-angielsku/
+python -m scrapers.wbp --html scrapers/tests/fixtures/wbp/list_nadchodzace_trimmed.html \
+                              scrapers/tests/fixtures/wbp/event_lets-talk-konwersacje-po-angielsku.html
+```
+Źródło: **Wojewódzka i Miejska Biblioteka Publiczna w Gdańsku** – wydarzenia ~30 filii w Gdańsku
+(`https://wbpg.org.pl/nadchodzace-wydarzenia/`; domena `bibliotekagdanska.pl` nie istnieje). Prefiks id: `wbp`
+(`wbp-31093-2026-12-03`, przedział bez sufiksu: `wbp-37104`). Uzupełnia luki GAK/Trojmiasto.pl: prawie same
+**bezpłatne** wydarzenia, dużo dla **dzieci i seniorów**, wszystko **pod dachem** w filiach o stałych adresach.
+Przebieg tygodnia (2026-12-01..08, zmierzony): 1 lista + 309 stron wydarzeń + 24 strony filii ≈ 15 min bez cache
+(1 req/s, serwer odpowiada ~1,3 s); powtórka z cache ~6 s. Wynik: 52 wydarzenia, 15 z `timeKnown: false`, 100% ze
+współrzędnymi, kompletny.
+
+### Źródło: HTML, ale z indeksem kalendarza
+- **robots.txt** (sprawdzone 2026-12-01): Yoast, `Disallow:` puste – wszystko dozwolone. Regulaminy na
+  `/regulaminy-2/` dotyczą usług biblioteki (zbiory, komputery, książkomaty), nie zakazują pobierania stron.
+- **Brak danych strukturalnych o wydarzeniach**: typ wpisu `wydarzenia` nie jest wystawiony w WP REST
+  (`/wp-json/wp/v2/types` – tylko posts, pages, ciz_item, product…), JSON-LD to tylko Yoast `WebPage`, brak RSS/iCal.
+- **Indeks**: lista `/nadchodzace-wydarzenia/` ma skrypt kalendarza `var data = {RRRR:{MM:{DD:[{text,link}]}}}` ze
+  **wszystkimi** wydarzeniami serwisu (~3000, od 2021) pod **datą rozpoczęcia**. Karty HTML tej strony pokazują tylko
+  15 najbliższych (paginacja `paged1`) i nie obejmują trwających wystaw – dlatego indeksem jest skrypt.
+- **Strona wydarzenia**: pasek boczny z polami „Filia” (link do strony filii), „Data wydarzenia” (`03.12.2026`),
+  „Godzina wydarzenia” (`17:30`, `11.45`), „Data zakończenia wydarzenia” (`03/12/2026`); grupy odbiorców
+  (`.post-taxonomy-for`); treść.
+- **Strona filii** (`/filia/<slug>/`): „Adres” (`ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa`) i linki
+  „Jak dojechać?” (jakdojade / Google Maps) ze **współrzędnymi podanymi przez bibliotekę** (`tc=54.4099275:18.5642134`).
+  Takie współrzędne bierzemy wprost (zgodne we wszystkich linkach, w bbox Gdańska) – bez Nominatim; inaczej
+  `geo_queries` = `ulica, dzielnica, Gdańsk` jak w GAK.
+
+### Przebieg
+1. Lista → kalendarz → pozycje z datą startu w `[from − 92 dni, to]` (`LOOKBACK_DAYS`: wystawy i cykle zaczęte
+   wcześniej, które trwają w zakresie; najpierw pozycje startujące w zakresie).
+2. Strony wydarzeń (wszystkie), z pasków bocznych – spis filii nazwa → URL (+ nazwy wszystkich filii z filtra listy).
+3. Normalizacja z filtrem okna **przed** wymaganiem miejsca: strona spoza zakresu nie generuje błędów.
+4. Strona filii pobierana raz na filię (cache w adapterze).
+
+### Wystąpienia
+| Pola strony | Wynik |
+|---|---|
+| data = data zakończenia (lub brak), godzina `17:30` / `11.45` / `12;00` / `18: 00` | jedno wydarzenie, `timeKnown: true`, `end: null` |
+| j.w. bez godziny | `timeKnown: false`, `start` 00:00 |
+| data ≠ data zakończenia, bez godziny | jedno wydarzenie od–do, `timeKnown: false`, `end` = ostatni dzień 23:59 (wystawy) |
+| data ≠ data zakończenia + godzina | j.w. + `time-range-ambiguous` (np. EUROSHORTS 2–4.12 „18:00” – seanse o różnych godzinach); harmonogram z opisu jak w GAK (`core.occurrences`) |
+| data zakończenia < data rozpoczęcia | ignorujemy datę zakończenia + `date-unparsed` |
+
+Wpisy cykliczne („w każdy wtorek o 17:00”) biblioteka publikuje jako jeden wpis z datą **najbliższego** spotkania
+(np. `wbp-19669` „Gratka dla gracza” ma datę 01.12.2026) – bierzemy tylko tę datę, **reguły z opisu nie rozwijamy**
+(opis bywa nieaktualny: „2. i 4. czwartek”, a w grudniu „tylko 3 grudnia”). Dlatego `seriesId` jest zawsze `null`.
+
+### Mapowania
+- **Kategoria**: taksonomia „Wydarzenia literackie” → `literatura`; poza nią źródło nie ma kategorii, więc
+  **słowa kluczowe tytułu** (pierwsze trafienie): wernisaż/finisaż/wystaw → `wystawa`, koncert/muzyk/śpiew/kolęd →
+  `muzyka`, spektakl/teatr/kamishibai → `teatr`, film/seans/kino/projekcj/euroshorts → `film`, spacer/gra miejska →
+  `spacer`, gimnastyk/joga/ćwicze/szach/demi-plié → `sport`, taniec → `taniec`, warsztat/zajęcia plastyczne/kreatywn/
+  origami → `warsztaty`, spotkanie autorskie/DKK/poezj/czytan/bajk/książk → `literatura`, wykład/konsultacj/kurs/
+  porady/konwersacj/język → `nauka`, spotkani/klub/planszów/piknik/mikołaj → `spotkanie`, inaczej `inne`.
+  `sourceCategory` = taksonomie strony („Wydarzenia dla dorosłych, Wydarzenia dla seniorów”).
+- **Odbiorcy**: „Wydarzenia dla dzieci/młodzieży/dorosłych/seniorów” → `audience.groups`; seniorzy →
+  `seniorFriendly: true`; `familyFriendly: true` tylko przy „rodzin…/familij…” w tytule. `ageMin` z tekstu
+  („w wieku 7-12 lat”, „od lat 16”, „powyżej 7 lat”, „50+”) – tylko gdy w tytule/opisie jest jedna taka liczba.
+- **Cena**: tylko zdania o cenie/wstępie („Wstęp wolny!”, „Wstęp: Wolny!”, „Zajęcia są bezpłatne”, „💰Bezpłatnie”,
+  „bezpłatny bilet”, kwoty „zł”); pomijamy konkursy/nagrody („Do wygrania 500 zł”), regulaminy i linie hashtagów.
+  Brak takiego zdania → `price.*` = `null` (73% wydarzeń: strona nie pisze o cenie, choć biblioteka zwykle jest bezpłatna –
+  nie dopisujemy tego).
+- **Zapisy**: „zapisy”, „obowiązują zapisy”, „deklaracja udziału”, „KONIEC ZAPISÓW” → `registrationRequired: true`;
+  „bez zapisów” → `false`. `bookingUrl` – jedyny formularz (forms.gle itd. + Nextcloud Forms biblioteki `nc.wbpg.org.pl/…/apps/forms/`).
+- **Język**: `en`/`uk` tylko, gdy tytuł mówi „po angielsku / w języku …” albo opis wiąże język z zajęciami
+  („konwersacje w języku angielskim”, „we meet to talk in English”), albo opis jest po ukraińsku (≥ 40 znaków
+  cyrylicy z literami і/ї/є/ґ). „Książki po angielsku” w opisie American Corner nie ustawia języka.
+- **indoor** (reguła): `true`, gdy miejscem jest **filia biblioteki** (sala w budynku) i tytuł/opis nie wspomina
+  pleneru („plener”, „spacer”, „wycieczka”, „w parku”, „w ogrodzie”, „piknik”…) ani innego miejsca (linia 📍/📌/„Miejsce:”
+  bez słowa „bibliotek”/nazwy/ulicy filii → `venue-other`). Inaczej `null`.
+- **Miejsce**: `venue.name` = filia z paska bocznego, `venue.address` = adres ze strony filii, `district` z adresu.
+  Brak pola „Filia” → filia wymieniona z nazwy w tytule, a jeśli nie – w opisie („w siedzibie Biblioteki Babie Lato”),
+  tylko gdy dokładnie jedna (`venue-from-text`); inaczej wydarzenie pomijamy (`no-venue`, nie blokuje `--push` – to stały
+  brak w źródle). Roboczy link filii (`?post_type=filia&p=N`, 404) → URL filii ze spisu.
+- **Pomijane** (ostrzeżenia, nie blokują `--push`): „ODWOŁANE” w tytule (`cancelled`); komunikaty (`not-event`): wpisy
+  bez grupy odbiorców albo z tytułem „Ankieta…”, „godziny otwarcia/działania”, „przerwa … w pracy”, „będzie nieczynna”.
+- **Dostępność**: zawsze `null` – strony filii mają tylko ogólne teksty („dostępna dla osób z niepełnosprawnościami”
+  w opisie jednej filii), a „Opis dostępności architektonicznej” to osobny dokument. Uzupełni ją krok miejsc (OSM).
+
+### Znane ograniczenia źródła
+- Wydarzenie zaczęte ponad 92 dni przed `from` (np. całoroczne zajęcia) nie zostanie znalezione.
+- Pierwszy przebieg jest wolny (~300 stron po ~1,3 s); kolejne z cache.
+- Cykle „co tydzień” – tylko najbliższy termin (patrz wyżej); zakresy z godziną (`time-range-ambiguous`, 16 w tygodniu)
+  → `timeKnown: false`, więc planner ich nie układa.
+- Kategoria z tytułu bywa niedokładna (np. „Zabawa świąteczna dla dzieci” → `inne`).
+- Duplikaty z Trojmiasto.pl: w tygodniu 2026-12-01..08 – 1 tytuł („Spotkanie autorskie z Pauliną Hendel”).
+
+### Testy
+`scrapers/tests/test_wbp.py`, fixtures `scrapers/tests/fixtures/wbp/` (zapisane 2026-12-01): 12 stron wydarzeń (konwersacje
+po angielsku z formularzem zapisów, wystawa bez godziny, festiwal 3-dniowy z godziną, „11.45”, komunikat bez grup,
+spotkanie autorskie, warsztaty „KONIEC ZAPISÓW”, wykład z „bezpłatnym biletem”, cykl z Panią Bajką, strona bez pola
+„Filia” w zakresie i poza nim, EUROSHORTS z „książkami po angielsku”), lista z **przyciętym** skryptem kalendarza
+(tylko 09–12.2026) i 3 przycięte strony filii (tylko `<body>`, `h1` i bloki `.details-column` 1:1).
+
+---
+
 ## Testy
 ```bash
 pytest scrapers -q
