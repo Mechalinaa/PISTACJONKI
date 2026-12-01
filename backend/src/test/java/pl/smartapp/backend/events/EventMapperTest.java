@@ -5,6 +5,7 @@ import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventDto.AccessibilityDto;
 import pl.smartapp.backend.events.dto.EventDto.AudienceDto;
 import pl.smartapp.backend.events.dto.EventDto.PriceDto;
+import pl.smartapp.backend.events.dto.EventDto.RawDto;
 import pl.smartapp.backend.events.dto.EventDto.SourceDto;
 import pl.smartapp.backend.events.dto.EventDto.VenueDto;
 
@@ -19,17 +20,20 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class EventMapperTest {
 
+    private static final OffsetDateTime START = OffsetDateTime.parse("2026-12-01T18:00:00+01:00");
+
     private final EventMapper mapper = new EventMapper(ZoneId.of("Europe/Warsaw"));
 
     @Test
     void preservesNullsInBothDirections() {
-        EventDto input = minimalEvent(OffsetDateTime.parse("2026-12-01T18:00:00+01:00"));
+        EventDto input = minimalEvent(START);
 
         Event entity = mapper.toEntity(input);
         assertThat(entity.getIndoor()).isNull();
         assertThat(entity.getPrice().isFree()).isNull();
         assertThat(entity.getPrice().min()).isNull();
         assertThat(entity.getRegistrationRequired()).isNull();
+        assertThat(entity.getIsOnline()).isNull();
 
         EventDto output = mapper.toDto(entity);
         assertThat(output.indoor()).isNull();
@@ -37,20 +41,59 @@ class EventMapperTest {
         assertThat(output.end()).isNull();
         assertThat(output.price()).isEqualTo(new PriceDto(null, null, "PLN", null, null));
         assertThat(output.venue()).isEqualTo(new VenueDto("Biblioteka", null, null, null, null));
+        assertThat(output.isOnline()).isNull();
+        assertThat(output.seriesId()).isNull();
+        assertThat(output.organizer()).isNull();
+        assertThat(output.bookingUrl()).isNull();
     }
 
     @Test
     void missingNestedObjectsBecomeObjectsWithNulls() {
         // Tak wygląda encja wczytana z bazy, gdy wszystkie kolumny audience_* są NULL:
         // Hibernate ustawia cały @Embedded na null. W API ma być obiekt z null-ami, nie null.
-        Event entity = mapper.toEntity(minimalEvent(OffsetDateTime.parse("2026-12-01T18:00:00+01:00")));
+        Event entity = mapper.toEntity(minimalEvent(START));
         entity.setAudience(null);
         entity.setAccessibility(null);
+        entity.setRaw(null);
 
         EventDto output = mapper.toDto(entity);
 
-        assertThat(output.audience()).isEqualTo(new AudienceDto(null, null, null));
-        assertThat(output.accessibility()).isEqualTo(new AccessibilityDto(null, null, null, null, null));
+        assertThat(output.audience()).isEqualTo(new AudienceDto(null, null, null, List.of()));
+        assertThat(output.accessibility())
+                .isEqualTo(new AccessibilityDto(null, null, null, null, null, null, null));
+        assertThat(output.raw()).isEqualTo(new RawDto(null, null));
+    }
+
+    @Test
+    void v1EventWithoutTimeKnownAndGroupsGetsContractDefaults() {
+        // Dane v1 (mock_events.json) nie mają timeKnown ani audience.groups.
+        Event entity = mapper.toEntity(minimalEvent(START));
+
+        assertThat(entity.isTimeKnown()).isTrue();
+        assertThat(entity.getAudience().groups()).isEmpty();
+
+        EventDto output = mapper.toDto(entity);
+        assertThat(output.timeKnown()).isTrue();
+        assertThat(output.audience().groups()).isEmpty();
+    }
+
+    @Test
+    void v3FieldsSurviveRoundTrip() {
+        EventDto input = withV3Fields(minimalEvent(START));
+
+        EventDto output = mapper.toDto(mapper.toEntity(input));
+
+        assertThat(output.timeKnown()).isFalse(); // jawne false ze źródła nie może zamienić się w true
+        assertThat(output.seriesId()).isEqualTo("test-seria");
+        assertThat(output.raw()).isEqualTo(new RawDto("04 marzec - 16 grudzień", "18:00-20:00"));
+        assertThat(output.sourceCategory()).isEqualTo("warsztat");
+        assertThat(output.organizer()).isEqualTo("GAK Projektornia");
+        assertThat(output.imageUrl()).isEqualTo("https://example.com/img.jpg");
+        assertThat(output.isOnline()).isFalse();
+        assertThat(output.bookingUrl()).isEqualTo("https://example.com/zapisy");
+        assertThat(output.audience()).isEqualTo(new AudienceDto(null, null, null, List.of("dorosli", "seniorzy")));
+        assertThat(output.accessibility())
+                .isEqualTo(new AccessibilityDto(null, null, null, null, null, true, "tłumacz PJM"));
     }
 
     @Test
@@ -70,7 +113,7 @@ class EventMapperTest {
         assertThat(EventMapper.sourceKeyOf("trojmiasto-abc-12")).isEqualTo("trojmiasto");
     }
 
-    /** Wydarzenie z samymi wymaganymi polami - wszystko opcjonalne jest null. */
+    /** Wydarzenie z samymi wymaganymi polami w formacie v1 - wszystko opcjonalne jest null. */
     private static EventDto minimalEvent(OffsetDateTime start) {
         return new EventDto(
                 "test-1", "Spotkanie", null, "spotkanie", List.of(), start, null,
@@ -79,6 +122,21 @@ class EventMapperTest {
                 null, null, List.of("pl"), null, null,
                 new SourceDto("Źródło testowe", "https://example.com"),
                 "https://example.com/event/1",
-                OffsetDateTime.parse("2026-12-01T08:00:00+01:00"));
+                OffsetDateTime.parse("2026-12-01T08:00:00+01:00"),
+                null, null, null, null, null, null, null, null);
+    }
+
+    /** Kopia wydarzenia z wypełnionymi polami v2/v3. */
+    private static EventDto withV3Fields(EventDto e) {
+        return new EventDto(
+                e.id(), e.title(), e.description(), e.category(), e.tags(), e.start(), e.end(),
+                e.venue(), e.price(), e.indoor(),
+                new AudienceDto(null, null, null, List.of("dorosli", "seniorzy")),
+                e.languages(),
+                new AccessibilityDto(null, null, null, null, null, true, "tłumacz PJM"),
+                e.registrationRequired(), e.source(), e.url(), e.fetchedAt(),
+                false, "test-seria", new RawDto("04 marzec - 16 grudzień", "18:00-20:00"),
+                "warsztat", "GAK Projektornia", "https://example.com/img.jpg", false,
+                "https://example.com/zapisy");
     }
 }

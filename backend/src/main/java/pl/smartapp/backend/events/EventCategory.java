@@ -17,6 +17,8 @@ public enum EventCategory {
     SPACER("spacer"),
     SPOTKANIE("spotkanie"),
     NAUKA("nauka"),
+    TANIEC("taniec"),
+    LITERATURA("literatura"),
     INNE("inne");
 
     private final String value;

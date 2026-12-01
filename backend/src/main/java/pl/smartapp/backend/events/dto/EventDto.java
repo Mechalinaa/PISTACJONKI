@@ -22,6 +22,12 @@ import java.util.List;
  *
  * Pola nullowalne są wrapperami. Jackson zapisuje null jako "pole": null (nie pomija klucza),
  * więc frontend zawsze dostaje komplet kluczy i dla null pokazuje "brak danych".
+ *
+ * Pola z v2/v3 są na końcu, w kolejności z tabeli w EVENT_SCHEMA.md. Wszystkie są opcjonalne na wejściu,
+ * żeby dane v1 (mock_events.json) dalej przechodziły walidację:
+ *  - brak timeKnown = dane v1 z prawdziwymi godzinami -> mapper zapisuje true,
+ *  - brak audience.groups -> [] (w schemacie [] znaczy "źródło nie podaje").
+ * Na wyjściu (GET) te pola zawsze mają wartość: timeKnown true/false, groups tablica.
  */
 public record EventDto(
         @NotBlank String id,
@@ -40,7 +46,16 @@ public record EventDto(
         Boolean registrationRequired,
         @NotNull @Valid SourceDto source,
         @NotBlank String url,
-        @NotNull OffsetDateTime fetchedAt
+        @NotNull OffsetDateTime fetchedAt,
+        // ---- v2/v3 ----
+        Boolean timeKnown,
+        String seriesId,
+        RawDto raw,
+        String sourceCategory,
+        String organizer,
+        String imageUrl,
+        Boolean isOnline,
+        String bookingUrl
 ) {
 
     public record VenueDto(
@@ -64,7 +79,8 @@ public record EventDto(
     public record AudienceDto(
             @PositiveOrZero Integer ageMin,
             Boolean familyFriendly,
-            Boolean seniorFriendly
+            Boolean seniorFriendly,
+            List<@NotBlank String> groups
     ) {
     }
 
@@ -73,7 +89,16 @@ public record EventDto(
             Boolean elevator,
             Boolean accessibleToilet,
             Boolean inductionLoop,
-            Boolean stepFree
+            Boolean stepFree,
+            Boolean signLanguage,
+            String raw
+    ) {
+    }
+
+    /** Oryginalny tekst daty i godziny ze źródła. */
+    public record RawDto(
+            String dateText,
+            String timeText
     ) {
     }
 

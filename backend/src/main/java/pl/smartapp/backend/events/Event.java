@@ -82,11 +82,32 @@ public class Event {
     @Column(nullable = false)
     private String url;
 
-    @JdbcTypeCode(SqlTypes.JSON) // surowy JSON przechowywany 1:1, bez interpretacji
-    private String raw;
-
     @Column(nullable = false)
     private Instant fetchedAt;
+
+    // ---- Pola z EVENT_SCHEMA.md v2/v3 (migracja V4) ----
+
+    /**
+     * Prymityw, a nie Boolean - to jedyne pole, które nie może być "nieznane":
+     * false = źródło podaje tylko datę, a godzina w start (00:00) nie jest prawdziwą godziną rozpoczęcia.
+     */
+    @Column(nullable = false)
+    private boolean timeKnown;
+
+    private String seriesId;
+
+    private String sourceCategory;
+
+    private String organizer;
+
+    private String imageUrl;
+
+    private Boolean isOnline;
+
+    private String bookingUrl;
+
+    @JdbcTypeCode(SqlTypes.JSON) // jsonb <-> record RawText (oryginalny tekst daty/godziny ze źródła)
+    private RawText raw;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
