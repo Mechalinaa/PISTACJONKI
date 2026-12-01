@@ -1,0 +1,23 @@
+# Lokalna baza PostgreSQL dla backendu SmartApp.
+# Uruchomienie (z katalogu backend/):  docker compose up -d
+# Zmienne POSTGRES_* są czytane z pliku .env (patrz .env.example) – te same zmienne czyta Spring.
+services:
+  postgres:
+    image: postgres:17
+    container_name: smartapp-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smartapp}
+      POSTGRES_USER: ${POSTGRES_USER:-smartapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartapp}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - smartapp-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  smartapp-pgdata:
