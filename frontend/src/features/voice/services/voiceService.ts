@@ -55,7 +55,10 @@ async function rateLimitError(response: Response): Promise<VoiceError> {
 
 export async function fetchSignedUrl(): Promise<string> {
     // Bez adresu backendu (tryb demo) nie ma skąd wziąć signed URL
-    if (!IS_BACKEND_CONFIGURED) throw new VoiceServiceError(UNAVAILABLE)
+    if (!IS_BACKEND_CONFIGURED) {
+        console.warn('[Asystent głosowy] Brak VITE_API_URL w frontend/.env.local – nie ma skąd pobrać signed URL.')
+        throw new VoiceServiceError(UNAVAILABLE)
+    }
 
     let response: Response
     try {
