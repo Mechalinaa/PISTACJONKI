@@ -3,6 +3,7 @@ import { ConversationProvider } from '@elevenlabs/react'
 import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, X } from 'lucide-react'
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
+import VoiceMap from './VoiceMap'
 import type { VoiceAgent } from '../hooks/useVoiceAgent'
 import type { VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
 import { formatEventDate, formatEventTime } from '../../discover/utils/eventUtils'
@@ -288,6 +289,8 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     ))}
                 </ol>
             )}
+
+            <VoiceMap plan={plan} suggested={suggested} />
 
             <PlanView plan={plan} />
 

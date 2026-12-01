@@ -1,59 +1,26 @@
-import { ExternalLink, Map as MapIcon, MapPin } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 
 import type { Event } from '../types/event'
-import { formatEventDate, hasCoordinates } from '../utils/eventUtils'
+import type { MapStartPoint } from '../../../components/map/types'
+
+// Leaflet wczytujemy dopiero po przełączeniu na widok mapy
+const EventsMap = lazy(() => import('../../../components/map/EventsMap'))
 
 type MapViewProps = {
     events: Event[]
     onOpenDetails: (event: Event) => void
+    // Punkt startu z formularza (lokalizacja urządzenia albo dzielnica) – null = nie podano
+    origin?: MapStartPoint | null
 }
 
-// WIDOK MAPY – wersja przygotowawcza.
-// W projekcie nie ma jeszcze biblioteki mapowej (np. Leaflet), więc pokazujemy
-// tylko wydarzenia, które MAJĄ prawdziwe współrzędne. Nie wymyślamy lokalizacji.
-function MapView({ events, onOpenDetails }: MapViewProps) {
-    const withCoordinates = events.filter(hasCoordinates)
-    const withoutCoordinates = events.length - withCoordinates.length
-
+// WIDOK MAPY: pinezki tylko dla wydarzeń z prawdziwymi współrzędnymi.
+// Wydarzenia bez lokalizacji są na liście obok – nie wymyślamy ich położenia.
+function MapView({ events, onOpenDetails, origin = null }: MapViewProps) {
     return (
-        <div className="discover-map">
-            <div className="discover-map-placeholder">
-                <div className="empty-icon">
-                    <MapIcon size={26} />
-                </div>
-                <h3>Mapa interaktywna już wkrótce</h3>
-                <p>
-                    Na mapie pokażemy {withCoordinates.length} z {events.length} wydarzeń – tylko te,
-                    dla których znamy dokładne położenie.
-                    {withoutCoordinates > 0 && ` Bez współrzędnych (pomijamy): ${withoutCoordinates}.`}
-                </p>
-            </div>
-
-            {withCoordinates.length > 0 && (
-                <ul className="discover-map-list">
-                    {withCoordinates.map((event) => (
-                        <li key={event.id}>
-                            <MapPin size={16} />
-                            <div>
-                                <button type="button" onClick={() => onOpenDetails(event)}>
-                                    {event.title}
-                                </button>
-                                <span>
-                                    {event.venue.name} · {formatEventDate(event)}
-                                </span>
-                            </div>
-                            <a
-                                href={`https://www.openstreetmap.org/?mlat=${event.venue.lat}&mlon=${event.venue.lng}#map=17/${event.venue.lat}/${event.venue.lng}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={`Pokaż „${event.title}” w OpenStreetMap`}
-                            >
-                                <ExternalLink size={15} />
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )}
+        <div className="discover-map-view">
+            <Suspense fallback={<div className="discover-map-loading" role="status">Wczytuję mapę…</div>}>
+                <EventsMap events={events} onOpenDetails={onOpenDetails} origin={origin} originCaption="Punkt startu" />
+            </Suspense>
         </div>
     )
 }

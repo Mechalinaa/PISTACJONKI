@@ -366,7 +366,7 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
         }
 
         if (view === 'map') {
-            return <MapView events={visibleEvents} onOpenDetails={setDetailsEvent} />
+            return <MapView events={visibleEvents} onOpenDetails={setDetailsEvent} origin={origin} />
         }
 
         return (
