@@ -11,6 +11,7 @@ import SavedPage from './pages/SavedPage'
 import SettingsPage from './pages/SettingsPage'
 import AuthPage from './pages/AuthPage'
 import AccountPage from './pages/AccountPage'
+import VoiceAssistant from './features/voice/components/VoiceAssistant'
 
 import { useAuth } from './features/auth/useAuth'
 import { ErrorBox, LoadingBox } from './components/LoadState'
@@ -161,6 +162,9 @@ function App() {
           />
 
           {renderPage()}
+
+          {/* Asystent głosowy ElevenLabs – na każdej stronie; rozmowa trwa także po zmianie strony */}
+          <VoiceAssistant />
 
         </main>
       </div>
