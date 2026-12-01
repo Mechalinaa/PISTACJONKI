@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
 import pl.smartapp.backend.events.dto.EventSearchResultDto;
+import pl.smartapp.backend.events.dto.EventSourceDto;
 
 import java.util.List;
 
@@ -20,9 +21,11 @@ import java.util.List;
 class EventController {
 
     private final EventQueryService queryService;
+    private final EventSourcesService sourcesService;
 
-    EventController(EventQueryService queryService) {
+    EventController(EventQueryService queryService, EventSourcesService sourcesService) {
         this.queryService = queryService;
+        this.sourcesService = sourcesService;
     }
 
     /**
@@ -37,6 +40,15 @@ class EventController {
     @GetMapping
     List<EventSearchResultDto> search(@Valid EventFilter filter) {
         return queryService.search(filter);
+    }
+
+    /**
+     * GET /api/events/sources - [{source, name, count, upcomingCount, lastFetchedAt, lastImportedAt}].
+     * Stała ścieżka "/sources" ma pierwszeństwo przed wzorcem "/{id}", więc nie koliduje z getById.
+     */
+    @GetMapping("/sources")
+    List<EventSourceDto> sources() {
+        return sourcesService.list();
     }
 
     @GetMapping("/{id}")
