@@ -30,7 +30,9 @@ import java.util.Set;
  *     poprzedniej wersji z bazy, bo źródło nadal je ma (tylko tym razem coś się nie sparsowało);
  *  4. zabezpieczenie: 0 poprawnych wydarzeń, a import skasowałby coś z bazy -> 409 (chyba że allowEmpty).
  *     Chroni przed wyczyszczeniem bazy przez zepsuty scraper;
- *  5. wpis do dziennika importów (event_imports) i podsumowanie w logu - bez treści wydarzeń.
+ *  5. przeliczenie duplikatów we wszystkich źródłach (EventDuplicateService) - nowa paczka mogła dodać
+ *     kopię wydarzenia z innego źródła albo usunąć wydarzenie główne, którego kopie mają się znów pokazać;
+ *  6. wpis do dziennika importów (event_imports) i podsumowanie w logu - bez treści wydarzeń.
  */
 @Slf4j
 @Service
@@ -65,15 +67,17 @@ public class EventImportService {
     private final EventIngestService ingestService;
     private final EventRepository repository;
     private final EventImportLogRepository logRepository;
+    private final EventDuplicateService duplicateService;
     private final Clock clock;
     private final ZoneId zone;
 
     EventImportService(EventIngestService ingestService, EventRepository repository,
-                       EventImportLogRepository logRepository, Clock clock,
-                       @Value("${app.time-zone}") ZoneId zone) {
+                       EventImportLogRepository logRepository, EventDuplicateService duplicateService,
+                       Clock clock, @Value("${app.time-zone}") ZoneId zone) {
         this.ingestService = ingestService;
         this.repository = repository;
         this.logRepository = logRepository;
+        this.duplicateService = duplicateService;
         this.clock = clock;
         this.zone = zone;
     }
@@ -106,6 +110,7 @@ public class EventImportService {
         if (!stale.isEmpty()) {
             repository.deleteAllByIdInBatch(stale);
         }
+        duplicateService.refresh();
 
         List<RejectedEvent> rejected = validated.rejected().stream().map(RejectedEvent::of).toList();
         logRepository.save(new EventImportLog(batch, mode.origin(), inserted, updated, stale.size(),

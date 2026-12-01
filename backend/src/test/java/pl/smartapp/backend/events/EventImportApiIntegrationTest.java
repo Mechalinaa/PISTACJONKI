@@ -42,7 +42,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest(properties = {
         "app.import.token=" + EventImportApiIntegrationTest.TOKEN,
-        "app.import.max-body-size=200KB"})
+        "app.import.max-body-size=200KB",
+        "app.events.source-priority=itb,ita"}) // itb = "źródło pierwotne", ita = "agregator"
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class EventImportApiIntegrationTest {
@@ -246,6 +247,59 @@ class EventImportApiIntegrationTest {
                 .andExpect(jsonPath("$.registrationRequired").value(nullValue()));
     }
 
+    // ---------- duplikaty ----------
+
+    @Test
+    void sameEventFromTwoSourcesIsListedOnceFromPreferredSource() throws Exception {
+        // ita ("agregator") przychodzi pierwsze - po imporcie itb ("źródło pierwotne") jego kopia ma zniknąć z listy.
+        importBatch(batch("ita", RANGE_JAN, event("ita-1", JAN_15, "Slam w Blokowisku | Koniec!", "GAK. Plama"),
+                event("ita-other", JAN_15, "Zupełnie inne spotkanie", "GAK. Plama")));
+        importBatch(batch("itb", RANGE_JAN, event("itb-1", JAN_15, "Slam w Blokowisku - Koniec", "GAK Plama")));
+
+        searchJan15()
+                .andExpect(jsonPath("$[*].id", containsInAnyOrder("itb-1", "ita-other")));
+        assertThat(duplicateOf("ita-1")).isEqualTo("itb-1");
+
+        // Kopia nie znika z bazy: link do niej (np. zapamiętany przez agenta) dalej działa.
+        mvc.perform(get("/api/events/ita-1")).andExpect(status().isOk());
+    }
+
+    @Test
+    void reimportOfDuplicateKeepsItHidden() throws Exception {
+        importBatch(batch("itb", RANGE_JAN, event("itb-1", JAN_15, "Slam w Blokowisku", "Plama")));
+        String ita = batch("ita", RANGE_JAN, event("ita-1", JAN_15, "Slam w Blokowisku", "Plama"));
+        importBatch(ita);
+
+        // Upsert nadpisuje rekord bez duplicate_of (scraper go nie wysyła) - przeliczenie musi je przywrócić.
+        importBatch(ita).andExpect(jsonPath("$.updated").value(1));
+
+        assertThat(duplicateOf("ita-1")).isEqualTo("itb-1");
+        searchJan15().andExpect(jsonPath("$[*].id", contains("itb-1")));
+    }
+
+    @Test
+    void duplicateReappearsWhenMainEventIsRemoved() throws Exception {
+        importBatch(batch("itb", RANGE_JAN, event("itb-1", JAN_15, "Slam w Blokowisku", "Plama")));
+        importBatch(batch("ita", RANGE_JAN, event("ita-1", JAN_15, "Slam w Blokowisku", "Plama")));
+        assertThat(duplicateOf("ita-1")).isEqualTo("itb-1");
+
+        // itb usuwa wydarzenie (nie ma go w kolejnej paczce) - wersja z ita jest teraz jedyną i ma się pokazać.
+        importBatch(batch("itb", RANGE_JAN, event("itb-2", JAN_15, "Zupełnie inne spotkanie", "Plama")))
+                .andExpect(jsonPath("$.removed").value(1));
+
+        assertThat(duplicateOf("ita-1")).isNull();
+        searchJan15().andExpect(jsonPath("$[*].id", containsInAnyOrder("ita-1", "itb-2")));
+    }
+
+    @Test
+    void sameTitleInDifferentVenuesIsNotDuplicate() throws Exception {
+        importBatch(batch("ita", RANGE_JAN,
+                event("ita-1", JAN_15, "Mój pies Barry - mikołajkowe seanse", "Helios Forum"),
+                event("ita-2", JAN_15, "Mój pies Barry - mikołajkowe seanse", "Helios Metropolia")));
+
+        searchJan15().andExpect(jsonPath("$[*].id", containsInAnyOrder("ita-1", "ita-2")));
+    }
+
     // ---------- GET /api/events/sources ----------
 
     @Test
@@ -335,6 +389,26 @@ class EventImportApiIntegrationTest {
                  "source":{"name":"Źródło %s","url":"https://example.com"},
                  "url":"https://example.com/%s","fetchedAt":"2030-01-01T12:00:00+01:00","timeKnown":true}"""
                 .formatted(id, source, start, source, id);
+    }
+
+    /** Jak {@link #event(String, String)}, ale z własnym tytułem i miejscem - pod testy duplikatów. */
+    private static String event(String id, String start, String title, String venueName) {
+        return event(id, start)
+                .replace("\"title\":\"Wydarzenie " + id.substring(0, id.indexOf('-')) + "\"",
+                        "\"title\":\"" + title + "\"")
+                .replace("\"venue\":{\"name\":\"Klub\"", "\"venue\":{\"name\":\"" + venueName + "\"");
+    }
+
+    /** Wyszukiwanie w dniu JAN_15 (mock ma daty w 2026 r., więc tu go nie ma). */
+    private ResultActions searchJan15() throws Exception {
+        return mvc.perform(get("/api/events")
+                        .param("from", "2030-01-15T00:00:00+01:00")
+                        .param("to", "2030-01-16T00:00:00+01:00"))
+                .andExpect(status().isOk());
+    }
+
+    private String duplicateOf(String id) {
+        return jdbc.queryForObject("select duplicate_of from events where id = ?", String.class, id);
     }
 
     private long countBySource(String source) {
