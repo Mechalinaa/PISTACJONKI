@@ -27,7 +27,7 @@ import java.util.List;
  *  - bezstanowo (bez sesji i ciasteczek), więc CSRF nie jest potrzebne;
  *  - logowanie = JWT backendu w nagłówku Authorization: Bearer (resource server, dekoder HS256 w auth/JwtConfig);
  *  - aplikacja działa bez logowania: wydarzenia, słownik etykiet i endpointy logowania są publiczne;
- *    konto, profile, grupy i profil połączony wymagają tokenu;
+ *    konto, profile, grupy, profil połączony i signed URL agenta głosowego wymagają tokenu;
  *  - /api/admin/** zablokowane - w etapie 2 dostanie autoryzację tokenem z .env;
  *  - wszystko, czego nie wymieniliśmy, jest zablokowane (bezpieczny domyślny stan).
  *
@@ -38,7 +38,8 @@ import java.util.List;
 public class SecurityConfig {
 
     private static final String[] AUTHENTICATED = {
-            "/api/me", "/api/me/**", "/api/groups", "/api/groups/**", "/api/profiles/**"};
+            "/api/me", "/api/me/**", "/api/groups", "/api/groups/**", "/api/profiles/**",
+            "/api/elevenlabs/**"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
