@@ -9,13 +9,13 @@ import { useLabels } from '../hooks/useLabels'
 import { deleteDependent, fetchDependents, fetchOwnProfile } from '../services/profilesService'
 import type { Profile, ProfileTarget } from '../types/profile'
 import { MAX_DEPENDENTS } from '../utils/profileUtils'
-import AccountPanel from './AccountPanel'
 import ProfileCard from './ProfileCard'
 import ProfileForm from './ProfileForm'
 
-// Zakładka „Moje profile”: konto, profil własny i podopieczni
+// Zakładka „Moje profile”: najpierw profil własny, potem podopieczni.
+// Zarządzanie kontem (wylogowanie, usunięcie konta, zgoda) jest w „Ustawieniach”.
 function ProfilesTab() {
-    const { me, logout, refreshMe } = useAuth()
+    const { me, refreshMe } = useAuth()
     const { byCode } = useLabels()
 
     const ownProfile = useApiData(me ? `own-profile:${me.id}` : null, fetchOwnProfile)
@@ -48,12 +48,14 @@ function ProfilesTab() {
 
     return (
         <div className="profiles-tab">
-            <AccountPanel
-                me={me}
-                onLogout={logout}
-                onConsentChanged={refreshAll}
-                onAccountDeleted={logout}
-            />
+            {/* PROFIL WŁASNY */}
+            <div className="ui-section-heading">
+                <div>
+                    <span className="eyebrow">TWÓJ PROFIL</span>
+                    <h2>Cześć, {me.profile.displayName}!</h2>
+                    <p>Twoje zainteresowania i potrzeby – na ich podstawie Odkrywaj dobiera wydarzenia.</p>
+                </div>
+            </div>
 
             {message && (
                 <div className="ui-alert success" role="status">
@@ -64,15 +66,6 @@ function ProfilesTab() {
                     </button>
                 </div>
             )}
-
-            {/* PROFIL WŁASNY */}
-            <div className="ui-section-heading">
-                <div>
-                    <span className="eyebrow">TWÓJ PROFIL</span>
-                    <h2>Co lubisz i czego potrzebujesz?</h2>
-                    <p>Na tej podstawie Odkrywaj dobiera wydarzenia.</p>
-                </div>
-            </div>
 
             {ownProfile.loading && !ownProfile.data && <LoadingBox text="Wczytuję Twój profil…" />}
             {ownProfile.error && <ErrorBox error={ownProfile.error} onRetry={ownProfile.reload} />}

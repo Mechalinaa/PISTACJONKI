@@ -23,6 +23,8 @@ import { DEMO_PROFILES, MY_PROFILE_ID } from '../features/discover/data/demoProf
 import { useEvents } from '../features/discover/hooks/useEvents'
 import { useSavedEvents } from '../features/discover/hooks/useSavedEvents'
 import { fetchEventSources } from '../services/eventsService'
+import { useAuth } from '../features/auth/useAuth'
+import AccountPrompt from '../features/auth/components/AccountPrompt'
 import { USE_DEMO_DATA } from '../services/apiConfig'
 import type {
     Event,
@@ -79,9 +81,11 @@ function countActiveFilters(filters: ExtraFilters): number {
 
 type DiscoverPageProps = {
     onEditProfile?: () => void
+    onLogin?: () => void // gość: strona logowania
+    onRegister?: () => void // gość: strona rejestracji
 }
 
-function DiscoverPage({ onEditProfile = () => {} }: DiscoverPageProps) {
+function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister = () => {} }: DiscoverPageProps) {
     // Wartości zatwierdzone przyciskiem „Znajdź pomysł na dziś”
     const [search, setSearch] = useState<SearchFormValues>(INITIAL_FORM)
     const [mode, setMode] = useState<SearchMode>('match')
@@ -94,7 +98,19 @@ function DiscoverPage({ onEditProfile = () => {} }: DiscoverPageProps) {
     const [sources, setSources] = useState<EventSourceInfo[]>([])
 
     const resultsRef = useRef<HTMLElement>(null)
-    const { isSaved, toggleSaved, savedIds } = useSavedEvents()
+    const { isSaved: isSavedLocally, toggleSaved: toggleSavedLocally, savedIds: localSavedIds } = useSavedEvents()
+
+    // Zapisywanie wydarzeń wymaga konta – gość przegląda wszystko, ale przy zapisie
+    // widzi niewielki komunikat z możliwością logowania lub rejestracji
+    const { status } = useAuth()
+    const isLoggedIn = status === 'authenticated'
+    const [showAccountPrompt, setShowAccountPrompt] = useState(false)
+    const isSaved = (id: string) => isLoggedIn && isSavedLocally(id)
+    const toggleSaved = (id: string) => {
+        if (isLoggedIn) toggleSavedLocally(id)
+        else setShowAccountPrompt(true)
+    }
+    const savedIds = isLoggedIn ? localSavedIds : []
 
     const profile = DEMO_PROFILES.find((item) => item.id === search.profileId) ?? DEMO_PROFILES[0]
     const interests = getProfileInterests(profile)
@@ -353,6 +369,14 @@ function DiscoverPage({ onEditProfile = () => {} }: DiscoverPageProps) {
                 <span>SMARTAPP</span>
                 <span>Odkrywaj. Planuj. Korzystaj z życia.</span>
             </footer>
+
+            {showAccountPrompt && !isLoggedIn && (
+                <AccountPrompt
+                    onLogin={onLogin}
+                    onRegister={onRegister}
+                    onClose={() => setShowAccountPrompt(false)}
+                />
+            )}
 
             {detailsEvent !== null && (
                 <EventDetails

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { IS_BACKEND_CONFIGURED } from '../../services/apiConfig'
 import { setApiToken, setUnauthorizedHandler, toApiError } from '../../services/apiClient'
-import { fetchMe } from '../profiles/services/profilesService'
+import { fetchMe } from './accountService'
 import type { Me } from '../profiles/types/profile'
 import { AuthContext } from './authContext'
 import type { AuthStatus } from './authContext'

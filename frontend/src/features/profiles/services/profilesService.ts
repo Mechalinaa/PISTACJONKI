@@ -1,37 +1,17 @@
-// Konto, profil własny, podopieczni, zgoda zdrowotna, słownik etykiet i profil połączony.
+// Profil własny, podopieczni, słownik etykiet i profil połączony.
 // Ścieżki i body dokładnie wg PROFILES_API.md.
+// Konto i zgoda zdrowotna (/api/me, /api/me/consents) są w features/auth/accountService.ts.
 
 import { apiRequest } from '../../../services/apiClient'
 import type {
     CombinedProfile,
     CombinedProfileRequest,
     DependentInput,
-    HealthConsent,
     Label,
     LabelLanguage,
-    Me,
     Profile,
     SelfProfileInput,
 } from '../types/profile'
-
-// ---------- Konto ----------
-
-export function fetchMe(): Promise<Me> {
-    return apiRequest<Me>('/api/me', { auth: true })
-}
-
-export function deleteAccount(): Promise<void> {
-    return apiRequest<void>('/api/me', { method: 'DELETE', auth: true })
-}
-
-export function giveHealthDataConsent(): Promise<HealthConsent> {
-    return apiRequest<HealthConsent>('/api/me/consents/health-data', { method: 'POST', auth: true })
-}
-
-// Uwaga: backend usuwa wtedy WSZYSTKIE etykiety NEED z profilu i podopiecznych
-export function withdrawHealthDataConsent(): Promise<HealthConsent> {
-    return apiRequest<HealthConsent>('/api/me/consents/health-data', { method: 'DELETE', auth: true })
-}
 
 // ---------- Profil własny ----------
 

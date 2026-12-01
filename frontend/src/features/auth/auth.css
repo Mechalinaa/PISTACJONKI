@@ -64,3 +64,269 @@
   margin-top: 22px;
   padding-top: 16px;
 }
+
+/* ---------- KOMUNIKAT DLA GOŚCIA (np. przy zapisie wydarzenia) ---------- */
+
+.account-prompt {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 70; /* nad oknami dialogowymi (szczegóły wydarzenia: 50, modale: 60) */
+  width: min(360px, calc(100vw - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 14px 16px 16px;
+  box-shadow: 0 18px 45px rgba(20, 35, 22, 0.14);
+  animation: account-prompt-in 0.25s ease;
+}
+
+.account-prompt-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--green-light);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.account-prompt-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-prompt-body strong {
+  display: block;
+  font-size: 13px;
+  margin: 2px 0 4px;
+}
+
+.account-prompt-body p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.account-prompt-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.account-prompt-close {
+  width: 30px;
+  height: 30px;
+  margin: -4px -2px 0 0;
+}
+
+@keyframes account-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .account-prompt {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}
+
+/* ---------- MOJE KONTO (/konto) ---------- */
+
+.my-account {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.my-account-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.my-account-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--green);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-family: 'Manrope', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.my-account-hero h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  margin: 0 0 3px;
+  overflow-wrap: anywhere;
+}
+
+.my-account-hero p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.account-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.account-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.account-section-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--green-light);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+}
+
+.account-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.account-rows > div {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.account-rows > div:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.account-rows dt {
+  color: var(--muted);
+}
+
+.account-rows dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.account-rows .text-button {
+  padding: 0;
+}
+
+.account-consent-row,
+.account-manage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.account-consent-row strong,
+.account-manage-row strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+
+.account-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.account-info-list {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  color: #5d685f;
+  line-height: 1.5;
+}
+
+.account-info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.account-info-list svg {
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.account-manage-row + .account-manage-row {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.account-manage-row button {
+  flex-shrink: 0;
+}
+
+.app.accessible .account-rows > div,
+.app.accessible .account-info-list {
+  font-size: 15px;
+}
+
+@media (max-width: 700px) {
+  .account-rows > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .account-consent-row,
+  .account-manage-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .account-row-actions button,
+  .account-manage-row button {
+    width: 100%;
+  }
+}

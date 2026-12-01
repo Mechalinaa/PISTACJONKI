@@ -1,12 +1,20 @@
 /*
-  Moduł PROFILE – karty profili, formularz, etykiety, zgoda, panel konta.
+  Moduł PROFILE – karty profili, formularz, wybór etykiet i zgoda na dane o zdrowiu.
   Kolory i zaokrąglenia z App.css; wspólne elementy w components/ui.css.
 */
 
-/* ---------- ZAKŁADKI STRONY ---------- */
+/* ---------- STRONA ---------- */
 
 .profiles-page-tabs {
-  margin-bottom: 26px;
+  margin-bottom: 8px;
+}
+
+.profiles-tab > .ui-section-heading:first-child {
+  margin-top: 22px;
+}
+
+.profiles-tab > .ui-alert {
+  margin: 0 0 16px;
 }
 
 .profiles-count {
@@ -22,91 +30,15 @@
   margin-top: 0 !important;
 }
 
-/* ---------- PANEL KONTA ---------- */
-
-.account-panel {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr auto;
-  align-items: center;
-  gap: 22px;
-}
-
-.account-main {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.account-main strong {
-  display: block;
-  font-size: 15px;
-}
-
-.account-main span {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 2px;
-  overflow-wrap: anywhere;
-}
-
-.account-badges {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.account-consent {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.account-consent .text-button {
-  padding: 0;
-}
-
-.account-consent-status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #778078;
-}
-
-.account-consent-status.given {
-  color: var(--green-dark);
-}
-
-.account-consent-status small {
-  width: 100%;
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 11px;
-  padding-left: 23px;
-}
-
-.account-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 /* ---------- KARTY PROFILI ---------- */
 
 .profiles-self {
-  max-width: 560px;
+  max-width: 620px;
 }
 
 .profiles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
@@ -114,7 +46,7 @@
   background: white;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -128,7 +60,7 @@
 
 .profile-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 
@@ -160,15 +92,27 @@
   font-family: 'Manrope', sans-serif;
   font-size: 16px;
   letter-spacing: -0.3px;
-  margin: 2px 0 6px;
+  margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 
 .profile-card-actions {
   display: flex;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
 }
 
+.profile-edit-button {
+  padding: 8px 13px;
+}
+
+.profile-facts-line {
+  margin: 0;
+  font-size: 12px;
+  color: #5d685f;
+}
+
+/* używane też w kartach członków grup */
 .profile-facts {
   list-style: none;
   margin: 0;
@@ -223,57 +167,123 @@
   color: var(--muted);
 }
 
-.profile-card-edit {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: none;
-  border-top: 1px solid var(--border);
-  background: none;
-  padding: 13px 0 0;
-  color: var(--green-dark);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* ---------- FORMULARZ PROFILU ---------- */
 
 .profile-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.profile-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 20px;
 }
 
 .profile-form-section {
   border-top: 1px solid var(--border);
-  padding-top: 20px;
-  margin-top: 16px;
+  padding-top: 18px;
+  margin-top: 18px;
 }
 
-.profile-form-section h3 {
+.profile-form-section.first {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.profile-form-title {
+  margin-bottom: 12px;
+}
+
+.profile-form-title h3,
+.profile-form-toggle > span {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  margin: 0 0 4px;
+  font-weight: 700;
+  margin: 0 0 3px;
+  color: var(--text);
 }
 
-.profile-form-section h3 svg {
+.profile-form-title h3 svg,
+.profile-form-toggle svg {
   color: var(--green);
 }
 
-.profile-form-section > .ui-muted {
-  margin-bottom: 12px;
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px 18px;
+}
+
+.profile-form-grid.three {
+  grid-template-columns: 1.3fr 1fr 0.8fr;
+}
+
+.profile-form .form-field label {
+  margin-bottom: 8px;
+}
+
+.optional {
+  font-weight: 500;
+  color: #a2aaa2;
+  font-size: 11px;
+}
+
+.profile-form-subsection {
+  margin-top: 18px;
+}
+
+.profile-form-label {
+  display: block;
+  color: #657067;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.profile-form-subsection .profile-label-options {
+  margin-top: 10px;
+}
+
+/* Zwijana sekcja potrzeb */
+.profile-form-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.profile-form-chevron {
+  transition: transform 0.2s;
+  color: #a2aaa2 !important;
+}
+
+.profile-form-toggle[aria-expanded='true'] .profile-form-chevron {
+  transform: rotate(180deg);
+}
+
+.profile-form-needs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.profile-form-needs .ui-alert {
+  margin-top: 6px;
+}
+
+.profile-form-needs .profile-label-option.selected {
+  background: #7a62a0;
+  border-color: #7a62a0;
+}
+
+.profile-form-needs .ui-switch {
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
 }
 
 .profile-form-footer {
@@ -281,60 +291,20 @@
   justify-content: flex-end;
   gap: 10px;
   border-top: 1px solid var(--border);
-  margin-top: 20px;
+  margin-top: 22px;
   padding: 18px 0 14px;
 }
 
-.ui-loading.small {
-  min-height: 70px;
-}
-
 /* ---------- WYBÓR ETYKIET I JĘZYKÓW ---------- */
-
-.profile-labels {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  margin-top: 14px;
-}
-
-.profile-label-section {
-  border: none;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.profile-label-section legend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 0;
-  margin-bottom: 4px;
-}
-
-.profile-label-section legend svg {
-  color: var(--green);
-}
-
-.profile-label-section.need legend svg {
-  color: #7a62a0;
-}
-
-.profile-label-section .ui-alert {
-  margin: 10px 0 0;
-}
 
 .profile-label-options {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
 }
 
-.profile-label-option {
+.profile-label-option,
+.profile-label-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -361,9 +331,13 @@
   color: white;
 }
 
-.need .profile-label-option.selected {
-  background: #7a62a0;
-  border-color: #7a62a0;
+.profile-label-more {
+  border-style: dashed;
+  color: var(--green-dark);
+}
+
+.profile-label-more:hover {
+  background: var(--green-light);
 }
 
 .profile-label-unmatchable {
@@ -377,34 +351,6 @@
   font-weight: 800;
   font-style: italic;
   opacity: 0.7;
-}
-
-.language-custom {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  max-width: 300px;
-}
-
-.language-custom input {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  border: 1px solid #e8ece7;
-  background: #fbfcfa;
-  padding: 0 12px;
-  border-radius: 9px;
-  font-family: inherit;
-  font-size: 13px;
-  outline: none;
-}
-
-.language-custom input:focus {
-  border-color: var(--green);
-}
-
-.language-custom .ui-button-outline {
-  padding: 9px 13px;
 }
 
 /* ---------- ZGODA NA DANE O ZDROWIU ---------- */
@@ -460,39 +406,17 @@
 /* ---------- DOSTĘPNOŚĆ ---------- */
 
 .app.accessible .profile-facts,
+.app.accessible .profile-facts-line,
 .app.accessible .profile-label-option,
-.app.accessible .health-consent-text,
-.app.accessible .account-main span {
+.app.accessible .health-consent-text {
   font-size: 15px;
 }
 
 /* ---------- RESPONSYWNOŚĆ ---------- */
 
-@media (max-width: 1000px) {
-  .account-panel {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .account-actions {
-    grid-column: span 2;
-    justify-content: flex-start;
-  }
-}
-
 @media (max-width: 700px) {
-  .account-panel {
-    grid-template-columns: 1fr;
-  }
-
-  .account-actions {
-    grid-column: auto;
-  }
-
-  .account-actions button {
-    flex: 1;
-  }
-
-  .profile-form-grid {
+  .profile-form-grid,
+  .profile-form-grid.three {
     grid-template-columns: 1fr;
   }
 

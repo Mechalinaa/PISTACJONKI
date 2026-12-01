@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 
+import '../profiles.css'
+
 type HealthConsentProps = {
     // Wywoływane po zaznaczeniu checkboxa i kliknięciu – wysyła zgodę (i np. ponawia zapis)
     onConsent: () => Promise<void>

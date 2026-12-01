@@ -6,23 +6,26 @@ import { describeApiError, describeFieldErrors } from '../../../services/apiErro
 import { GOOGLE_CLIENT_ID } from '../../../services/apiConfig'
 import { useAuth } from '../useAuth'
 import GoogleSignInButton from './GoogleSignInButton'
+import type { AuthMode } from '../../../routes'
 import '../auth.css'
 
-type Mode = 'login' | 'register'
-
 type AuthPanelProps = {
-    // Kod zaproszenia czekający na zalogowanie (link /join/KOD)
-    pendingJoinCode?: string | null
+    // Dodatkowa informacja nad formularzem, np. o czekającym zaproszeniu do grupy
+    intro?: string | null
+    // Aktywna zakładka (z adresu /logowanie albo /rejestracja) i jej zmiana
+    mode: AuthMode
+    onModeChange: (mode: AuthMode) => void
+    // Wywoływane po udanym logowaniu / rejestracji (np. powrót do poprzedniej strony)
+    onSuccess: () => void
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Ekran logowania / rejestracji pokazywany w module „Profile i grupy”.
-// Po zalogowaniu użytkownik od razu wraca do tego, co chciał zrobić (strona się nie zmienia).
-function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
+// Formularz logowania / rejestracji (moduł Autoryzacja, strona „Logowanie”).
+// Po sukcesie wywołuje onSuccess – strona wraca tam, skąd użytkownik przyszedł.
+function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
     const { login, register, loginWithGoogle, notice } = useAuth()
 
-    const [mode, setMode] = useState<Mode>('login')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [displayName, setDisplayName] = useState('')
@@ -30,8 +33,8 @@ function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
     const [apiError, setApiError] = useState('')
     const [busy, setBusy] = useState(false)
 
-    const switchMode = (next: Mode) => {
-        setMode(next)
+    const switchMode = (next: AuthMode) => {
+        onModeChange(next)
         setErrors({})
         setApiError('')
     }
@@ -72,7 +75,7 @@ function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
             } else {
                 await register({ email: email.trim(), password, displayName: displayName.trim() })
             }
-            // Sukces: AuthProvider przełącza widok na zalogowany
+            onSuccess()
         } catch (error) {
             const fields = describeFieldErrors(error)
             setApiError(
@@ -88,6 +91,7 @@ function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
         setApiError('')
         try {
             await loginWithGoogle(idToken)
+            onSuccess()
         } catch (error) {
             setApiError(describeApiError(error))
         }
@@ -105,13 +109,10 @@ function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
                 </div>
             </div>
 
-            {pendingJoinCode && (
+            {intro && (
                 <div className="ui-alert info">
                     <Info size={17} />
-                    <span>
-                        Masz zaproszenie do grupy. Zaloguj się lub załóż konto – potem dokończymy
-                        dołączanie.
-                    </span>
+                    <span>{intro}</span>
                 </div>
             )}
 
@@ -219,7 +220,7 @@ function AuthPanel({ pendingJoinCode }: AuthPanelProps) {
             )}
 
             <p className="auth-muted auth-footnote">
-                Moduł Odkrywaj działa bez konta – logowanie jest potrzebne tylko do profili i grup.
+                Odkrywaj działa bez konta – logowanie jest potrzebne do profili, grup i ustawień konta.
             </p>
         </section>
     )

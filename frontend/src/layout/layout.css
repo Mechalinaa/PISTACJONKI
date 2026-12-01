@@ -1,0 +1,176 @@
+/*
+  Dodatki layoutu: widok gościa (minimalne menu, przyciski logowania w górnym pasku)
+  i karta konta w menu po zalogowaniu. Bazowe style Sidebar/Topbar są w App.css.
+*/
+
+/* ---------- GÓRNY PASEK ---------- */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-login,
+.topbar-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.topbar-login {
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.topbar-login:hover {
+  border-color: #cbd9ca;
+  background: #f6f8f5;
+}
+
+.topbar-register {
+  background: var(--green);
+  border: 1px solid var(--green);
+  color: white;
+}
+
+.topbar-register:hover {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  box-shadow: 0 5px 15px rgba(79, 112, 85, 0.18);
+}
+
+.topbar-login:focus-visible,
+.topbar-register:focus-visible,
+.topbar-brand:focus-visible,
+.sidebar-account:focus-visible {
+  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline-offset: 2px;
+}
+
+/* Logo w górnym pasku – tylko gdy menu boczne jest schowane (telefon) */
+.topbar-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.topbar-brand .brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.topbar-brand .brand-name {
+  font-size: 18px;
+}
+
+.topbar-brand .brand-caption {
+  font-size: 8px;
+}
+
+/* ---------- MENU BOCZNE ---------- */
+
+/* Gość: lżejsze menu – samo logo i Odkrywaj */
+.sidebar-guest .brand {
+  margin-bottom: 40px;
+}
+
+/* Karta konta na dole menu (po zalogowaniu) */
+.sidebar-account {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0 0 12px 12px;
+  padding: 18px 8px 4px;
+  transition: background 0.2s;
+}
+
+.sidebar-account:hover,
+.sidebar-account.active {
+  background: #f6f8f5;
+}
+
+.sidebar-account-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-account strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Subtelny wskaźnik, że karta jest klikalna */
+.sidebar-account-arrow {
+  color: #a4aca4;
+  flex-shrink: 0;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.sidebar-account:hover .sidebar-account-arrow,
+.sidebar-account.active .sidebar-account-arrow {
+  color: var(--green-dark);
+  transform: translateX(2px);
+}
+
+/* ---------- RESPONSYWNOŚĆ ---------- */
+
+/* Tablet: gość ma w pasku trzy przyciski – „Dostępność” jako sama ikona */
+@media (max-width: 1000px) {
+  .app.guest .accessibility-button span {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .topbar-guest .topbar-brand {
+    display: flex;
+  }
+
+  /* Na telefonie gość widzi logo zamiast okruszków */
+  .topbar-guest .breadcrumb {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-guest .topbar-brand-text {
+    display: none;
+  }
+
+  .topbar-login,
+  .topbar-register {
+    padding: 9px 12px;
+  }
+
+  .app.guest .accessibility-button {
+    padding: 9px 10px;
+  }
+}

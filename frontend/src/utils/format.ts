@@ -26,12 +26,3 @@ export function formatDateTime(iso: string): string {
         minute: '2-digit',
     }).format(new Date(iso))
 }
-
-// 30 → "30 zł", 12.5 → "12,50 zł"
-export function formatMoney(value: number): string {
-    return new Intl.NumberFormat('pl-PL', {
-        style: 'currency',
-        currency: 'PLN',
-        minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    }).format(value)
-}

@@ -1,8 +1,8 @@
-import { Crown, EyeOff, Languages, Pencil, UserMinus, Wallet } from 'lucide-react'
+import { Crown, EyeOff, Languages, Pencil, UserMinus } from 'lucide-react'
 
 import LabelList from '../../profiles/components/LabelList'
 import type { Label } from '../../profiles/types/profile'
-import { RELATION_LABELS, describeAge, describeBudget, getLanguageName } from '../../profiles/utils/profileUtils'
+import { RELATION_LABELS, describeAge, getLanguageName } from '../../profiles/utils/profileUtils'
 import type { GroupMember, GroupRole } from '../types/group'
 
 type GroupMembersProps = {
@@ -124,11 +124,6 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                         ? member.languages.map(getLanguageName).join(', ')
                         : 'Języki: nie podano'}
                 </li>
-                {/* Budżet: przy LIMITED backend zawsze zwraca null – nie zgadujemy */}
-                <li>
-                    <Wallet size={14} />
-                    {isLimited ? 'Budżet: nieudostępniony' : describeBudget(member.maxBudget)}
-                </li>
             </ul>
 
             <div className="profile-card-labels">
@@ -156,8 +151,10 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                 )}
             </div>
 
-            {/* Notatka: przy LIMITED zawsze null; przy FULL pokazujemy, jeśli jest */}
-            {!isLimited && member.note && <p className="profile-note">„{member.note}”</p>}
+            {/* Informacja dla grupy – tylko u podopiecznych (przy LIMITED backend i tak zwraca null) */}
+            {!isLimited && member.kind === 'DEPENDENT' && member.note && (
+                <p className="profile-note">„{member.note}”</p>
+            )}
         </li>
     )
 }

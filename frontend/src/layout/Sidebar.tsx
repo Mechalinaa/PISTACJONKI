@@ -6,14 +6,19 @@ import {
     Settings,
     Sparkles,
     ChevronRight,
+    Users,
     X,
 } from 'lucide-react'
+
+import './layout.css'
 
 type SidebarProps = {
     activePage: string
     setActivePage: (page: string) => void
     mobileMenu: boolean
     setMobileMenu: (value: boolean) => void
+    // Imię zalogowanego użytkownika; null = gość (minimalne menu)
+    userName: string | null
 }
 
 const navigation = [
@@ -24,17 +29,27 @@ const navigation = [
     { name: 'Ustawienia', icon: Settings },
 ]
 
-import { Users } from 'lucide-react'
+// Gość widzi tylko Odkrywaj – bez zablokowanych pozycji i kłódek
+const guestNavigation = navigation.filter((item) => item.name === 'Odkrywaj')
 
 function Sidebar({
                      activePage,
                      setActivePage,
                      mobileMenu,
                      setMobileMenu,
+                     userName,
                  }: SidebarProps) {
+    const isGuest = userName === null
+    const items = isGuest ? guestNavigation : navigation
+
+    const goTo = (page: string) => {
+        setActivePage(page)
+        setMobileMenu(false)
+    }
+
     return (
         <>
-            <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
+            <aside className={`sidebar ${isGuest ? 'sidebar-guest' : ''} ${mobileMenu ? 'sidebar-open' : ''}`}>
                 <div className="brand">
                     <div className="brand-icon">
                         <Sparkles size={23} />
@@ -54,10 +69,10 @@ function Sidebar({
                     </button>
                 </div>
 
-                <div className="nav-section">
-                    <span className="nav-label">MENU GŁÓWNE</span>
+                <nav className="nav-section" aria-label="Menu główne">
+                    {!isGuest && <span className="nav-label">MENU GŁÓWNE</span>}
 
-                    {navigation.map((item) => {
+                    {items.map((item) => {
                         const Icon = item.icon
 
                         return (
@@ -66,10 +81,8 @@ function Sidebar({
                                 className={`nav-item ${
                                     activePage === item.name ? 'active' : ''
                                 }`}
-                                onClick={() => {
-                                    setActivePage(item.name)
-                                    setMobileMenu(false)
-                                }}
+                                onClick={() => goTo(item.name)}
+                                aria-current={activePage === item.name ? 'page' : undefined}
                             >
                                 <Icon size={19} />
                                 <span>{item.name}</span>
@@ -80,28 +93,40 @@ function Sidebar({
                             </button>
                         )
                     })}
-                </div>
+                </nav>
 
-                <div className="sidebar-bottom">
-                    <div className="sidebar-tip">
-                        <div className="tip-icon">
-                            <Sparkles size={18} />
+                {/* Dół menu tylko po zalogowaniu: wskazówka i karta prowadząca do „Moje konto” (/konto) */}
+                {!isGuest && (
+                    <div className="sidebar-bottom">
+                        <div className="sidebar-tip">
+                            <div className="tip-icon">
+                                <Sparkles size={18} />
+                            </div>
+
+                            <strong>Odkrywaj więcej!</strong>
+                            <p>
+                                Nie pozwól, żeby ciekawy dzień przeszedł Ci koło nosa.
+                            </p>
                         </div>
 
-                        <strong>Odkrywaj więcej!</strong>
-                        <p>
-                            Nie pozwól, żeby ciekawy dzień przeszedł Ci koło nosa.
-                        </p>
+                        <button
+                            type="button"
+                            className={`sidebar-footer sidebar-account ${
+                                activePage === 'Moje konto' ? 'active' : ''
+                            }`}
+                            onClick={() => goTo('Moje konto')}
+                            aria-label={`Moje konto: ${userName}`}
+                            aria-current={activePage === 'Moje konto' ? 'page' : undefined}
+                        >
+                            <div className="avatar">{userName.charAt(0).toUpperCase()}</div>
+                            <div className="sidebar-account-text">
+                                <strong>{userName}</strong>
+                                <span>Moje konto</span>
+                            </div>
+                            <ChevronRight className="sidebar-account-arrow" size={16} aria-hidden="true" />
+                        </button>
                     </div>
-
-                    <div className="sidebar-footer">
-                        <div className="avatar">G</div>
-                        <div>
-                            <strong>Gość</strong>
-                            <span>Miło Cię widzieć!</span>
-                        </div>
-                    </div>
-                </div>
+                )}
             </aside>
 
             {mobileMenu && (
