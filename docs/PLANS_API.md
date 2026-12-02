@@ -288,3 +288,63 @@ Gdy w oknie nie ma żadnych wydarzeń, a później w bazie są – `message` pod
 - **Plan B:** przy `planB.rainVariant` pokaż przełącznik „Wariant na deszcz”; przy `indoorConfirmed: false` – wyraźnie „brak danych, czy pod dachem”. Zamienniki (`replacements`) – „Zamiast tego…” przy wydarzeniu.
 - **Pogoda:** `weather.summary` + link `weather.source`; `weather: null` → nic nie pokazuj (nie „brak deszczu”).
 - **Pusty plan:** pokaż `message`; nie ma przycisków `adjustments`.
+- **Wersja tekstowa (SMS / wydruk):** ten sam plan jako `text/plain` – `POST /api/plans/text?format=sms|print`, patrz [§10](#10-post-apiplanstext--plan-jako-zwykły-tekst).
+
+---
+
+## 10. `POST /api/plans/text` – plan jako zwykły tekst
+
+Dla osób bez smartfona (pani Krystyna – zwykły telefon), do SMS-a, czytnika ekranu i wydruku. Publiczny, bezstanowy.
+Kod: `PlanTextController` + `PlanTextFormatter` (czysta logika).
+
+- **Body:** dokładnie to samo co `POST /api/plans` ([§2](#2-post-apiplans--żądanie)); puste body = plan od teraz do 22:00.
+- **Query:** `format=sms` (domyślnie) albo `format=print`. Inna wartość → `400`, `code: "INVALID_PARAMETER"`.
+- **Odpowiedź:** `200`, `Content-Type: text/plain;charset=UTF-8`. Polskie znaki zostają, godziny w `Europe/Warsaw`, bez emoji i markdownu.
+- **Błędy** (zła dzielnica, okno itd.) – jak w [§8](#8-błędy): JSON ProblemDetail, nie tekst. Żeby odczytać treść błędu, nie ograniczaj `Accept` do `text/plain` – zostaw domyślne `*/*`.
+
+**`sms`** – do ok. 600 znaków (przykład: dane testowe `mock_events.json`, pani Krystyna jak w [§2](#2-post-apiplans--żądanie)): nagłówek z dniem, punkty `14:00–15:30 Tytuł – Miejsce, adres (cena)` (`ok.` przy szacowanym końcu, `cena: brak danych` przy braku ceny), między nimi `→ dojazd ok. 15 min komunikacją (szacunek)` / `→ dojście ok. 13 min pieszo (szacunek)`, plan B (wariant na deszcz albo pierwszy zamiennik), na końcu **jeden** link – źródło pierwszego wydarzenia. Za długi plan: najpierw odpada plan B, potem ostatnie punkty z dopiskiem `+ N punktów, pełny plan w aplikacji`. Tytuły powyżej 60 znaków skracane `…`. Pusty plan = nagłówek + `message`.
+
+```
+Gdańsk na dziś, wt 1.12:
+→ dojazd ok. 18 min komunikacją (szacunek)
+14:00–15:30 Spacer z przewodnikiem po Oruni – Park Oruński – wejście główne, Orunia, Gdańsk (bezpłatne)
+→ dojście ok. 13 min pieszo (szacunek)
+16:00–18:00 Popołudnie przy kawie i grach planszowych – Dom Sąsiedzki Orunia, Orunia, Gdańsk (bezpłatne)
+Plan B (zamiast 14:00): 14:00 Wystawa interaktywna – nauka dla każdego – Hevelianum
+Szczegóły: https://example.com/mock/event/004
+```
+
+**`print`** – pełna wersja do wydruku dużą czcionką (frontend: `<pre>` albo `window.print()`): dzień i okno, start, `message`, pogoda (`brak prognozy` przy `weather: null`), każdy punkt z adresem, ceną, **dostępnością wg źródła** (tylko pola podane w danych: `dostęp dla wózków: tak/nie`, `winda`, `bez schodów`, `toaleta dostępna`, `pętla indukcyjna`, `tłumaczenie na PJM`, opis `accessibility.raw`; nic z tego → `brak danych o dostępności`), zapisami, `why`, `warnings`, linkiem do źródła; dojazdy z dystansem i linkiem do trasy (`mapsUrl`), przerwy, PLAN B (wariant na deszcz i zamienniki z linkami) i `note`. Zamiennik, który jest tym samym wydarzeniem z innego źródła (ten sam tytuł i godzina), jest w tekście pomijany.
+
+```http
+POST /api/plans/text?format=print
+{ "start": { "district": "Orunia" }, "from": "2026-12-05T13:00:00+01:00", "to": "2026-12-05T19:00:00+01:00",
+  "needs": ["slowWalk"], "audience": "seniorzy" }
+```
+```
+GDAŃSK NA DZIŚ – PLAN DNIA
+Sobota, 5 grudnia 2026, 13:00–19:00
+Start: Orunia-Św. Wojciech-Lipce
+
+Plan: 2 wydarzenia od 15:00 do 18:30.
+
+Pogoda: brak prognozy
+
+   Dojazd: ok. 26 min komunikacją, ok. 5,3 km (szacunek)
+   Trasa: https://www.google.com/maps/dir/?api=1&origin=…&travelmode=transit
+
+1. 15:00–ok. 16:00  Neter i Stryowski: prezentacja nowych obrazów w zbiorach Oddziału Sztuki Dawnej
+   (źródło nie podaje godziny zakończenia – koniec to szacunek)
+   Miejsce: Muzeum Narodowe, Gdańsk, Toruńska 1
+   Cena: bezpłatne
+   Dostępność (wg źródła): brak danych o dostępności
+   …
+   Źródło: https://www.trojmiasto.pl/imprezy/…-imp606628.html
+…
+PLAN B
+Zamiast: 15:00 Neter i Stryowski: …
+ - 14:00–15:00  Planszówki w Bibliotece Ratuszowej – Biblioteka Ratuszowa (cena: brak danych)
+   Źródło: https://wbpg.org.pl/wydarzenia/planszowki-w-bibliotece-ratuszowej-4/
+…
+Uwaga: Czasy dojazdu (travel), … null = źródło nie podaje.
+```
