@@ -128,12 +128,19 @@ function formatTime(iso: string): string {
     }).format(new Date(iso))
 }
 
-function formatDay(iso: string, withWeekday: boolean): string {
+function yearOf(iso: string): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric' }).format(new Date(iso))
+}
+
+// withYear: rok dopisujemy, gdy data nie jest z bieżącego roku albo zakres przechodzi przez Nowy Rok
+// (bez roku „15 maja – 9 maja” wyglądało jak błąd, a to wystawa 2026–2027).
+function formatDay(iso: string, withWeekday: boolean, withYear = false): string {
     return new Intl.DateTimeFormat('pl-PL', {
         timeZone: TIME_ZONE,
         weekday: withWeekday ? 'short' : undefined,
         day: 'numeric',
         month: 'long',
+        year: withYear ? 'numeric' : undefined,
     }).format(new Date(iso))
 }
 
@@ -145,10 +152,12 @@ export function isMultiDay(event: Event): boolean {
 
 // Data do pokazania na karcie
 export function formatEventDate(event: Event): string {
+    const thisYear = yearOf(new Date().toISOString())
     if (isMultiDay(event) && event.end !== null) {
-        return `${formatDay(event.start, false)} – ${formatDay(event.end, false)}`
+        const withYear = yearOf(event.start) !== thisYear || yearOf(event.end) !== thisYear
+        return `${formatDay(event.start, false, withYear)} – ${formatDay(event.end, false, withYear)}`
     }
-    return formatDay(event.start, true)
+    return formatDay(event.start, true, yearOf(event.start) !== thisYear)
 }
 
 // Godzina do pokazania – albo null, gdy jej nie znamy.
@@ -276,4 +285,18 @@ export function applyQueryLocally(events: Event[], query: EventQuery): Event[] {
     result.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
 
     return result.slice(0, query.limit ?? 100)
+}
+
+// Kolejność na listach: najpierw wydarzenia o znanej godzinie (po starcie), potem trwające
+// kilka dni / bez godziny (wystawy, cykle) – po dacie końca. Backend sortuje po starcie, więc
+// wystawy zaczęte w zeszłym roku zasłaniały wszystko, co dzieje się dziś o konkretnej godzinie.
+export function sortForDisplay(events: Event[]): Event[] {
+    const ongoing = (event: Event) => !event.timeKnown || isMultiDay(event)
+    const time = (iso: string | null) => (iso ? Date.parse(iso) : Number.POSITIVE_INFINITY)
+    return [...events].sort((a, b) => {
+        const byKind = Number(ongoing(a)) - Number(ongoing(b))
+        if (byKind !== 0) return byKind
+        if (ongoing(a)) return time(a.end) - time(b.end) || a.id.localeCompare(b.id)
+        return time(a.start) - time(b.start) || a.id.localeCompare(b.id)
+    })
 }

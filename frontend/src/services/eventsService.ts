@@ -8,7 +8,7 @@
 
 import { API_BASE_URL, API_ENDPOINTS, USE_DEMO_DATA } from './apiConfig'
 import type { Event, EventQuery, EventSourceInfo } from '../features/discover/types/event'
-import { applyQueryLocally } from '../features/discover/utils/eventUtils'
+import { applyQueryLocally, sortForDisplay } from '../features/discover/utils/eventUtils'
 
 // ------------------------------------------------------------
 // Prawdziwe API
@@ -128,7 +128,7 @@ export async function fetchEvents(query: EventQuery): Promise<EventsResult> {
 
     try {
         const events = await getJson<Event[]>(API_ENDPOINTS.events + buildQueryString(query))
-        return { events, offlineDemo: false, offlineReason: null }
+        return { events: sortForDisplay(events), offlineDemo: false, offlineReason: null }
     } catch (error) {
         // Brak połączenia z backendem nie może zablokować Odkrywaj – przechodzimy na dane demo,
         // ale ustalamy, czy serwer jest wyłączony, czy blokuje nas CORS

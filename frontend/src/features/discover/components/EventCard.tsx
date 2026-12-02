@@ -21,6 +21,7 @@ import {
     formatEventTime,
     formatPrice,
     getCategoryLabel,
+    isMultiDay,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 import GoingButton from '../../myday/components/GoingButton'
@@ -86,7 +87,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     ) : (
                         <li className="discover-unknown">
                             <Clock3 size={15} />
-                            Godzina: brak danych
+                            {isMultiDay(event) ? 'Trwa kilka dni – godziny: brak danych' : 'Godzina: brak danych'}
                         </li>
                     )}
 
