@@ -1,6 +1,7 @@
 import { Compass, Sparkles } from 'lucide-react'
 
 import type { SearchMode } from '../types/event'
+import { useTranslation } from 'react-i18next'
 
 type SearchModeSwitchProps = {
     mode: SearchMode
@@ -9,17 +10,18 @@ type SearchModeSwitchProps = {
 
 // Przełącznik „Dopasuj do mnie” / „Odkrywaj wszystko”
 function SearchModeSwitch({ mode, onChange }: SearchModeSwitchProps) {
+    const { t } = useTranslation()
     return (
-        <div className="discover-segmented" role="group" aria-label="Tryb wyszukiwania">
+        <div className="discover-segmented" role="group" aria-label={t('search.modeAria')}>
             <button
                 type="button"
                 className={mode === 'match' ? 'active' : ''}
                 aria-pressed={mode === 'match'}
                 onClick={() => onChange('match')}
-                title="Wydarzenia z kategorii, które lubisz Ty lub Twoja grupa"
+                title={t('search.matchHint')}
             >
                 <Sparkles size={16} />
-                Dopasuj do mnie
+                {t('search.matchMe')}
             </button>
 
             <button
@@ -27,10 +29,10 @@ function SearchModeSwitch({ mode, onChange }: SearchModeSwitchProps) {
                 className={mode === 'all' ? 'active' : ''}
                 aria-pressed={mode === 'all'}
                 onClick={() => onChange('all')}
-                title="Wszystkie wydarzenia mieszczące się w czasie i budżecie"
+                title={t('search.allHint')}
             >
                 <Compass size={16} />
-                Odkrywaj wszystko
+                {t('search.discoverAll')}
             </button>
         </div>
     )

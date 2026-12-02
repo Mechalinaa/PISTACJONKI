@@ -7,6 +7,7 @@ import { describeApiError } from '../../../services/apiErrors'
 import { joinGroup } from '../services/groupsService'
 import type { GroupDetails } from '../types/group'
 import { clearPendingJoinCode, formatInviteCode, isValidInviteCode, normalizeInviteCode } from '../utils/inviteCode'
+import { useTranslation } from 'react-i18next'
 
 type JoinGroupProps = {
     initialCode: string | null // kod z linku /join/KOD
@@ -20,6 +21,7 @@ type Result = { kind: 'joined' | 'alreadyMember'; group: GroupDetails } | null
 
 // Dołączanie do grupy kodem zaproszenia (POST /api/groups/join)
 function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJoinHandled }: JoinGroupProps) {
+    const { t } = useTranslation()
     const [code, setCode] = useState(initialCode ? formatInviteCode(initialCode) : '')
     const [error, setError] = useState('')
     const [result, setResult] = useState<Result>(null)
@@ -32,7 +34,7 @@ function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJo
         // Wielkość liter, spacje i myślniki nie mają znaczenia (kontrakt backendu)
         const normalized = normalizeInviteCode(code)
         if (!isValidInviteCode(normalized)) {
-            setError('Kod ma 8 znaków (litery i cyfry), np. ABCD-EFGH.')
+            setError(t('groups.join.invalidFormat'))
             return
         }
 
@@ -67,11 +69,11 @@ function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJo
                     <KeyRound size={19} />
                 </div>
                 <div>
-                    <h3>Dołącz do grupy</h3>
+                    <h3>{t('groups.join.title')}</h3>
                     <p className="ui-muted">
                         {initialCode
-                            ? 'Otrzymałeś(-aś) zaproszenie. Sprawdź kod i kliknij „Dołącz”.'
-                            : 'Masz kod zaproszenia od znajomych? Wpisz go tutaj.'}
+                            ? t('groups.join.invited')
+                            : t('groups.join.hint')}
                     </p>
                 </div>
             </div>
@@ -81,7 +83,7 @@ function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJo
                     type="text"
                     value={code}
                     placeholder="ABCD-EFGH"
-                    aria-label="Kod zaproszenia"
+                    aria-label={t('groups.join.codeAria')}
                     autoComplete="off"
                     spellCheck={false}
                     maxLength={20}
@@ -92,7 +94,7 @@ function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJo
                     aria-invalid={Boolean(error)}
                 />
                 <button type="submit" className="submit-button" disabled={busy}>
-                    {busy ? 'Dołączam…' : 'Dołącz'}
+                    {busy ? t('groups.join.joining') : t('groups.join.join')}
                 </button>
             </form>
 
@@ -108,11 +110,11 @@ function JoinGroup({ initialCode, myGroupIds, onJoined, onOpenGroup, onPendingJo
                     {result.kind === 'joined' ? <CircleCheck size={17} /> : <Info size={17} />}
                     <div>
                         {result.kind === 'joined'
-                            ? `Dołączono do grupy „${result.group.name}”.`
-                            : `Już należysz do grupy „${result.group.name}”.`}
+                            ? t('groups.join.joined', { name: result.group.name })
+                            : t('groups.join.already', { name: result.group.name })}
                         <br />
                         <button type="button" className="text-button" onClick={() => onOpenGroup(result.group.id)}>
-                            Otwórz grupę
+                            {t('groups.join.open')}
                         </button>
                     </div>
                 </div>

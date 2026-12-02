@@ -14,6 +14,7 @@
 
 import type { CombinedLabelRef, CombinedProfile, EventMapping, EventMappingCondition } from '../../profiles/types/profile'
 import type { Event } from '../types/event'
+import { t } from '../../../i18n'
 
 // Wynik oceny warunku: spełniony / niespełniony / brak danych w wydarzeniu
 export type Verdict = 'yes' | 'no' | 'unknown'
@@ -160,10 +161,10 @@ export function matchEvents(events: Event[], profile: CombinedProfile): MatchRes
 // Krótkie „dlaczego” na karcie wydarzenia
 export function describeEventMatch(match: EventMatch, isGroup: boolean): string {
     const interests = match.interests
-        .map((interest) => (isGroup && interest.count > 1 ? `${interest.name} (${interest.count} os.)` : interest.name))
+        .map((interest) => (isGroup && interest.count > 1 ? t('match.interestCount', { name: interest.name, count: interest.count }) : interest.name))
         .join(', ')
-    const preferences = match.preferences.length > 0 ? ` · Preferencje: ${match.preferences.join(', ')}` : ''
-    return `Pasuje do zainteresowań: ${interests}${preferences}`
+    const preferences = match.preferences.length > 0 ? t('match.preferences', { list: match.preferences.join(', ') }) : ''
+    return t('match.interests', { list: interests }) + preferences
 }
 
 // ---------- Wyszukiwanie tekstowe (tryb „Odkrywaj wszystko”) ----------

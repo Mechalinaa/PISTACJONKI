@@ -1,6 +1,7 @@
 import type { Event } from '../types/event'
 import type { EventMatch } from '../utils/matching'
 import EventCard from './EventCard'
+import { useTranslation } from 'react-i18next'
 
 type EventGridProps = {
     events: Event[]
@@ -34,8 +35,9 @@ function EventGrid({ events, matches, isGroup, isSaved, onToggleSave, onOpenDeta
 
 // Szkielet kart pokazywany podczas ładowania
 export function EventGridSkeleton() {
+    const { t } = useTranslation()
     return (
-        <div className="discover-grid" aria-busy="true" aria-label="Ładowanie wydarzeń">
+        <div className="discover-grid" aria-busy="true" aria-label={t('events.loading')}>
             {[1, 2, 3].map((item) => (
                 <div key={item} className="discover-event-card discover-skeleton">
                     <div className="discover-event-image" />

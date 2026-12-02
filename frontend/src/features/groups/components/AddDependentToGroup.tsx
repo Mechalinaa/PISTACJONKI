@@ -4,9 +4,10 @@ import { CircleAlert, UserPlus } from 'lucide-react'
 
 import { describeApiError } from '../../../services/apiErrors'
 import type { Profile } from '../../profiles/types/profile'
-import { RELATION_LABELS } from '../../profiles/utils/profileUtils'
+import { relationLabel } from '../../profiles/utils/profileUtils'
 import { addDependentToGroup } from '../services/groupsService'
 import type { GroupDetails } from '../types/group'
+import { useTranslation } from 'react-i18next'
 
 type AddDependentToGroupProps = {
     groupId: string
@@ -16,6 +17,7 @@ type AddDependentToGroupProps = {
 
 // Dodanie WŁASNEGO podopiecznego do grupy (POST /api/groups/{id}/members)
 function AddDependentToGroup({ groupId, availableDependents, onAdded }: AddDependentToGroupProps) {
+    const { t } = useTranslation()
     const [selectedId, setSelectedId] = useState('')
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
@@ -23,7 +25,7 @@ function AddDependentToGroup({ groupId, availableDependents, onAdded }: AddDepen
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         if (!selectedId) {
-            setError('Wybierz osobę.')
+            setError(t('groups.addDependent.choosePerson'))
             return
         }
         setBusy(true)
@@ -43,33 +45,33 @@ function AddDependentToGroup({ groupId, availableDependents, onAdded }: AddDepen
         <section className="ui-card add-dependent">
             <h3>
                 <UserPlus size={17} />
-                Dodaj jedną ze swoich osób
+                {t('groups.addDependent.title')}
             </h3>
             <p className="ui-muted">
-                Członkowie grupy zobaczą cały profil tej osoby (bez możliwości edycji).
+                {t('groups.addDependent.hint')}
             </p>
 
             <form className="ui-form add-dependent-form" onSubmit={handleSubmit} noValidate>
                 <div className="form-field">
                     <select
                         value={selectedId}
-                        aria-label="Osoba"
+                        aria-label={t('groups.addDependent.person')}
                         onChange={(e) => {
                             setSelectedId(e.target.value)
                             setError('')
                         }}
                     >
-                        <option value="">Wybierz osobę…</option>
+                        <option value="">{t('groups.addDependent.placeholder')}</option>
                         {availableDependents.map((dependent) => (
                             <option key={dependent.id} value={dependent.id}>
                                 {dependent.displayName}
-                                {dependent.relation ? ` (${RELATION_LABELS[dependent.relation]})` : ''}
+                                {dependent.relation ? ` (${relationLabel(dependent.relation)})` : ''}
                             </option>
                         ))}
                     </select>
                 </div>
                 <button type="submit" className="submit-button" disabled={busy}>
-                    {busy ? 'Dodaję…' : 'Dodaj do grupy'}
+                    {busy ? t('groups.addDependent.adding') : t('groups.addDependent.add')}
                 </button>
             </form>
 

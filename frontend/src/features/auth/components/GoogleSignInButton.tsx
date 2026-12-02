@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { GOOGLE_CLIENT_ID } from '../../../services/apiConfig'
+import { useTranslation } from 'react-i18next'
+import { getLanguage } from '../../../i18n'
 
 type GoogleSignInButtonProps = {
     onCredential: (idToken: string) => void
@@ -30,6 +32,7 @@ function loadGoogleScript(): Promise<void> {
 // Przycisk „Zaloguj przez Google” (Google Identity Services).
 // Wymaga VITE_GOOGLE_CLIENT_ID – bez niego komponent nic nie renderuje.
 function GoogleSignInButton({ onCredential }: GoogleSignInButtonProps) {
+    const { t } = useTranslation()
     const containerRef = useRef<HTMLDivElement>(null)
     const callbackRef = useRef(onCredential)
     const [failed, setFailed] = useState(false)
@@ -55,7 +58,7 @@ function GoogleSignInButton({ onCredential }: GoogleSignInButtonProps) {
                     size: 'large',
                     shape: 'pill',
                     text: 'continue_with',
-                    locale: 'pl',
+                    locale: getLanguage(),
                 })
             })
             .catch(() => {
@@ -70,7 +73,7 @@ function GoogleSignInButton({ onCredential }: GoogleSignInButtonProps) {
     if (!GOOGLE_CLIENT_ID) return null
 
     if (failed) {
-        return <p className="auth-muted">Logowanie przez Google jest chwilowo niedostępne.</p>
+        return <p className="auth-muted">{t('auth.googleUnavailable')}</p>
     }
 
     return <div className="auth-google" ref={containerRef} />

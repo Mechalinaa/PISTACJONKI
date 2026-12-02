@@ -38,10 +38,4 @@ export interface DayPlan {
 // Punkt w edycji (PUT) – bez id i kolejności, kolejność = kolejność listy
 export type DayPlanItemInput = Omit<DayPlanItem, 'id' | 'orderIndex'>
 
-export const ITEM_TYPE_LABELS: Record<DayPlanItemType, string> = {
-    EVENT: 'Wydarzenie',
-    MEAL: 'Posiłek',
-    BREAK: 'Odpoczynek',
-    FREE_TIME: 'Czas wolny',
-    OTHER: 'Inne',
-}
+// Nazwy typów punktów planu: i18n/locales → plan.itemTypes.*

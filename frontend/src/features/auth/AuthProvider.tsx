@@ -9,6 +9,7 @@ import { AuthContext } from './authContext'
 import type { AuthStatus } from './authContext'
 import * as authService from './authService'
 import type { AuthResponse, RegisterInput, StoredSession } from './authService'
+import { t } from '../../i18n'
 
 // Odczyt zapisanego tokenu przy starcie aplikacji
 function loadInitialSession(): StoredSession | null {
@@ -39,7 +40,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
     // 401 z dowolnego endpointu 🔒 → usuń token i pokaż logowanie
     useEffect(() => {
-        setUnauthorizedHandler(() => endSession('Sesja wygasła. Zaloguj się ponownie.'))
+        setUnauthorizedHandler(() => endSession(t('auth.sessionExpired')))
         return () => setUnauthorizedHandler(null)
     }, [endSession])
 
@@ -70,7 +71,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
         if (!session) return
         const msLeft = Date.parse(session.expiresAt) - Date.now()
         const timer = setTimeout(
-            () => endSession('Sesja wygasła po 24 godzinach. Zaloguj się ponownie.'),
+            () => endSession(t('auth.sessionExpired24h')),
             Math.max(msLeft, 0)
         )
         return () => clearTimeout(timer)

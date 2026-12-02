@@ -7,6 +7,7 @@ import { PlanLayer } from './PlanLayer'
 import type { MapPlan, MapPoint } from './types'
 import { groupEventsByPlace, planPoints } from './mapUtils'
 import { useLargeMarkers } from './useLargeMarkers'
+import { useTranslation } from 'react-i18next'
 
 export type PlanMapProps = {
     // Plan dnia w kształcie mapPayload / VoicePlan: { start, stops[], legs[], rainVariant? }.
@@ -22,6 +23,7 @@ export type PlanMapProps = {
 
 // Mapa planu dnia. Lista planu (godziny, dojazdy, linki) musi być obok – mapa jej nie zastępuje.
 function PlanMap({ plan, events = [], onOpenDetails, ariaLabel, largeMarkers, className }: PlanMapProps) {
+    const { t } = useTranslation()
     const large = useLargeMarkers(largeMarkers)
     const [showRain, setShowRain] = useState(false)
 
@@ -41,8 +43,8 @@ function PlanMap({ plan, events = [], onOpenDetails, ariaLabel, largeMarkers, cl
     const label =
         ariaLabel ??
         (plan
-            ? `Mapa planu dnia: ${stopsOnMap} z ${stopsTotal} punktów na mapie. Szczegóły planu są na liście.`
-            : 'Mapa proponowanych wydarzeń. Szczegóły są na liście.')
+            ? t('map.planAria', { onMap: stopsOnMap, total: stopsTotal })
+            : t('map.suggestionsAria'))
 
     return (
         <div className="gm-plan-map">
@@ -63,18 +65,17 @@ function PlanMap({ plan, events = [], onOpenDetails, ariaLabel, largeMarkers, cl
             <div className="gm-caption gm-legend">
                 {plan && (
                     <span>
-                        <span className="gm-legend-line" aria-hidden="true" /> linia prosta, orientacyjnie – nie trasa
-                        dojazdu
+                        <span className="gm-legend-line" aria-hidden="true" /> {t('map.straightLineLegend')}
                     </span>
                 )}
                 {plan && stopsOnMap < stopsTotal && (
-                    <span>Bez lokalizacji (tylko na liście): {stopsTotal - stopsOnMap}</span>
+                    <span>{t('map.withoutLocation', { count: stopsTotal - stopsOnMap })}</span>
                 )}
-                {suggestions.length > 0 && <span>A, B, C… – wydarzenia z rozmowy</span>}
+                {suggestions.length > 0 && <span>{t('map.conversationEvents')}</span>}
                 {rainPlaces.length > 0 && (
                     <label className="gm-rain-toggle">
                         <input type="checkbox" checked={showRain} onChange={(e) => setShowRain(e.target.checked)} />
-                        Pokaż wariant na deszcz ({rainPlaces.length})
+                        {t('map.showRainVariant', { count: rainPlaces.length })}
                     </label>
                 )}
             </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import '../profiles.css'
 
@@ -16,37 +17,34 @@ type HealthConsentProps = {
 // Prośba o zgodę na przetwarzanie danych o zdrowiu (RODO art. 9).
 // Checkbox NIGDY nie jest zaznaczony domyślnie – zgoda musi być świadoma i dobrowolna.
 function HealthConsent({ onConsent, confirmLabel, onDecline, declineLabel, busy = false }: HealthConsentProps) {
+    const { t } = useTranslation()
     const [checked, setChecked] = useState(false)
 
     return (
-        <div className="health-consent" role="region" aria-label="Zgoda na dane o zdrowiu">
+        <div className="health-consent" role="region" aria-label={t('consent.aria')}>
             <div className="health-consent-heading">
                 <ShieldCheck size={20} />
-                <strong>Potrzebujemy Twojej zgody</strong>
+                <strong>{t('consent.title')}</strong>
             </div>
 
             <div className="health-consent-text">
                 <p>
-                    Potrzeby i ograniczenia (np. poruszanie się na wózku, pętla indukcyjna, dieta) to dane
-                    o zdrowiu, które prawo (RODO, art. 9) szczególnie chroni.
+                    {t('consent.intro')}
                 </p>
                 <ul>
-                    <li>Używamy ich wyłącznie do dopasowania wydarzeń do Ciebie i Twoich bliskich.</li>
+                    <li>{t('consent.point1')}</li>
                     <li>
-                        Twoje potrzeby inni członkowie grup zobaczą tylko wtedy, gdy sam(a) na to pozwolisz.
-                        Potrzeby podopiecznych widzą członkowie grup, do których ich dodasz.
+                        {t('consent.point2')}
                     </li>
                     <li>
-                        Zgoda jest dobrowolna. Możesz ją wycofać w każdej chwili w ustawieniach konta –
-                        usuniemy wtedy wszystkie zapisane potrzeby z Twojego profilu i profili podopiecznych.
+                        {t('consent.point3')}
                     </li>
                 </ul>
             </div>
 
             <label className="ui-checkbox">
                 <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-                Wyrażam zgodę na przetwarzanie danych o zdrowiu moich i moich podopiecznych w celu
-                dopasowania wydarzeń.
+                {t('consent.checkbox')}
             </label>
 
             <div className="health-consent-actions">
@@ -60,9 +58,9 @@ function HealthConsent({ onConsent, confirmLabel, onDecline, declineLabel, busy 
                     className="submit-button"
                     onClick={() => void onConsent()}
                     disabled={!checked || busy}
-                    title={checked ? undefined : 'Najpierw zaznacz zgodę'}
+                    title={checked ? undefined : t('consent.checkFirst')}
                 >
-                    {busy ? 'Chwileczkę…' : confirmLabel}
+                    {busy ? t('common.wait') : confirmLabel}
                 </button>
             </div>
         </div>

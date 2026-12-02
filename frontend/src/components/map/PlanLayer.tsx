@@ -4,11 +4,13 @@ import type { MapPlan, MapPoint } from './types'
 import { pinIcon } from './mapIcons'
 import { describeLeg, stopPoint, stopTime } from './mapUtils'
 import { StartMarker } from './EventsLayer'
+import { useTranslation } from 'react-i18next'
 
 // Plan dnia: punkt startu, ponumerowane przystanki i linie proste między nimi.
 // Linie to tylko kolejność – NIE trasa dojazdu (ta jest pod linkiem mapsUrl).
 // Przystanek bez lat/lng pomijamy na mapie (zostaje na liście planu).
 export function PlanLayer({ plan, large }: { plan: MapPlan; large: boolean }) {
+    const { t } = useTranslation()
     const pointFor = (order: number): MapPoint | null => {
         if (order === 0) return plan.start ? { lat: plan.start.lat, lng: plan.start.lng } : null
         const stop = plan.stops.find((candidate) => candidate.order === order)
@@ -38,13 +40,13 @@ export function PlanLayer({ plan, large }: { plan: MapPlan; large: boolean }) {
                         }}
                     >
                         <Tooltip sticky>
-                            {describeLeg(leg)} – linia prosta, orientacyjnie
+                            {t('map.straightLineTooltip', { leg: describeLeg(leg) })}
                         </Tooltip>
                     </Polyline>
                 )
             })}
 
-            {plan.start && <StartMarker point={plan.start} large={large} caption="Start" />}
+            {plan.start && <StartMarker point={plan.start} large={large} caption={t('map.start')} />}
 
             {plan.stops.map((stop) => {
                 const point = stopPoint(stop)
@@ -68,22 +70,22 @@ export function PlanLayer({ plan, large }: { plan: MapPlan; large: boolean }) {
                             </p>
                             <ul className="gm-popup-events">
                                 <li className="gm-popup-event">
-                                    {time && <span>Godziny: {time}</span>}
+                                    {time && <span>{t('map.hours', { time })}</span>}
                                     {leg && (
                                         <span>
-                                            Dojazd {leg.fromOrder === 0 ? 'ze startu' : `z punktu ${leg.fromOrder}`}:{' '}
+                                            {leg.fromOrder === 0 ? t('map.travelFromStart') : t('map.travelFromStop', { order: leg.fromOrder })}:{' '}
                                             {describeLeg(leg)}
                                         </span>
                                     )}
                                     <span className="gm-popup-actions">
                                         {leg?.mapsUrl && (
                                             <a href={leg.mapsUrl} target="_blank" rel="noreferrer">
-                                                Trasa dojazdu
+                                                {t('map.route')}
                                             </a>
                                         )}
                                         {stop.url && (
                                             <a href={stop.url} target="_blank" rel="noreferrer">
-                                                Strona wydarzenia
+                                                {t('events.eventPage')}
                                             </a>
                                         )}
                                     </span>

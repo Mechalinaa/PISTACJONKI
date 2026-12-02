@@ -22,10 +22,12 @@ class EventController {
 
     private final EventQueryService queryService;
     private final EventSourcesService sourcesService;
+    private final EventLocalizer localizer;
 
-    EventController(EventQueryService queryService, EventSourcesService sourcesService) {
+    EventController(EventQueryService queryService, EventSourcesService sourcesService, EventLocalizer localizer) {
         this.queryService = queryService;
         this.sourcesService = sourcesService;
+        this.localizer = localizer;
     }
 
     /**
@@ -39,7 +41,8 @@ class EventController {
      */
     @GetMapping
     List<EventSearchResultDto> search(@Valid EventFilter filter) {
-        return queryService.search(filter);
+        // Accept-Language: en -> opisy po angielsku (z cache; brakujące tłumaczymy w tle). Filtry działają na oryginale.
+        return localizer.localizeResults(queryService.search(filter));
     }
 
     /**
@@ -53,6 +56,6 @@ class EventController {
 
     @GetMapping("/{id}")
     EventDto getById(@PathVariable String id) {
-        return queryService.getById(id);
+        return localizer.localize(queryService.getById(id));
     }
 }

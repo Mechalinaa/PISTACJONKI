@@ -7,6 +7,7 @@ import { GOOGLE_CLIENT_ID } from '../../../services/apiConfig'
 import { useAuth } from '../useAuth'
 import GoogleSignInButton from './GoogleSignInButton'
 import type { AuthMode } from '../../../routes'
+import { useTranslation } from 'react-i18next'
 import '../auth.css'
 
 type AuthPanelProps = {
@@ -24,6 +25,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Formularz logowania / rejestracji (moduł Autoryzacja, strona „Logowanie”).
 // Po sukcesie wywołuje onSuccess – strona wraca tam, skąd użytkownik przyszedł.
 function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
+    const { t } = useTranslation()
     const { login, register, loginWithGoogle, notice } = useAuth()
 
     const [email, setEmail] = useState('')
@@ -42,21 +44,21 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
     // Walidacja zgodna z backendem (RegisterRequest / LoginRequest)
     const validate = (): Record<string, string> => {
         const result: Record<string, string> = {}
-        if (!EMAIL_PATTERN.test(email.trim())) result.email = 'Podaj poprawny adres email.'
+        if (!EMAIL_PATTERN.test(email.trim())) result.email = t('authPanel.errors.email')
 
         if (!password) {
-            result.password = 'Podaj hasło.'
+            result.password = t('authPanel.errors.passwordRequired')
         } else if (mode === 'register') {
             // Backend: 8–72 znaki, BCrypt liczy maks. 72 bajty
-            if (password.length < 8) result.password = 'Hasło musi mieć co najmniej 8 znaków.'
+            if (password.length < 8) result.password = t('authPanel.errors.passwordShort')
             else if (new TextEncoder().encode(password).length > 72) {
-                result.password = 'Hasło jest za długie (maks. 72 znaki, polskie litery liczą się podwójnie).'
+                result.password = t('authPanel.errors.passwordLong')
             }
         }
 
         if (mode === 'register') {
-            if (!displayName.trim()) result.displayName = 'Podaj, jak mamy się do Ciebie zwracać.'
-            else if (displayName.trim().length > 100) result.displayName = 'Maksymalnie 100 znaków.'
+            if (!displayName.trim()) result.displayName = t('authPanel.errors.nameRequired')
+            else if (displayName.trim().length > 100) result.displayName = t('authPanel.errors.nameLong')
         }
         return result
     }
@@ -104,8 +106,8 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                     <KeyRound size={21} />
                 </div>
                 <div>
-                    <h2>{mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}</h2>
-                    <p>Konto pozwala zapisać Twój profil, profile bliskich i wspólne grupy.</p>
+                    <h2>{mode === 'login' ? t('nav.login') : t('nav.register')}</h2>
+                    <p>{t('authPanel.intro')}</p>
                 </div>
             </div>
 
@@ -123,14 +125,14 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                 </div>
             )}
 
-            <div className="ui-tabs auth-tabs" role="tablist" aria-label="Logowanie lub rejestracja">
+            <div className="ui-tabs auth-tabs" role="tablist" aria-label={t('authPanel.tabsAria')}>
                 <button
                     type="button"
                     role="tab"
                     aria-selected={mode === 'login'}
                     onClick={() => switchMode('login')}
                 >
-                    Logowanie
+                    {t('pages.login')}
                 </button>
                 <button
                     type="button"
@@ -138,7 +140,7 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                     aria-selected={mode === 'register'}
                     onClick={() => switchMode('register')}
                 >
-                    Rejestracja
+                    {t('authPanel.registration')}
                 </button>
             </div>
 
@@ -147,7 +149,7 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                     <div className="form-field">
                         <label htmlFor="auth-name">
                             <UserRound size={16} />
-                            Jak masz na imię?
+                            {t('authPanel.name')}
                         </label>
                         <input
                             id="auth-name"
@@ -181,7 +183,7 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                 <div className="form-field">
                     <label htmlFor="auth-password">
                         <Lock size={16} />
-                        Hasło
+                        {t('errors.fields.password')}
                     </label>
                     <input
                         id="auth-password"
@@ -194,7 +196,7 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                     {errors.password ? (
                         <span className="ui-field-error">{errors.password}</span>
                     ) : (
-                        mode === 'register' && <span className="ui-field-hint">Od 8 do 72 znaków.</span>
+                        mode === 'register' && <span className="ui-field-hint">{t('authPanel.passwordHint')}</span>
                     )}
                 </div>
 
@@ -206,21 +208,21 @@ function AuthPanel({ intro, mode, onModeChange, onSuccess }: AuthPanelProps) {
                 )}
 
                 <button className="submit-button auth-submit" type="submit" disabled={busy}>
-                    {busy ? 'Chwileczkę…' : mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}
+                    {busy ? t('common.wait') : mode === 'login' ? t('nav.login') : t('nav.register')}
                 </button>
             </form>
 
             {GOOGLE_CLIENT_ID && (
                 <>
                     <div className="auth-divider">
-                        <span>albo</span>
+                        <span>{t('authPanel.or')}</span>
                     </div>
                     <GoogleSignInButton onCredential={handleGoogle} />
                 </>
             )}
 
             <p className="auth-muted auth-footnote">
-                Odkrywaj działa bez konta – logowanie jest potrzebne do profili, grup i ustawień konta.
+                {t('authPanel.footnote')}
             </p>
         </section>
     )

@@ -24,6 +24,7 @@ import {
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 import GoingButton from '../../myday/components/GoingButton'
+import { useTranslation } from 'react-i18next'
 
 type EventCardProps = {
     event: Event
@@ -36,14 +37,15 @@ type EventCardProps = {
 }
 
 function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails, planB = false }: EventCardProps) {
+    const { t } = useTranslation()
     const time = formatEventTime(event)
     const saveLabel = planB
         ? isSaved
-            ? 'Usuń z Planu B'
-            : 'Dodaj do Planu B'
+            ? t('myDay.removePlanB')
+            : t('events.addPlanB')
         : isSaved
-          ? 'Usuń z zapisanych'
-          : 'Zapisz wydarzenie'
+          ? t('events.unsave')
+          : t('events.save')
 
     return (
         <article className="discover-event-card">
@@ -86,7 +88,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     ) : (
                         <li className="discover-unknown">
                             <Clock3 size={15} />
-                            Godzina: brak danych
+                            {t('plan.timeUnknown')}
                         </li>
                     )}
 
@@ -103,7 +105,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     {typeof event.distanceKm === 'number' && (
                         <li>
                             <Navigation size={15} />
-                            {event.distanceKm.toFixed(1)} km od Ciebie
+                            {t('events.distanceFromYou', { km: event.distanceKm.toFixed(1) })}
                         </li>
                     )}
                 </ul>
@@ -113,14 +115,14 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     {planB && event.indoor === true && (
                         <span className="discover-tag">
                             <Umbrella size={13} />
-                            INDOOR · pod dachem
+                            {t('events.indoorBadge')}
                         </span>
                     )}
 
                     {event.price.isFree === true ? (
                         <span className="discover-tag free">
                             <Ticket size={13} />
-                            Bezpłatny wstęp
+                            {t('events.freeEntry')}
                         </span>
                     ) : (
                         <span className="discover-tag">
@@ -132,14 +134,14 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     {event.registrationRequired === true && (
                         <span className="discover-tag warning">
                             <ClipboardCheck size={13} />
-                            Wymagane zapisy
+                            {t('events.registrationRequired')}
                         </span>
                     )}
 
                     {event.registrationRequired === false && (
                         <span className="discover-tag">
                             <ClipboardCheck size={13} />
-                            Bez zapisów
+                            {t('events.noRegistration')}
                         </span>
                     )}
                 </div>
@@ -153,7 +155,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                         {match.unconfirmedNeeds.length > 0 && (
                             <p className="discover-match unconfirmed">
                                 <CircleAlert size={14} />
-                                Nie można potwierdzić: {match.unconfirmedNeeds.join(', ')} – sprawdź u organizatora
+                                {t('events.unconfirmedNeeds', { list: match.unconfirmedNeeds.join(', ') })}
                             </p>
                         )}
                     </>
@@ -166,7 +168,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     className="discover-details-button"
                     onClick={() => onOpenDetails(event)}
                 >
-                    Zobacz szczegóły
+                    {t('events.seeDetails')}
                     <ChevronRight size={16} />
                 </button>
             </div>

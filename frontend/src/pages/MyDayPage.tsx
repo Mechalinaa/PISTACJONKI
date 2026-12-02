@@ -10,6 +10,8 @@ import { groupByDay } from '../features/myday/groupByDay'
 import type { DayGroup } from '../features/myday/groupByDay'
 import { useMyDay } from '../features/myday/useMyDay'
 import { usePlanBEvents } from '../features/myday/usePlanBEvents'
+import { useTranslation } from 'react-i18next'
+import { localeTag } from '../i18n'
 import '../features/discover/discover.css'
 import '../features/myday/myday.css'
 
@@ -20,7 +22,7 @@ function startTime(event: Event, dateKey: string): string | null {
     const start = new Date(event.start)
     const startKey = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(start)
     if (startKey < dateKey) return null // trwa od wcześniejszego dnia
-    return new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(start)
+    return new Intl.DateTimeFormat(localeTag(), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(start)
 }
 
 // Dzień w „Mój dzień”: wydarzenia „Wybieram się” i – pod nimi – Plan B na ten dzień
@@ -50,6 +52,7 @@ type MyDayPageProps = {
 // a pod planem każdego dnia – wydarzenia zapisane w Planie B (na deszcz) na ten dzień.
 // Plan dnia z posiłkami jest w zakładce „Zaplanuj”.
 function MyDayPage({ onBrowse }: MyDayPageProps) {
+    const { t } = useTranslation()
     const { state, refresh } = useMyDay()
     const [details, setDetails] = useState<Event | null>(null)
     const saved = useSavedEvents(state.userId)
@@ -62,7 +65,7 @@ function MyDayPage({ onBrowse }: MyDayPageProps) {
         const time = startTime(event, dateKey)
         return (
             <span className={`my-day-time ${time ? '' : 'unknown'}`}>
-                {time ?? (event.timeKnown === false ? 'Godzina: brak danych' : 'Trwa')}
+                {time ?? (event.timeKnown === false ? t('plan.timeUnknown') : t('myDay.ongoing'))}
             </span>
         )
     }
@@ -81,15 +84,15 @@ function MyDayPage({ onBrowse }: MyDayPageProps) {
 
     let content
     if (state.status === 'idle' || (state.status === 'loading' && state.events.length === 0) || (days.length === 0 && planB.loading)) {
-        content = <LoadingBox text="Wczytuję Twoje wydarzenia…" />
+        content = <LoadingBox text={t('myDay.loading')} />
     } else if (state.status === 'error') {
         content = <ErrorBox error={new Error(state.error ?? '')} onRetry={() => void refresh()} />
     } else if (days.length === 0) {
         content = (
             <div className="ui-card my-day-empty">
-                <p>Nie masz jeszcze zaplanowanych wydarzeń</p>
+                <p>{t('myDay.empty')}</p>
                 <button type="button" className="submit-button" onClick={onBrowse}>
-                    Przeglądaj wydarzenia
+                    {t('myDay.browse')}
                 </button>
             </div>
         )
@@ -110,14 +113,14 @@ function MyDayPage({ onBrowse }: MyDayPageProps) {
                                 ))}
                             </ul>
                         ) : (
-                            <p className="my-day-none">Na ten dzień masz tylko Plan B.</p>
+                            <p className="my-day-none">{t('myDay.onlyPlanB')}</p>
                         )}
 
                         {day.planB.length > 0 && (
-                            <div className="my-day-planb" aria-label={`Plan B – ${day.label}`}>
+                            <div className="my-day-planb" aria-label={t('myDay.planBAria', { day: day.label })}>
                                 <h3>
                                     <CloudRain size={17} aria-hidden="true" />
-                                    Plan B – na deszcz
+                                    {t('myDay.planBTitle')}
                                 </h3>
                                 <ul className="my-day-list">
                                     {day.planB.map((event) => (
@@ -128,11 +131,11 @@ function MyDayPage({ onBrowse }: MyDayPageProps) {
                                                 type="button"
                                                 className="my-day-planb-remove"
                                                 onClick={() => planBSaved.toggleSaved(event.id)}
-                                                aria-label={`Usuń z Planu B: ${event.title}`}
-                                                title="Usuń z Planu B"
+                                                aria-label={t('myDay.removePlanBAria', { title: event.title })}
+                                                title={t('myDay.removePlanB')}
                                             >
                                                 <X size={16} aria-hidden="true" />
-                                                Usuń
+                                                {t('common.remove')}
                                             </button>
                                         </li>
                                     ))}
@@ -149,7 +152,7 @@ function MyDayPage({ onBrowse }: MyDayPageProps) {
         <div className="dashboard">
             <section className="welcome-section">
                 <div>
-                    <h1>Mój dzień</h1>
+                    <h1>{t('pages.myDay')}</h1>
                 </div>
             </section>
 

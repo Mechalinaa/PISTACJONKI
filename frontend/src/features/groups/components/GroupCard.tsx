@@ -1,7 +1,8 @@
 import { ChevronRight, Crown, Users } from 'lucide-react'
 
-import { formatDate, pluralize } from '../../../utils/format'
+import { formatDate } from '../../../utils/format'
 import type { GroupSummary } from '../types/group'
+import { useTranslation } from 'react-i18next'
 
 type GroupCardProps = {
     group: GroupSummary
@@ -10,6 +11,7 @@ type GroupCardProps = {
 
 // Karta grupy na liście „Moje grupy”
 function GroupCard({ group, onOpen }: GroupCardProps) {
+    const { t } = useTranslation()
     const isOwner = group.myRole === 'OWNER'
 
     return (
@@ -23,10 +25,10 @@ function GroupCard({ group, onOpen }: GroupCardProps) {
                 <div className="group-card-meta">
                     <span className={`ui-badge ${isOwner ? 'solid' : 'green'}`}>
                         {isOwner && <Crown size={11} />}
-                        {isOwner ? 'Właściciel' : 'Członek'}
+                        {isOwner ? t('groups.owner') : t('groups.member')}
                     </span>
                     <span>
-                        {group.memberCount} {pluralize(group.memberCount, 'osoba', 'osoby', 'osób')}
+                        {t('groups.people', { count: group.memberCount })}
                     </span>
                     <span>· od {formatDate(group.createdAt)}</span>
                 </div>

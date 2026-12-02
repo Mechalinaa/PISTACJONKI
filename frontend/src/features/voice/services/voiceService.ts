@@ -7,7 +7,9 @@
 
 import { IS_BACKEND_CONFIGURED, apiUrl } from '../../../services/apiConfig'
 import { getApiToken } from '../../../services/apiClient'
+import { languageHeaders } from '../../../i18n'
 import type { VoiceError } from '../types/voice'
+import { t } from '../../../i18n'
 
 export class VoiceServiceError extends Error {
     readonly voiceError: VoiceError
@@ -19,14 +21,12 @@ export class VoiceServiceError extends Error {
     }
 }
 
-const UNAVAILABLE: VoiceError = {
-    kind: 'unavailable',
-    message: 'Asystent głosowy jest chwilowo niedostępny. Możesz szukać wydarzeń ręcznie.',
-}
+// Funkcja, nie stała – komunikat w języku wybranym w chwili błędu
+const unavailable = (): VoiceError => ({ kind: 'unavailable', message: t('voice.errors.unavailable') })
 
 function minutesText(seconds: number): string {
     const minutes = Math.max(1, Math.ceil(seconds / 60))
-    return minutes === 1 ? '1 minutę' : minutes < 5 ? `${minutes} minuty` : `${minutes} minut`
+    return t('voice.errors.minutes', { count: minutes })
 }
 
 async function rateLimitError(response: Response): Promise<VoiceError> {
@@ -45,12 +45,12 @@ async function rateLimitError(response: Response): Promise<VoiceError> {
     if (code === 'DAILY_LIMIT_REACHED') {
         return {
             kind: 'daily-limit',
-            message: 'Dzienny limit rozmów głosowych się wyczerpał. Wyszukiwanie działa dalej bez głosu.',
+            message: t('voice.errors.dailyLimit'),
         }
     }
     return {
         kind: 'rate-limited',
-        message: `Za dużo rozmów w krótkim czasie. Spróbuj ponownie za ${minutesText(seconds)}.`,
+        message: t('voice.errors.rateLimited', { time: minutesText(seconds) }),
     }
 }
 
@@ -63,7 +63,7 @@ export async function fetchSignedUrl(): Promise<SignedSession> {
     // Bez adresu backendu (tryb demo) nie ma skąd wziąć signed URL
     if (!IS_BACKEND_CONFIGURED) {
         console.warn('[Asystent głosowy] Brak VITE_API_URL w frontend/.env.local – nie ma skąd pobrać signed URL.')
-        throw new VoiceServiceError(UNAVAILABLE)
+        throw new VoiceServiceError(unavailable())
     }
 
     let response: Response
@@ -72,27 +72,31 @@ export async function fetchSignedUrl(): Promise<SignedSession> {
         // Agent odsyła go w nagłówku X-Agent-Session – tożsamość ustala backend, nie model.
         const token = getApiToken()
         response = await fetch(apiUrl('/api/elevenlabs/signed-url'), {
-            headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            headers: {
+                Accept: 'application/json',
+                ...languageHeaders(),
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
             cache: 'no-store',
         })
     } catch {
         throw new VoiceServiceError({
             kind: 'network',
-            message: 'Brak połączenia z serwerem aplikacji. Sprawdź internet i spróbuj ponownie.',
+            message: t('voice.errors.network'),
         })
     }
 
     if (response.status === 429) throw new VoiceServiceError(await rateLimitError(response))
     if (response.status === 502 || response.status === 503 || response.status === 504) {
-        throw new VoiceServiceError(UNAVAILABLE)
+        throw new VoiceServiceError(unavailable())
     }
     if (!response.ok) {
-        throw new VoiceServiceError({ kind: 'unavailable', message: 'Nie udało się uruchomić rozmowy.' })
+        throw new VoiceServiceError({ kind: 'unavailable', message: t('voice.errors.startFailed') })
     }
 
     const body = (await response.json().catch(() => null)) as { signedUrl?: unknown; userToken?: unknown } | null
     if (!body || typeof body.signedUrl !== 'string' || !body.signedUrl.startsWith('wss://')) {
-        throw new VoiceServiceError({ kind: 'unavailable', message: 'Nie udało się uruchomić rozmowy.' })
+        throw new VoiceServiceError({ kind: 'unavailable', message: t('voice.errors.startFailed') })
     }
     return { signedUrl: body.signedUrl, userToken: typeof body.userToken === 'string' ? body.userToken : '' }
 }

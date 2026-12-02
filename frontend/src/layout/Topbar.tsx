@@ -1,9 +1,14 @@
 import { Accessibility, ChevronRight, Menu, MessageCircle, Sparkles } from 'lucide-react'
 
+import { useTranslation } from 'react-i18next'
+
+import { pageLabelKey } from '../routes'
+import type { PageName } from '../routes'
+import LanguageToggle from './LanguageToggle'
 import './layout.css'
 
 type TopbarProps = {
-    activePage: string
+    activePage: PageName
     accessibilityOpen: boolean
     onOpenAccessibility: () => void // panel „Dostępność”
     showAgentButton: boolean // „Porozmawiaj z agentem” – poza stroną główną gościa (tam jest duży przycisk)
@@ -29,10 +34,11 @@ function Topbar({
     onRegister,
     onHome,
 }: TopbarProps) {
+    const { t } = useTranslation()
     return (
         <header className={`topbar ${isGuest ? 'topbar-guest' : ''}`}>
             {isGuest ? (
-                <button className="topbar-brand" onClick={onHome} aria-label="GdańskSięDzieje – strona główna">
+                <button className="topbar-brand" onClick={onHome} aria-label={t('nav.homeAria')}>
                     <span className="brand-icon" aria-hidden="true">
                         <Sparkles size={19} />
                     </span>
@@ -42,14 +48,14 @@ function Topbar({
                 </button>
             ) : (
                 <>
-                    <button className="mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Otwórz menu">
+                    <button className="mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label={t('nav.openMenu')}>
                         <Menu size={23} />
                     </button>
 
-                    <nav className="breadcrumb" aria-label="Jesteś tutaj">
+                    <nav className="breadcrumb" aria-label={t('nav.youAreHere')}>
                         <span>GdańskSięDzieje</span>
                         <ChevronRight size={15} aria-hidden="true" />
-                        <strong aria-current="page">{activePage}</strong>
+                        <strong aria-current="page">{t(pageLabelKey(activePage))}</strong>
                     </nav>
                 </>
             )}
@@ -60,10 +66,10 @@ function Topbar({
                         className="topbar-agent"
                         onClick={onOpenAgent}
                         aria-haspopup="dialog"
-                        aria-label="Porozmawiaj z agentem"
+                        aria-label={t('nav.talkToAgent')}
                     >
                         <MessageCircle size={19} aria-hidden="true" />
-                        <span>Porozmawiaj z agentem</span>
+                        <span>{t('nav.talkToAgent')}</span>
                     </button>
                 )}
 
@@ -74,16 +80,18 @@ function Topbar({
                     aria-expanded={accessibilityOpen}
                 >
                     <Accessibility size={20} aria-hidden="true" />
-                    <span>Dostępność</span>
+                    <span>{t('nav.accessibility')}</span>
                 </button>
+
+                <LanguageToggle />
 
                 {showAuthButtons && (
                     <>
                         <button className="topbar-login" onClick={onLogin}>
-                            Zaloguj się
+                            {t('nav.login')}
                         </button>
                         <button className="topbar-register" onClick={onRegister}>
-                            Załóż konto
+                            {t('nav.register')}
                         </button>
                     </>
                 )}

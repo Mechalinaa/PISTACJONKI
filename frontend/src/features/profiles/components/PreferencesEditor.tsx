@@ -14,17 +14,20 @@ import type { Label, LabelType, Profile } from '../types/profile'
 import HealthConsent from './HealthConsent'
 import LanguagePicker from './LanguagePicker'
 import ProfileLabels from './ProfileLabels'
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../../../i18n'
 
 // Preferencje = profil własny z backendu (GET/PUT /api/me/profile). Edycja w miejscu, bez okna:
 // 1. Zainteresowania (etykiety INTEREST), 2. Filtry (budżet, języki, preferencje, dostępność).
 // PUT to pełna zamiana – pola spoza formularza (imię, rok urodzenia, notatka) odsyłamy bez zmian.
 
-const BUDGETS: { value: number | null; label: string }[] = [
-    { value: null, label: 'Bez limitu' },
-    { value: 0, label: 'Za darmo' },
-    { value: 20, label: 'Do 20 zł' },
-    { value: 50, label: 'Do 50 zł' },
-    { value: 100, label: 'Do 100 zł' },
+// Etykiety w języku interfejsu: budgetLabel()
+const BUDGETS: { value: number | null }[] = [
+    { value: null },
+    { value: 0 },
+    { value: 20 },
+    { value: 50 },
+    { value: 100 },
 ]
 
 interface Values {
@@ -39,15 +42,23 @@ const toValues = (profile: Profile): Values => ({
     maxBudget: profile.maxBudget,
 })
 
+// null = bez limitu, 0 = za darmo, liczba = „Do X zł”
+function budgetLabel(value: number | null): string {
+    if (value === null) return i18n.t('preferences.budgets.none')
+    if (value === 0) return i18n.t('preferences.budgets.free')
+    return i18n.t('preferences.budgets.upTo', { amount: value })
+}
+
 function sameValues(a: Values, b: Values): boolean {
     const sameList = (x: string[], y: string[]) => x.length === y.length && x.every((item) => y.includes(item))
     return sameList(a.labels, b.labels) && sameList(a.languages, b.languages) && a.maxBudget === b.maxBudget
 }
 
 function PreferencesEditor() {
+    const { t } = useTranslation()
     const { me, refreshMe } = useAuth()
     const own = useApiData(me ? `own-profile:${me.id}` : null, fetchOwnProfile)
-    if (own.loading && !own.data) return <LoadingBox text="Wczytuję preferencje…" />
+    if (own.loading && !own.data) return <LoadingBox text={t('preferences.loading')} />
     if (own.error) return <ErrorBox error={own.error} onRetry={own.reload} />
     if (!own.data) return null
     // Formularz trzyma własny stan; po zapisie porównuje go z odświeżonym profilem z serwera
@@ -65,6 +76,7 @@ function PreferencesEditor() {
 const WHEELCHAIR = 'need.wheelchair'
 
 function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
+    const { t } = useTranslation()
     const { me, refreshMe } = useAuth()
     const labelsState = useLabels()
     const [values, setValues] = useState<Values>(() => toValues(profile))
@@ -95,7 +107,7 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                 languages: next.languages,
                 labels: next.labels,
             })
-            setMessage({ type: 'success', text: 'Zapisano.' })
+            setMessage({ type: 'success', text: t('common.saved') })
             onSaved()
         } catch (err) {
             const error = toApiError(err)
@@ -108,7 +120,7 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
 
     const budgetIsCustom = values.maxBudget !== null && !BUDGETS.some((option) => option.value === values.maxBudget)
 
-    if (labelsState.loading) return <LoadingBox text="Wczytuję listę zainteresowań…" />
+    if (labelsState.loading) return <LoadingBox text={t('preferences.loadingLabels')} />
     if (labelsState.error) return <ErrorBox error={labelsState.error} onRetry={labelsState.reload} />
 
     return (
@@ -120,19 +132,19 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
             }}
         >
             <section className="prefs-section" aria-labelledby="prefs-interests">
-                <h2 id="prefs-interests">Zainteresowania</h2>
+                <h2 id="prefs-interests">{t('interests.title')}</h2>
                 <ProfileLabels labels={ofType('INTEREST')} selected={values.labels} onChange={updateList('labels')} />
             </section>
 
             <section className="prefs-section" aria-labelledby="prefs-filters">
-                <h2 id="prefs-filters">Filtry</h2>
+                <h2 id="prefs-filters">{t('preferences.filters')}</h2>
 
                 <fieldset className="prefs-group">
-                    <legend>Budżet na osobę</legend>
+                    <legend>{t('preferences.budget')}</legend>
                     <div className="search-chips">
                         {BUDGETS.map((option) => (
                             <label
-                                key={option.label}
+                                key={String(option.value)}
                                 className={`search-chip ${values.maxBudget === option.value ? 'selected' : ''}`}
                             >
                                 <input
@@ -144,25 +156,25 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                                         setValues((current) => ({ ...current, maxBudget: option.value }))
                                     }}
                                 />
-                                <span>{option.label}</span>
+                                <span>{budgetLabel(option.value)}</span>
                             </label>
                         ))}
                         {budgetIsCustom && (
                             <span className="search-chip selected">
-                                <span>Do {values.maxBudget} zł</span>
+                                <span>{budgetLabel(values.maxBudget)}</span>
                             </span>
                         )}
                     </div>
                 </fieldset>
 
                 <fieldset className="prefs-group">
-                    <legend>Języki</legend>
+                    <legend>{t('errors.fields.languages')}</legend>
                     <LanguagePicker selected={values.languages} onChange={updateList('languages')} />
                 </fieldset>
 
                 {ofType('PREFERENCE').length > 0 && (
                     <fieldset className="prefs-group">
-                        <legend>Co lubisz</legend>
+                        <legend>{t('preferences.likes')}</legend>
                         <ProfileLabels
                             labels={ofType('PREFERENCE')}
                             selected={values.labels}
@@ -175,7 +187,7 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                     Inne zapisane wcześniej potrzeby zostają na koncie bez zmian. */}
                 {ofType('NEED').some((label) => label.code === WHEELCHAIR) && (
                     <fieldset className="prefs-group">
-                        <legend>Dostępność</legend>
+                        <legend>{t('nav.accessibility')}</legend>
                         <ProfileLabels
                             labels={ofType('NEED').filter((label) => label.code === WHEELCHAIR)}
                             selected={values.labels}
@@ -189,14 +201,14 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
             {consentRequired && (
                 <HealthConsent
                     busy={busy}
-                    confirmLabel="Wyrażam zgodę i zapisuję"
+                    confirmLabel={t('preferences.consentAndSave')}
                     onConsent={async () => {
                         await giveHealthDataConsent()
                         setConsentRequired(false)
                         void refreshMe().catch(() => {})
                         await save(values)
                     }}
-                    declineLabel="Zapisz bez potrzeb"
+                    declineLabel={t('preferences.saveWithoutNeeds')}
                     onDecline={() => {
                         const withoutNeeds = { ...values, labels: values.labels.filter((code) => !isNeed(code)) }
                         setValues(withoutNeeds)
@@ -216,18 +228,18 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
             <div className="prefs-actions">
                 <button type="submit" className="prefs-save" disabled={busy || !changed}>
                     <Save size={20} aria-hidden="true" />
-                    {busy ? 'Zapisuję…' : 'Zapisz zmiany'}
+                    {busy ? t('common.saving') : t('common.saveChanges')}
                 </button>
                 <button type="button" className="prefs-clear" onClick={() => setConfirmClear(true)} disabled={busy}>
                     <Eraser size={19} aria-hidden="true" />
-                    Wyczyść preferencje
+                    {t('preferences.clear')}
                 </button>
             </div>
 
             {confirmClear && me && (
                 <ConfirmDialog
-                    title="Wyczyścić wszystkie preferencje?"
-                    confirmLabel="Wyczyść"
+                    title={t('preferences.clearTitle')}
+                    confirmLabel={t('preferences.clearConfirm')}
                     onClose={() => setConfirmClear(false)}
                     onConfirm={async () => {
                         const empty: Values = { labels: [], languages: [], maxBudget: null }
@@ -235,7 +247,7 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                         await save(empty)
                     }}
                 >
-                    <p>Usuniemy zainteresowania, budżet, języki i pozostałe filtry.</p>
+                    <p>{t('preferences.clearText')}</p>
                 </ConfirmDialog>
             )}
         </form>

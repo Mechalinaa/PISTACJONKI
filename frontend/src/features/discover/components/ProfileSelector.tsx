@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react'
 
 import type { SearchProfileOption } from '../types/event'
+import { useTranslation } from 'react-i18next'
 
 type ProfileSelectorProps = {
     options: SearchProfileOption[] // z prawdziwego konta: mój profil, podopieczni, grupy
@@ -13,6 +14,7 @@ type ProfileSelectorProps = {
 
 // Pole „Dla kogo szukamy?”. Gość nie ma profilu – nie podstawiamy przykładowych danych.
 function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }: ProfileSelectorProps) {
+    const { t } = useTranslation()
     const own = options.filter((option) => option.type === 'profile')
     const dependents = options.filter((option) => option.type === 'dependent')
     const groups = options.filter((option) => option.type === 'group')
@@ -21,15 +23,15 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
         <div className="form-field">
             <label htmlFor="profile">
                 <Users size={16} />
-                Dla kogo szukamy?
+                {t('search.forWhom')}
             </label>
 
             {isGuest ? (
                 <p className="discover-guest-field">
                     <button type="button" className="text-button" onClick={onLogin}>
-                        Zaloguj się
+                        {t('nav.login')}
                     </button>
-                    , aby dopasować wyniki do siebie, bliskich lub grupy.
+                    {t('search.loginToMatch')}
                 </p>
             ) : (
                 <select id="profile" value={value} onChange={(e) => onChange(e.target.value)}>
@@ -40,7 +42,7 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
                     ))}
 
                     {dependents.length > 0 && (
-                        <optgroup label="Moje osoby">
+                        <optgroup label={t('groups.myPeople')}>
                             {dependents.map((option) => (
                                 <option key={option.id} value={option.id}>
                                     {option.label}
@@ -50,7 +52,7 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
                     )}
 
                     {groups.length > 0 && (
-                        <optgroup label="Moje grupy">
+                        <optgroup label={t('groups.myGroups')}>
                             {groups.map((option) => (
                                 <option key={option.id} value={option.id}>
                                     {option.label}
@@ -59,7 +61,7 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
                         </optgroup>
                     )}
 
-                    {loading && <option disabled>Wczytuję osoby i grupy…</option>}
+                    {loading && <option disabled>{t('search.loadingPeople')}</option>}
                 </select>
             )}
         </div>

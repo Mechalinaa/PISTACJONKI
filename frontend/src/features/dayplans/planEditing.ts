@@ -2,6 +2,7 @@
 // Ostateczną walidację (godziny wydarzeń, budżet) robi backend przy PUT – tu tylko szybka informacja.
 
 import type { DayPlanItem, DayPlanItemInput } from './dayPlanTypes'
+import { localeTag, t } from '../../i18n'
 
 export function toMinutes(time: string): number {
     const [h, m] = time.split(':').map(Number)
@@ -35,9 +36,9 @@ export function summarizeCost(items: DayPlanItemInput[]): CostSummary {
 }
 
 export function formatCost({ total, incomplete }: CostSummary): string {
-    if (total === null) return incomplete ? 'brak danych o cenach' : 'bezpłatnie'
-    const text = total === 0 ? 'bezpłatnie' : `${total.toLocaleString('pl-PL')} zł`
-    return incomplete ? `${text} + wydarzenia bez podanej ceny` : text
+    if (total === null) return incomplete ? t('plan.cost.noData') : t('plan.cost.free')
+    const text = total === 0 ? t('plan.cost.free') : t('common.price', { amount: total.toLocaleString(localeTag()) })
+    return incomplete ? t('plan.cost.plusUnknown', { text }) : text
 }
 
 // Konflikty w kolejności listy: początek przed końcem i brak nakładania z poprzednim punktem
@@ -45,11 +46,11 @@ export function findConflicts(items: DayPlanItemInput[]): string[] {
     const problems: string[] = []
     items.forEach((item, index) => {
         if (toMinutes(item.startTime) >= toMinutes(item.endTime)) {
-            problems.push(`„${item.title}”: początek musi być przed końcem.`)
+            problems.push(t('plan.conflicts.startBeforeEnd', { title: item.title }))
         }
         const previous = items[index - 1]
         if (previous && toMinutes(item.startTime) < toMinutes(previous.endTime)) {
-            problems.push(`„${item.title}” nakłada się na „${previous.title}”.`)
+            problems.push(t('plan.conflicts.overlap', { title: item.title, previous: previous.title }))
         }
     })
     return problems

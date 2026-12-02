@@ -1,11 +1,11 @@
 import type { Profile, Relation } from '../types/profile'
-import { pluralize } from '../../../utils/format'
+import { t } from '../../../i18n'
 
-export const RELATION_LABELS: Record<Relation, string> = {
-    CHILD: 'Dziecko',
-    SENIOR: 'Senior',
-    PARTNER: 'Partner / partnerka',
-    OTHER: 'Znajomy / inna osoba',
+export const RELATIONS: Relation[] = ['CHILD', 'SENIOR', 'PARTNER', 'OTHER']
+
+// Nazwa relacji w języku interfejsu (profiles.relations.*)
+export function relationLabel(relation: Relation): string {
+    return t(`profiles.relations.${relation}`)
 }
 
 export const MAX_DEPENDENTS = 10
@@ -17,22 +17,21 @@ export const MIN_BIRTH_YEAR = 1900
 // Języki do wyboru w profilu – tylko te, które obsługuje aplikacja
 // (słownik etykiet ?lang=pl|en|uk i języki wydarzeń w EVENT_SCHEMA.md).
 // Kody ISO 639-1 – dokładnie tak, jak przyjmuje je backend.
-export const PROFILE_LANGUAGES: Record<string, string> = {
-    pl: 'Polski',
-    en: 'Angielski',
-    uk: 'Ukraiński',
-}
+export const PROFILE_LANGUAGES: string[] = ['pl', 'en', 'uk']
 
+// Nazwa języka w języku interfejsu (languages.*)
 export function getLanguageName(code: string): string {
-    return PROFILE_LANGUAGES[code] ?? code.toUpperCase()
+    return PROFILE_LANGUAGES.includes(code) ? t(`languages.${code}`) : code.toUpperCase()
 }
 
 export function describeAge(age: number | null): string {
-    if (age === null) return 'Wiek: nie podano'
-    return `${age} ${pluralize(age, 'rok', 'lata', 'lat')}`
+    if (age === null) return t('profiles.ageUnknown')
+    return t('profiles.age', { count: age })
 }
 
 export function describeProfileKind(profile: Pick<Profile, 'kind' | 'relation'>): string {
-    if (profile.kind === 'SELF') return 'Twój profil'
-    return profile.relation ? `Podopieczny · ${RELATION_LABELS[profile.relation]}` : 'Podopieczny'
+    if (profile.kind === 'SELF') return t('profiles.yourProfile')
+    return profile.relation
+        ? t('profiles.dependentWithRelation', { relation: relationLabel(profile.relation) })
+        : t('profiles.dependent')
 }

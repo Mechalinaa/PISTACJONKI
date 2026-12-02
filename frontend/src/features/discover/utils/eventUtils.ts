@@ -4,64 +4,48 @@ import type {
     EventPrice,
     EventQuery,
 } from '../types/event'
+import { localeTag, t } from '../../../i18n'
 
 // ============================================================
-// Słowniki – wartości zgodne z backendem, etykiety po polsku
+// Słowniki – wartości zgodne z backendem, etykiety w języku interfejsu (i18n)
 // ============================================================
 
-export const CATEGORY_LABELS: Record<EventCategory, string> = {
-    muzyka: 'Muzyka',
-    teatr: 'Teatr',
-    film: 'Film',
-    wystawa: 'Wystawa',
-    warsztaty: 'Warsztaty',
-    sport: 'Sport',
-    spacer: 'Spacer',
-    spotkanie: 'Spotkanie',
-    nauka: 'Nauka',
-    taniec: 'Taniec',
-    literatura: 'Literatura',
-    inne: 'Inne',
-}
+// Kody kategorii, grup odbiorców i języków są kontraktem API (EVENT_SCHEMA.md) i NIE są tłumaczone –
+// na ekranie pokazujemy ich nazwy w języku interfejsu (i18n/locales: categories.*, audience.*, languages.*).
+export const ALL_CATEGORIES: EventCategory[] = [
+    'muzyka',
+    'teatr',
+    'film',
+    'wystawa',
+    'warsztaty',
+    'sport',
+    'spacer',
+    'spotkanie',
+    'nauka',
+    'taniec',
+    'literatura',
+    'inne',
+]
 
-export const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as EventCategory[]
+export const AUDIENCE_GROUPS: string[] = ['dzieci', 'mlodziez', 'dorosli', 'seniorzy', 'rodziny', 'gluchi']
 
-export const AUDIENCE_LABELS: Record<string, string> = {
-    dzieci: 'Dzieci',
-    mlodziez: 'Młodzież',
-    dorosli: 'Dorośli',
-    seniorzy: 'Seniorzy',
-    rodziny: 'Rodziny',
-    gluchi: 'Osoby g/Głuche',
-}
-
-export const LANGUAGE_LABELS: Record<string, string> = {
-    pl: 'Polski',
-    en: 'Angielski',
-    uk: 'Ukraiński',
-}
+const EVENT_LANGUAGES = ['pl', 'en', 'uk', 'de', 'ru']
 
 export function getCategoryLabel(category: string): string {
-    return CATEGORY_LABELS[category as EventCategory] ?? category
+    return ALL_CATEGORIES.includes(category as EventCategory) ? t(`categories.${category}`) : category
 }
 
 export function getAudienceLabel(group: string): string {
-    return AUDIENCE_LABELS[group] ?? group
+    return AUDIENCE_GROUPS.includes(group) ? t(`audience.${group}`) : group
 }
 
 export function getLanguageLabel(code: string): string {
-    return LANGUAGE_LABELS[code] ?? code.toUpperCase()
+    return EVENT_LANGUAGES.includes(code) ? t(`languages.${code}`) : code.toUpperCase()
 }
 
-// Polska odmiana: 1 wydarzenie, 2 wydarzenia, 5 wydarzeń, 22 wydarzenia
+// Samo słowo (bez liczby): „wydarzenia” / “events” – odmiana według języka interfejsu
 export function pluralizeEvents(count: number): string {
-    const lastDigit = count % 10
-    const lastTwoDigits = count % 100
-    if (count === 1) return 'wydarzenie'
-    if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwoDigits >= 12 && lastTwoDigits <= 14)) {
-        return 'wydarzenia'
-    }
-    return 'wydarzeń'
+    return t('events.word', { count })
 }
 
 // ============================================================
@@ -121,7 +105,7 @@ export function toIsoWithOffset(date: string, time: string): string {
 }
 
 function formatTime(iso: string): string {
-    return new Intl.DateTimeFormat('pl-PL', {
+    return new Intl.DateTimeFormat(localeTag(), {
         timeZone: TIME_ZONE,
         hour: '2-digit',
         minute: '2-digit',
@@ -129,7 +113,7 @@ function formatTime(iso: string): string {
 }
 
 function formatDay(iso: string, withWeekday: boolean): string {
-    return new Intl.DateTimeFormat('pl-PL', {
+    return new Intl.DateTimeFormat(localeTag(), {
         timeZone: TIME_ZONE,
         weekday: withWeekday ? 'short' : undefined,
         day: 'numeric',
@@ -181,19 +165,19 @@ export function describeFallbackDay(events: Event[], windowEnd: string | undefin
 
 // Zwraca tekst ceny. Nie zgadujemy: brak danych = „Brak danych o cenie”.
 export function formatPrice(price: EventPrice): string {
-    if (price.isFree === true) return 'Bezpłatne'
+    if (price.isFree === true) return t('price.free')
 
     if (price.min !== null && price.min > 0) {
         if (price.max !== null && price.max > price.min) {
-            return `${price.min}–${price.max} zł`
+            return t('common.price', { amount: `${price.min}–${price.max}` })
         }
-        return `${price.min} zł`
+        return t('common.price', { amount: price.min })
     }
 
     // Np. isFree = null i min = 0 – pokazujemy oryginalny tekst ze źródła
     if (price.raw !== null && price.raw.trim() !== '') return price.raw
 
-    return 'Brak danych o cenie'
+    return t('price.noData')
 }
 
 // ============================================================

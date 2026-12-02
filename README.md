@@ -34,6 +34,7 @@ Uzupełnij w `backend/.env`:
 | `JWT_SECRET` | losowy tekst, min. 32 znaki (logowanie) |
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` | tylko jeśli chcesz agenta głosowego |
 | `GOOGLE_CLIENT_ID` | tylko dla „Zaloguj przez Google” |
+| `ANTHROPIC_API_KEY` | tylko dla wersji EN: tłumaczenie opisów wydarzeń i tekstów planu (bez klucza opisy zostają po polsku) |
 
 `IMPORT_TOKEN` jest potrzebny tylko do importu ze scraperów. Plik `.env` nie trafia do repozytorium.
 
@@ -93,6 +94,13 @@ cd frontend; npm run build        # sprawdzenie typów i build produkcyjny
 - **Port bazy zajęty** – zmień `DB_PORT` w `backend/.env`, zatrzymaj kontener (`docker compose down`) i uruchom ponownie.
 - **Backend nie łączy się z bazą** – sprawdź, czy Docker Desktop działa i `docker ps` pokazuje `smartapp-postgres`.
 - **Frontend pokazuje „wymaga serwera” / brak logowania** – brak `VITE_API_URL` w `frontend/.env.local`; po zmianie zrestartuj `npm run dev`.
+
+## Wersja językowa PL / EN
+
+- Przełącznik **PL | EN** w prawym górnym rogu (też w Ustawieniach). Domyślnie PL, wybór zapisany w `localStorage` (`gsd.language`).
+- Teksty interfejsu: `frontend/src/i18n/locales/pl.json` i `en.json` (react-i18next). Nowe napisy dodawaj do OBU plików.
+- Każde żądanie do backendu ma nagłówek `Accept-Language: pl|en`. Backend tłumaczy treści ze źródeł (opisy, uwagi o cenie i dostępności) przez Claude API z cache w tabeli `content_translations`; tytuły wydarzeń, miejsca, ulice, dzielnice i „GdańskSięDzieje” zostają w oryginale. Dane w bazie się nie zmieniają.
+- Agent głosowy dostaje język jako zmienną `ui_language` (prompt: `docs/ELEVENLABS_AGENT.md` §11.4–11.5).
 
 ## Tunel Cloudflare dla agenta ElevenLabs (development)
 

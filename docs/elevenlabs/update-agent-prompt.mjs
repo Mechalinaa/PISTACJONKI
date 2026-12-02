@@ -1,4 +1,5 @@
-// Dopisuje do agenta zmienne dynamiczne i fragment promptu z ELEVENLABS_AGENT.md §11.4
+// Dopisuje do agenta zmienne dynamiczne (w tym ui_language), fragment promptu z ELEVENLABS_AGENT.md §11.4
+// i zezwolenie na override języka / pierwszej wiadomości (przełącznik PL/EN w aplikacji, §11.5)
 // oraz przestawia adres istniejącego narzędzia search_events na podany backend.
 //   node docs/elevenlabs/update-agent-prompt.mjs https://twoj-backend.example.com
 import { readFileSync } from 'node:fs'
@@ -52,7 +53,19 @@ const response = await fetch(agentUrl, {
                         plan_date: new Date().toISOString().slice(0, 10),
                         conversation_mode: 'general',
                         user_status: 'guest',
+                        ui_language: 'pl',
+                        ui_language_name: 'Polish',
                     },
+                },
+            },
+        },
+        // Frontend może nadpisać język i pierwszą wiadomość (PL/EN z przełącznika w aplikacji),
+        // gdy we frontend/.env.local jest VITE_ELEVENLABS_LANGUAGE_OVERRIDE=true. Bez tego zezwolenia
+        // ElevenLabs odrzuca rozmowy z override.
+        platform_settings: {
+            overrides: {
+                conversation_config_override: {
+                    agent: { language: true, first_message: true },
                 },
             },
         },

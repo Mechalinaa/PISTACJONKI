@@ -6,6 +6,7 @@ import Modal from '../../../components/Modal'
 import { describeApiError } from '../../../services/apiErrors'
 import { createGroup, renameGroup } from '../services/groupsService'
 import type { GroupDetails } from '../types/group'
+import { useTranslation } from 'react-i18next'
 
 // Backend: GroupNameRequest – @NotBlank @Size(max = 100)
 const MAX_GROUP_NAME = 100
@@ -16,6 +17,7 @@ type GroupFormProps =
 
 // Tworzenie grupy (POST /api/groups) albo zmiana nazwy (PATCH /api/groups/{id})
 function GroupForm(props: GroupFormProps) {
+    const { t } = useTranslation()
     const [name, setName] = useState(props.mode === 'rename' ? props.currentName : '')
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
@@ -24,11 +26,11 @@ function GroupForm(props: GroupFormProps) {
         event.preventDefault()
         const trimmed = name.trim()
         if (!trimmed) {
-            setError('Podaj nazwę grupy.')
+            setError(t('groups.form.required'))
             return
         }
         if (trimmed.length > MAX_GROUP_NAME) {
-            setError(`Nazwa może mieć maksymalnie ${MAX_GROUP_NAME} znaków.`)
+            setError(t('groups.form.tooLong', { max: MAX_GROUP_NAME }))
             return
         }
 
@@ -45,19 +47,19 @@ function GroupForm(props: GroupFormProps) {
     }
 
     return (
-        <Modal title={props.mode === 'create' ? 'Nowa grupa' : 'Zmień nazwę grupy'} onClose={props.onClose}>
+        <Modal title={props.mode === 'create' ? t('groups.form.newTitle') : t('groups.form.renameTitle')} onClose={props.onClose}>
             <form className="ui-form" onSubmit={handleSubmit} noValidate>
                 <div className="form-field">
                     <label htmlFor="group-name">
                         <Users size={16} />
-                        Nazwa grupy
+                        {t('errors.fields.name')}
                     </label>
                     <input
                         id="group-name"
                         type="text"
                         value={name}
                         maxLength={MAX_GROUP_NAME}
-                        placeholder="Np. Rodzina, Znajomi z pracy"
+                        placeholder={t('groups.form.placeholder')}
                         onChange={(e) => {
                             setName(e.target.value)
                             setError('')
@@ -67,7 +69,7 @@ function GroupForm(props: GroupFormProps) {
                     />
                     {props.mode === 'create' && (
                         <span className="ui-field-hint">
-                            Zostaniesz właścicielem grupy. Innych zaprosisz kodem zaproszenia.
+                            {t('groups.form.ownerHint')}
                         </span>
                     )}
                 </div>
@@ -81,10 +83,10 @@ function GroupForm(props: GroupFormProps) {
 
                 <div className="profile-form-footer">
                     <button type="button" className="ui-button-outline" onClick={props.onClose} disabled={busy}>
-                        Anuluj
+                        {t('common.cancel')}
                     </button>
                     <button type="submit" className="submit-button" disabled={busy}>
-                        {busy ? 'Zapisuję…' : props.mode === 'create' ? 'Utwórz grupę' : 'Zapisz nazwę'}
+                        {busy ? t('common.saving') : props.mode === 'create' ? t('groups.create') : t('groups.form.saveName')}
                     </button>
                 </div>
             </form>

@@ -4,7 +4,7 @@ import { ArrowLeft, CircleCheck, Crown, LogOut, Pencil, Trash2, Users } from 'lu
 import ConfirmDialog from '../../../components/ConfirmDialog'
 import { ErrorBox, LoadingBox } from '../../../components/LoadState'
 import { useApiData } from '../../../hooks/useApiData'
-import { formatDate, pluralize } from '../../../utils/format'
+import { formatDate } from '../../../utils/format'
 import { useAuth } from '../../auth/useAuth'
 import ProfileForm from '../../profiles/components/ProfileForm'
 import { useLabels } from '../../profiles/hooks/useLabels'
@@ -15,6 +15,7 @@ import type { GroupMember } from '../types/group'
 import AddDependentToGroup from './AddDependentToGroup'
 import GroupForm from './GroupForm'
 import GroupMembers from './GroupMembers'
+import { useTranslation } from 'react-i18next'
 
 type GroupDetailsProps = {
     groupId: string
@@ -33,6 +34,7 @@ type Dialog =
 
 // Szczegóły grupy: członkowie, zaproszenia i zarządzanie zgodnie z uprawnieniami
 function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: GroupDetailsProps) {
+    const { t } = useTranslation()
     const { me, refreshMe } = useAuth()
     const { byCode } = useLabels()
 
@@ -48,7 +50,7 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
     const backLink = (
         <button type="button" className="text-button group-back" onClick={onBack}>
             <ArrowLeft size={16} />
-            Wszystkie grupy
+            {t('groups.details.all')}
         </button>
     )
 
@@ -56,7 +58,7 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
         return (
             <div>
                 {backLink}
-                <LoadingBox text="Wczytuję grupę…" />
+                <LoadingBox text={t('groups.details.loading')} />
             </div>
         )
     }
@@ -104,13 +106,12 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                         <div className="group-card-meta">
                             <span className={`ui-badge ${isOwner ? 'solid' : 'green'}`}>
                                 {isOwner && <Crown size={11} />}
-                                {isOwner ? 'Jesteś właścicielem' : 'Jesteś członkiem'}
+                                {isOwner ? t('groups.details.youOwner') : t('groups.details.youMember')}
                             </span>
                             <span>
-                                {details.members.length}{' '}
-                                {pluralize(details.members.length, 'osoba', 'osoby', 'osób')}
+                                {t('groups.people', { count: details.members.length })}
                             </span>
-                            <span>· od {formatDate(details.createdAt)}</span>
+                            <span>· {t('groups.details.since', { date: formatDate(details.createdAt) })}</span>
                         </div>
                     </div>
                 </div>
@@ -119,17 +120,17 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                     {isOwner && (
                         <button type="button" className="ui-button-outline" onClick={() => setDialog({ type: 'rename' })}>
                             <Pencil size={15} />
-                            Zmień nazwę
+                            {t('groups.details.rename')}
                         </button>
                     )}
                     <button type="button" className="ui-button-outline" onClick={() => setDialog({ type: 'leave' })}>
                         <LogOut size={15} />
-                        Opuść grupę
+                        {t('groups.details.leave')}
                     </button>
                     {isOwner && (
                         <button type="button" className="ui-button-danger soft" onClick={() => setDialog({ type: 'delete' })}>
                             <Trash2 size={15} />
-                            Usuń grupę
+                            {t('groups.details.delete')}
                         </button>
                     )}
                 </div>
@@ -149,7 +150,7 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                         <AddDependentToGroup
                             groupId={details.id}
                             availableDependents={availableDependents}
-                            onAdded={(updated) => refresh(`Dodano do grupy. Członków: ${updated.members.length}.`)}
+                            onAdded={(updated) => refresh(t('groups.details.added', { count: updated.members.length }))}
                         />
                     )}
                 </div>
@@ -158,9 +159,9 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
             {/* CZŁONKOWIE */}
             <div className="ui-section-heading">
                 <div>
-                    <span className="eyebrow">CZŁONKOWIE</span>
-                    <h2>Kto należy do grupy?</h2>
-                    <p>Widzisz tylko to, co poszczególne osoby udostępniają grupie.</p>
+                    <span className="eyebrow">{t('groups.details.membersEyebrow')}</span>
+                    <h2>{t('groups.details.membersTitle')}</h2>
+                    <p>{t('groups.details.membersHint')}</p>
                 </div>
             </div>
 
@@ -181,71 +182,68 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                     onClose={() => setDialog(null)}
                     onSaved={() => {
                         setDialog(null)
-                        refresh('Zmieniono nazwę grupy.')
+                        refresh(t('groups.details.renamed'))
                     }}
                 />
             )}
 
             {dialog?.type === 'delete' && (
                 <ConfirmDialog
-                    title={`Usunąć grupę „${details.name}”?`}
-                    confirmLabel="Usuń grupę"
+                    title={t('groups.details.deleteTitle', { name: details.name })}
+                    confirmLabel={t('groups.details.delete')}
                     onClose={() => setDialog(null)}
                     onConfirm={async () => {
                         await deleteGroup(details.id)
-                        onGroupClosed(`Usunięto grupę „${details.name}”.`)
+                        onGroupClosed(t('groups.details.deleted', { name: details.name }))
                     }}
                 >
                     <p>
-                        Grupa zniknie dla wszystkich członków. Profile osób i podopiecznych zostaną – usuwamy tylko
-                        samą grupę.
+                        {t('groups.details.deleteText')}
                     </p>
                 </ConfirmDialog>
             )}
 
             {dialog?.type === 'leave' && (
                 <ConfirmDialog
-                    title={`Opuścić grupę „${details.name}”?`}
-                    confirmLabel="Opuść grupę"
+                    title={t('groups.details.leaveTitle', { name: details.name })}
+                    confirmLabel={t('groups.details.leave')}
                     onClose={() => setDialog(null)}
                     onConfirm={async () => {
                         await leaveGroup(details.id)
-                        onGroupClosed(`Opuszczono grupę „${details.name}”.`)
+                        onGroupClosed(t('groups.details.left', { name: details.name }))
                     }}
                 >
                     {myDependentsInGroup.length > 0 && (
                         <p>
-                            Razem z Tobą grupę opuszczą Twoi podopieczni:{' '}
+                            {t('groups.details.leaveDependents')}{' '}
                             <strong>{myDependentsInGroup.map((member) => member.displayName).join(', ')}</strong>.
                         </p>
                     )}
                     {isOwner && (
                         <p>
-                            Jesteś właścicielem – grupę przejmie najdłużej obecny inny użytkownik. Jeśli nie ma
-                            innych użytkowników, grupa zostanie usunięta.
+                            {t('groups.details.leaveOwner')}
                         </p>
                     )}
-                    <p>Aby wrócić, potrzebny będzie nowy kod zaproszenia.</p>
+                    <p>{t('groups.details.leaveReturn')}</p>
                 </ConfirmDialog>
             )}
 
             {dialog?.type === 'remove' && (
                 <ConfirmDialog
-                    title={`Usunąć z grupy: ${dialog.member.displayName}?`}
-                    confirmLabel="Usuń z grupy"
+                    title={t('groups.details.removeTitle', { name: dialog.member.displayName })}
+                    confirmLabel={t('groups.members.remove')}
                     onClose={() => setDialog(null)}
                     onConfirm={async () => {
                         await removeGroupMember(details.id, dialog.member.profileId)
-                        refresh(`Usunięto z grupy: ${dialog.member.displayName}.`)
+                        refresh(t('groups.details.removed', { name: dialog.member.displayName }))
                     }}
                 >
                     {dialog.member.kind === 'SELF' ? (
                         <p>
-                            Ta osoba straci dostęp do grupy, a razem z nią z grupy znikną jej podopieczni. Wrócić
-                            może tylko z nowym kodem zaproszenia.
+                            {t('groups.details.removeSelfText')}
                         </p>
                     ) : (
-                        <p>Profil podopiecznego nie zostanie usunięty – zniknie tylko z tej grupy.</p>
+                        <p>{t('groups.details.removeDependentText')}</p>
                     )}
                 </ConfirmDialog>
             )}
@@ -258,7 +256,7 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                     onConsentGiven={() => void refreshMe().catch(() => {})}
                     onSaved={(saved) => {
                         setDialog(null)
-                        refresh(`Zapisano profil: ${saved.displayName}.`)
+                        refresh(t('profilesTab.savedOther', { name: saved.displayName }))
                         dependents.reload()
                     }}
                 />

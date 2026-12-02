@@ -1,5 +1,6 @@
 import type { Event } from '../../features/discover/types/event'
 import type { EventPlace, MapPlan, MapPlanLeg, MapPlanStop, MapPoint } from './types'
+import { t } from '../../i18n'
 
 export const GDANSK_CENTER: [number, number] = [54.352, 18.646]
 export const DEFAULT_ZOOM = 12
@@ -8,9 +9,9 @@ export const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const OSM_ATTRIBUTION =
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
 
-export const LEG_MODE_LABELS: Record<string, string> = {
-    walk: 'pieszo',
-    transit: 'komunikacją',
+// Nazwa sposobu przejazdu w języku interfejsu (map.legModes.*); nieznany tryb – bez zmian
+export function legModeLabel(mode: string): string {
+    return mode === 'walk' || mode === 'transit' ? t(`map.legModes.${mode}`) : mode
 }
 
 export function placeKey(lat: number, lng: number): string {
@@ -73,8 +74,8 @@ export function placeLabel(place: EventPlace, labels: PlaceLabels = 'number'): s
 
 // "ok. 18 min komunikacją (szacunek)"
 export function describeLeg(leg: MapPlanLeg): string {
-    const mode = LEG_MODE_LABELS[leg.mode] ?? leg.mode
-    return `${leg.minutes > 0 ? `ok. ${leg.minutes} min ` : ''}${mode} (szacunek)`.trim()
+    const mode = legModeLabel(leg.mode)
+    return leg.minutes > 0 ? t('map.legWithTime', { minutes: leg.minutes, mode }) : t('map.legNoTime', { mode })
 }
 
 export function stopTime(stop: MapPlanStop): string {

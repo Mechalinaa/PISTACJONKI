@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 
 import { PROFILE_LANGUAGES } from '../utils/profileUtils'
+import { useTranslation } from 'react-i18next'
 
 type LanguagePickerProps = {
     selected: string[] // kody ISO 639-1
@@ -10,6 +11,7 @@ type LanguagePickerProps = {
 
 // Wybór języków: tylko polski, angielski i ukraiński
 function LanguagePicker({ selected, onChange }: LanguagePickerProps) {
+    const { t } = useTranslation()
     const toggle = (code: string) => {
         onChange((current) =>
             current.includes(code) ? current.filter((item) => item !== code) : [...current, code]
@@ -17,8 +19,8 @@ function LanguagePicker({ selected, onChange }: LanguagePickerProps) {
     }
 
     return (
-        <div className="profile-label-options" role="group" aria-label="Języki">
-            {Object.entries(PROFILE_LANGUAGES).map(([code, name]) => {
+        <div className="profile-label-options" role="group" aria-label={t('errors.fields.languages')}>
+            {PROFILE_LANGUAGES.map((code) => {
                 const isSelected = selected.includes(code)
                 return (
                     <button
@@ -29,7 +31,7 @@ function LanguagePicker({ selected, onChange }: LanguagePickerProps) {
                         onClick={() => toggle(code)}
                     >
                         {isSelected && <Check size={14} />}
-                        {name}
+                        {t(`languages.${code}`)}
                     </button>
                 )
             })}

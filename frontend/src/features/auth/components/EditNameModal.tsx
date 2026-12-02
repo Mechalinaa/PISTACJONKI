@@ -6,6 +6,7 @@ import Modal from '../../../components/Modal'
 import { describeApiError } from '../../../services/apiErrors'
 import { fetchOwnProfile, updateOwnProfile } from '../../profiles/services/profilesService'
 import { MAX_NAME_LENGTH } from '../../profiles/utils/profileUtils'
+import { useTranslation } from 'react-i18next'
 
 type EditNameModalProps = {
     currentName: string
@@ -17,6 +18,7 @@ type EditNameModalProps = {
 // PUT /api/me/profile to PEŁNA zamiana – dlatego najpierw pobieramy aktualny profil
 // i zmieniamy w nim tylko imię, a wszystkie pozostałe pola wysyłamy bez zmian.
 function EditNameModal({ currentName, onSaved, onClose }: EditNameModalProps) {
+    const { t } = useTranslation()
     const [name, setName] = useState(currentName)
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
@@ -27,11 +29,11 @@ function EditNameModal({ currentName, onSaved, onClose }: EditNameModalProps) {
 
         const trimmed = name.trim()
         if (!trimmed) {
-            setError('Podaj imię.')
+            setError(t('account.editName.required'))
             return
         }
         if (trimmed.length > MAX_NAME_LENGTH) {
-            setError(`Imię może mieć maksymalnie ${MAX_NAME_LENGTH} znaków.`)
+            setError(t('account.editName.tooLong', { max: MAX_NAME_LENGTH }))
             return
         }
 
@@ -58,16 +60,16 @@ function EditNameModal({ currentName, onSaved, onClose }: EditNameModalProps) {
     }
 
     return (
-        <Modal title="Edytuj dane profilu" onClose={busy ? () => {} : onClose}>
+        <Modal title={t('account.editName.title')} onClose={busy ? () => {} : onClose}>
             <form className="ui-form edit-name-form" onSubmit={handleSubmit} noValidate>
                 <p className="ui-muted">
-                    Zmiana dotyczy imienia wyświetlanego w GdańskSięDzieje – w menu, na Twoim koncie i w grupach.
+                    {t('account.editName.hint')}
                 </p>
 
                 <div className="form-field">
                     <label htmlFor="edit-name">
                         <UserRound size={16} />
-                        Imię
+                        {t('account.editName.label')}
                     </label>
                     <input
                         id="edit-name"
@@ -94,10 +96,10 @@ function EditNameModal({ currentName, onSaved, onClose }: EditNameModalProps) {
 
                 <div className="edit-name-actions">
                     <button type="button" className="ui-button-outline" onClick={onClose} disabled={busy}>
-                        Anuluj
+                        {t('common.cancel')}
                     </button>
                     <button type="submit" className="submit-button" disabled={busy}>
-                        {busy ? 'Zapisuję…' : 'Zapisz zmiany'}
+                        {busy ? t('common.saving') : t('common.saveChanges')}
                     </button>
                 </div>
             </form>

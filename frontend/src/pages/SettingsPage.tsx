@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Accessibility, Bell, Languages, Palette } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import LanguageToggle from '../layout/LanguageToggle'
 
 import '../components/ui.css'
 import './settings.css'
@@ -12,13 +14,14 @@ type SettingsPageProps = {
 // Ustawienia aplikacji (nie konta – to jest w „Moje konto”).
 // Działające opcje mają przełącznik; funkcje jeszcze niewdrożone są wyraźnie oznaczone.
 function SettingsPage({ accessibility, setAccessibility }: SettingsPageProps) {
+    const { t } = useTranslation()
     return (
         <div className="dashboard">
             <section className="welcome-section">
                 <div>
                     <span className="eyebrow">GDAŃSKSIĘDZIEJE</span>
-                    <h1>Ustawienia</h1>
-                    <p>Dostosuj wygląd i działanie aplikacji na tym urządzeniu.</p>
+                    <h1>{t('pages.settings')}</h1>
+                    <p>{t('settings.intro')}</p>
                 </div>
             </section>
 
@@ -26,47 +29,46 @@ function SettingsPage({ accessibility, setAccessibility }: SettingsPageProps) {
                 {/* DOSTĘPNOŚĆ – działa (ten sam tryb co przycisk „Dostępność” w górnym pasku) */}
                 <SettingRow
                     icon={<Accessibility size={18} />}
-                    title="Tryb dostępności"
-                    description="Większy tekst i wyraźniejsze zaznaczenie aktywnego elementu. Zapamiętamy wybór na tym urządzeniu."
+                    title={t('settings.a11y.title')}
+                    description={t('settings.a11y.description')}
                 >
                     <label className="ui-switch settings-switch">
                         <input
                             type="checkbox"
                             checked={accessibility}
                             onChange={(e) => setAccessibility(e.target.checked)}
-                            aria-label="Tryb dostępności"
+                            aria-label={t('settings.a11y.title')}
                         />
-                        <span>{accessibility ? 'Włączony' : 'Wyłączony'}</span>
+                        <span>{accessibility ? t('settings.on') : t('settings.off')}</span>
                     </label>
                 </SettingRow>
 
                 {/* MOTYW – aplikacja ma obecnie tylko jasny motyw */}
                 <SettingRow
                     icon={<Palette size={18} />}
-                    title="Motyw"
-                    description="Obecnie aplikacja używa jasnego motywu. Tryb ciemny jest w przygotowaniu."
+                    title={t('settings.theme.title')}
+                    description={t('settings.theme.description')}
                 >
-                    <span className="settings-value">Jasny</span>
-                    <span className="ui-badge amber">Ciemny wkrótce</span>
+                    <span className="settings-value">{t('settings.theme.light')}</span>
+                    <span className="ui-badge amber">{t('settings.theme.darkSoon')}</span>
                 </SettingRow>
 
-                {/* JĘZYK – interfejs jest tylko po polsku */}
+                {/* JĘZYK – ten sam przełącznik PL / EN co w górnym pasku */}
                 <SettingRow
                     icon={<Languages size={18} />}
-                    title="Język interfejsu"
-                    description="Interfejs jest dostępny po polsku. Wersje angielska i ukraińska są w przygotowaniu."
+                    title={t('language.label')}
+                    description={t('settings.language.description')}
                 >
-                    <span className="settings-value">Polski</span>
-                    <span className="ui-badge amber">Więcej wkrótce</span>
+                    <LanguageToggle />
                 </SettingRow>
 
                 {/* POWIADOMIENIA – brak obsługi w aplikacji i w API */}
                 <SettingRow
                     icon={<Bell size={18} />}
-                    title="Powiadomienia"
-                    description="Przypomnienia o zapisanych wydarzeniach pojawią się w kolejnej wersji."
+                    title={t('settings.notifications.title')}
+                    description={t('settings.notifications.description')}
                 >
-                    <span className="ui-badge amber">W przygotowaniu</span>
+                    <span className="ui-badge amber">{t('settings.notifications.soon')}</span>
                 </SettingRow>
             </div>
         </div>

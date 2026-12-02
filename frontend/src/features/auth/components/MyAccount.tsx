@@ -10,6 +10,7 @@ import HealthConsent from '../../profiles/components/HealthConsent'
 import { deleteAccount, giveHealthDataConsent, withdrawHealthDataConsent } from '../accountService'
 import { useAuth } from '../useAuth'
 import EditNameModal from './EditNameModal'
+import { useTranslation } from 'react-i18next'
 import '../auth.css'
 
 type Dialog = 'editName' | 'giveConsent' | 'withdrawConsent' | 'deleteAccount' | null
@@ -21,6 +22,7 @@ type MyAccountProps = {
 // Strona „Moje konto” (/konto): dane konta, prywatność i bezpieczeństwo, zarządzanie kontem.
 // Korzysta z istniejących endpointów /api/me i /api/me/consents/health-data.
 function MyAccount({ onSignedOut }: MyAccountProps) {
+    const { t } = useTranslation()
     const { me, logout, refreshMe } = useAuth()
     const [dialog, setDialog] = useState<Dialog>(null)
     const [busy, setBusy] = useState(false)
@@ -33,7 +35,7 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
     const handleNameSaved = async () => {
         await refreshMe()
         setDialog(null)
-        setSuccess('Imię zostało zmienione')
+        setSuccess(t('account.my.nameChanged'))
         setTimeout(() => setSuccess(''), 4000)
     }
 
@@ -56,7 +58,7 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
         }
     }
 
-    const loginMethods = [me.hasPassword && 'Email i hasło', me.googleLinked && 'Konto Google'].filter(Boolean)
+    const loginMethods = [me.hasPassword && t('account.my.methodPassword'), me.googleLinked && t('account.my.methodGoogle')].filter(Boolean)
 
     return (
         <div className="my-account">
@@ -79,24 +81,24 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
             )}
 
             {/* DANE KONTA */}
-            <AccountSection icon={<UserRound size={18} />} title="Dane konta">
+            <AccountSection icon={<UserRound size={18} />} title={t('account.my.data')}>
                 <dl className="account-rows">
                     <div>
-                        <dt>Imię</dt>
+                        <dt>{t('account.editName.label')}</dt>
                         <dd>
                             {me.profile.displayName}
                             <button type="button" className="text-button" onClick={() => setDialog('editName')}>
                                 <Pencil size={14} />
-                                Edytuj imię
+                                {t('account.my.editName')}
                             </button>
                         </dd>
                     </div>
                     <div>
-                        <dt>Adres email</dt>
+                        <dt>{t('account.my.email')}</dt>
                         <dd>{me.email}</dd>
                     </div>
                     <div>
-                        <dt>Logowanie</dt>
+                        <dt>{t('account.my.loginMethods')}</dt>
                         <dd>{loginMethods.length > 0 ? loginMethods.join(' · ') : '—'}</dd>
                     </div>
                 </dl>
@@ -105,30 +107,30 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
             {/* PRYWATNOŚĆ I BEZPIECZEŃSTWO */}
             <AccountSection
                 icon={me.healthDataConsent ? <ShieldCheck size={18} /> : <ShieldOff size={18} />}
-                title="Prywatność i bezpieczeństwo"
+                title={t('account.my.privacy')}
             >
                 <div className="account-consent-row">
                     <div>
-                        <strong>Zgoda na dane o zdrowiu</strong>
+                        <strong>{t('consent.aria')}</strong>
                         <p className="ui-muted">
                             {me.healthDataConsent
-                                ? `Wyrażona${me.healthDataConsentAt ? ` ${formatDateTime(me.healthDataConsentAt)}` : ''}. Możesz zapisywać potrzeby (np. wózek, pętla indukcyjna) w profilach.`
-                                : 'Bez zgody nie zapiszesz potrzeb zdrowotnych w profilach swoich ani podopiecznych.'}
+                                ? t('account.my.consentGiven', { date: me.healthDataConsentAt ? ` ${formatDateTime(me.healthDataConsentAt)}` : '' })
+                                : t('account.my.consentMissing')}
                         </p>
                     </div>
                     <span className={`ui-badge ${me.healthDataConsent ? 'green' : ''}`}>
-                        {me.healthDataConsent ? 'Aktywna' : 'Brak zgody'}
+                        {me.healthDataConsent ? t('account.my.active') : t('account.my.noConsent')}
                     </span>
                 </div>
 
                 <div className="account-row-actions">
                     {me.healthDataConsent ? (
                         <button type="button" className="ui-button-outline" onClick={() => setDialog('withdrawConsent')}>
-                            Wycofaj zgodę
+                            {t('account.my.withdraw')}
                         </button>
                     ) : (
                         <button type="button" className="ui-button-outline" onClick={() => setDialog('giveConsent')}>
-                            Wyraź zgodę
+                            {t('account.my.give')}
                         </button>
                     )}
                 </div>
@@ -136,36 +138,36 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
                 <ul className="account-info-list">
                     <li>
                         <EyeOff size={15} />
-                        Twoje potrzeby są widoczne dla grup tylko wtedy, gdy włączysz to w edycji profilu.
+                        {t('account.my.needsVisibility')}
                     </li>
                     <li>
                         <Clock3 size={15} />
-                        Ze względów bezpieczeństwa sesja wygasa po 24 godzinach – potem zaloguj się ponownie.
+                        {t('account.my.sessionInfo')}
                     </li>
                 </ul>
             </AccountSection>
 
             {/* ZARZĄDZANIE KONTEM */}
-            <AccountSection icon={<LogOut size={18} />} title="Zarządzanie kontem">
+            <AccountSection icon={<LogOut size={18} />} title={t('account.my.manage')}>
                 <div className="account-manage-row">
                     <div>
-                        <strong>Wyloguj się</strong>
-                        <p className="ui-muted">Zakończ sesję na tym urządzeniu.</p>
+                        <strong>{t('nav.signOut')}</strong>
+                        <p className="ui-muted">{t('account.my.signOutHint')}</p>
                     </div>
                     <button type="button" className="ui-button-outline" onClick={signOut}>
                         <LogOut size={15} />
-                        Wyloguj się
+                        {t('nav.signOut')}
                     </button>
                 </div>
 
                 <div className="account-manage-row danger">
                     <div>
-                        <strong>Usuń konto</strong>
-                        <p className="ui-muted">Trwale usuwa konto, Twój profil i profile podopiecznych.</p>
+                        <strong>{t('account.my.delete')}</strong>
+                        <p className="ui-muted">{t('account.my.deleteHint')}</p>
                     </div>
                     <button type="button" className="ui-button-danger soft" onClick={() => setDialog('deleteAccount')}>
                         <Trash2 size={15} />
-                        Usuń konto
+                        {t('account.my.delete')}
                     </button>
                 </div>
             </AccountSection>
@@ -179,8 +181,8 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
             )}
 
             {dialog === 'giveConsent' && (
-                <Modal title="Zgoda na dane o zdrowiu" onClose={() => setDialog(null)}>
-                    <HealthConsent onConsent={handleGiveConsent} confirmLabel="Wyrażam zgodę" busy={busy} />
+                <Modal title={t('consent.aria')} onClose={() => setDialog(null)}>
+                    <HealthConsent onConsent={handleGiveConsent} confirmLabel={t('account.my.consentConfirm')} busy={busy} />
                     {error && (
                         <div className="ui-alert error" role="alert">
                             <CircleAlert size={17} />
@@ -192,8 +194,8 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
 
             {dialog === 'withdrawConsent' && (
                 <ConfirmDialog
-                    title="Wycofać zgodę?"
-                    confirmLabel="Wycofaj zgodę"
+                    title={t('account.my.withdrawTitle')}
+                    confirmLabel={t('account.my.withdraw')}
                     onClose={() => setDialog(null)}
                     onConfirm={async () => {
                         await withdrawHealthDataConsent()
@@ -201,32 +203,31 @@ function MyAccount({ onSignedOut }: MyAccountProps) {
                     }}
                 >
                     <p>
-                        Usuniemy <strong>wszystkie zapisane potrzeby i ograniczenia</strong> z Twojego profilu
-                        oraz z profili wszystkich Twoich podopiecznych. Zainteresowania i preferencje zostaną.
+                        {t('account.my.withdrawText1')} <strong>{t('account.my.withdrawText2')}</strong>{' '}
+                        {t('account.my.withdrawText3')}
                     </p>
-                    <p>Tej operacji nie da się cofnąć – potrzeby trzeba będzie zaznaczyć ponownie.</p>
+                    <p>{t('account.my.withdrawIrreversible')}</p>
                 </ConfirmDialog>
             )}
 
             {dialog === 'deleteAccount' && (
                 <ConfirmDialog
-                    title="Usunąć konto?"
-                    confirmLabel="Usuń konto na zawsze"
+                    title={t('account.my.deleteTitle')}
+                    confirmLabel={t('account.my.deleteConfirm')}
                     onClose={() => setDialog(null)}
                     onConfirm={async () => {
                         await deleteAccount()
                         signOut()
                     }}
                 >
-                    <p>Usuniemy na zawsze:</p>
+                    <p>{t('account.my.deleteList')}</p>
                     <ul>
-                        <li>Twoje konto i profil,</li>
-                        <li>profile wszystkich Twoich podopiecznych,</li>
-                        <li>Twoje członkostwa w grupach.</li>
+                        <li>{t('account.my.deleteItem1')}</li>
+                        <li>{t('account.my.deleteItem2')}</li>
+                        <li>{t('account.my.deleteItem3')}</li>
                     </ul>
                     <p>
-                        Grupy, których jesteś właścicielem, przejmie najdłużej obecny inny użytkownik. Jeśli nikogo
-                        takiego nie ma, grupa zostanie usunięta.
+                        {t('account.my.deleteGroups')}
                     </p>
                 </ConfirmDialog>
             )}

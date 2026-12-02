@@ -5,6 +5,7 @@ import { useAuth } from '../features/auth/useAuth'
 import ProfilesTab from '../features/profiles/components/ProfilesTab'
 import GroupsTab from '../features/groups/components/GroupsTab'
 import { readPendingJoinCode } from '../features/groups/utils/inviteCode'
+import { useTranslation } from 'react-i18next'
 
 import '../features/profiles/profiles.css'
 import '../features/groups/groups.css'
@@ -15,6 +16,7 @@ type Tab = 'profiles' | 'groups'
 // Gościa App.tsx kieruje na stronę logowania, a po zalogowaniu z powrotem tutaj
 // (także do dołączania z linku /join/KOD).
 function ProfilesPage() {
+    const { t } = useTranslation()
     const { status } = useAuth()
     const [pendingJoinCode, setPendingJoinCode] = useState(readPendingJoinCode)
     const [tab, setTab] = useState<Tab>(pendingJoinCode ? 'groups' : 'profiles')
@@ -24,7 +26,7 @@ function ProfilesPage() {
     if (status === 'authenticated') {
         content = (
             <>
-                <div className="ui-tabs profiles-page-tabs" role="tablist" aria-label="Profile i grupy">
+                <div className="ui-tabs profiles-page-tabs" role="tablist" aria-label={t('profilesPage.title')}>
                     <button
                         type="button"
                         role="tab"
@@ -34,7 +36,7 @@ function ProfilesPage() {
                         onClick={() => setTab('profiles')}
                     >
                         <UserRound size={16} />
-                        Moje profile
+                        {t('profilesPage.myProfiles')}
                     </button>
                     <button
                         type="button"
@@ -45,7 +47,7 @@ function ProfilesPage() {
                         onClick={() => setTab('groups')}
                     >
                         <Users size={16} />
-                        Moje grupy
+                        {t('groups.myGroups')}
                     </button>
                 </div>
 
@@ -71,9 +73,9 @@ function ProfilesPage() {
                         <Sparkles size={15} />
                         GDAŃSKSIĘDZIEJE
                     </span>
-                    <h1>Profile i grupy</h1>
+                    <h1>{t('profilesPage.title')}</h1>
                     <p>
-                        Zarządzaj swoimi profilami i twórz grupy, aby wspólnie odkrywać wydarzenia.
+                        {t('profilesPage.intro')}
                     </p>
                 </div>
             </section>

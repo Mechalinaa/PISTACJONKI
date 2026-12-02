@@ -16,6 +16,7 @@ import { useRecommendationProfile } from '../hooks/useSearchProfiles'
 import { SELF_OPTION_ID } from '../utils/profileMapping'
 import ProfileSelector from './ProfileSelector'
 import InterestPreview from './InterestPreview'
+import { useTranslation } from 'react-i18next'
 
 type SearchFormProps = {
     options: SearchProfileOption[] // mój profil, podopieczni i grupy z prawdziwego konta
@@ -54,8 +55,9 @@ function SearchForm({
     locationError,
     onEditProfile,
     onLogin,
-    submitLabel = 'Znajdź pomysł na dziś',
+    submitLabel,
 }: SearchFormProps) {
+    const { t } = useTranslation()
     const [values, setValues] = useState<SearchFormValues>(initialValues)
     const [error, setError] = useState('')
 
@@ -73,13 +75,13 @@ function SearchForm({
         event.preventDefault()
 
         if (!values.date) {
-            setError('Wybierz dzień.')
+            setError(t('searchForm.chooseDay'))
             return
         }
 
         // Godziny w formacie GG:MM można porównać jak tekst
         if (values.endTime <= values.startTime) {
-            setError('Godzina „Do której?” musi być późniejsza niż „Od której?”.')
+            setError(t('searchForm.timeOrder'))
             return
         }
 
@@ -94,8 +96,8 @@ function SearchForm({
                 </div>
 
                 <div>
-                    <h2>Zaplanuj swój dzień</h2>
-                    <p>Powiedz nam, ile masz czasu i budżetu. Resztą zajmiemy się my.</p>
+                    <h2>{t('searchForm.title')}</h2>
+                    <p>{t('searchForm.intro')}</p>
                 </div>
             </div>
 
@@ -115,12 +117,12 @@ function SearchForm({
                     <div className="form-field discover-span-3">
                         <label htmlFor="location">
                             <MapPin size={16} />
-                            Skąd wyruszasz?
+                            {t('searchForm.from')}
                         </label>
                         <input
                             id="location"
                             type="text"
-                            placeholder="Np. Wrzeszcz albo Oliwa"
+                            placeholder={t('searchForm.fromPlaceholder')}
                             list="discover-districts"
                             value={values.startLocation}
                             onChange={(e) => updateField('startLocation', e.target.value)}
@@ -133,14 +135,14 @@ function SearchForm({
                             ))}
                         </datalist>
                         <small id="location-note" className={`discover-field-note ${locationError ? 'error' : ''}`}>
-                            {locationError || 'Dzielnica Gdańska – od niej policzymy odległość do wydarzeń.'}
+                            {locationError || t('searchForm.fromHint')}
                         </small>
                     </div>
 
                     <div className="form-field discover-span-2">
                         <label htmlFor="date">
                             <CalendarDays size={16} />
-                            Kiedy?
+                            {t('guestMap.when')}
                         </label>
                         <input
                             id="date"
@@ -153,7 +155,7 @@ function SearchForm({
                     <div className="form-field discover-span-2">
                         <label htmlFor="start-time">
                             <Clock3 size={16} />
-                            Od której masz czas?
+                            {t('searchForm.startTime')}
                         </label>
                         <input
                             id="start-time"
@@ -166,7 +168,7 @@ function SearchForm({
                     <div className="form-field discover-span-2">
                         <label htmlFor="end-time">
                             <Clock3 size={16} />
-                            Do której?
+                            {t('searchForm.endTime')}
                         </label>
                         <input
                             id="end-time"
@@ -184,16 +186,16 @@ function SearchForm({
                     <div className="budget-heading">
                         <label htmlFor="budget">
                             <Wallet size={17} />
-                            Jaki masz budżet?
+                            {t('searchForm.budget')}
                         </label>
                         <strong className="budget-value">
                             {budgetMax === null
-                                ? 'bez limitu'
+                                ? t('searchForm.budgetNoLimit')
                                 : budgetMax === 0
-                                  ? 'tylko bezpłatne'
+                                  ? t('savePrefs.freeOnly')
                                   : budget >= budgetMax
-                                  ? `do ${budgetMax} zł · każda cena`
-                                  : `do ${budget} zł`}
+                                  ? t('searchForm.budgetAnyPrice', { amount: budgetMax })
+                                  : t('searchForm.budgetUpTo', { amount: budget })}
                         </strong>
                     </div>
 
@@ -212,18 +214,18 @@ function SearchForm({
                     />
 
                     <div className="slider-labels">
-                        <span>0 zł</span>
-                        <span>{budgetMax ?? 0} zł</span>
+                        <span>{t('common.price', { amount: 0 })}</span>
+                        <span>{t('common.price', { amount: budgetMax ?? 0 })}</span>
                     </div>
 
                     <small id="budget-note" className="discover-field-note">
                         {budgetBaseCount === 0
-                            ? 'Brak wydarzeń spełniających pozostałe kryteria – zakres ustalimy, gdy jakieś się pojawią.'
+                            ? t('searchForm.budgetNotes.noEvents')
                             : budgetMax === null
-                            ? 'Żadne pasujące wydarzenie nie ma znanej ceny – budżet niczego nie ogranicza.'
+                            ? t('searchForm.budgetNotes.noPrices')
                             : budgetMax === 0
-                              ? 'Wszystkie pasujące wydarzenia ze znaną ceną są bezpłatne.'
-                              : `Cena biletu na osobę. Najdroższe pasujące wydarzenie: ${budgetMax} zł.`}
+                              ? t('searchForm.budgetNotes.allFree')
+                              : t('searchForm.budgetNotes.max', { amount: budgetMax })}
                         {budgetNote && ` ${budgetNote}`}
                     </small>
                 </div>
@@ -244,11 +246,11 @@ function SearchForm({
                 <div className="form-bottom">
                     <div className="form-note">
                         <Sparkles size={17} />
-                        <span>Szukamy wydarzeń, które trwają w wybranym czasie.</span>
+                        <span>{t('searchForm.note')}</span>
                     </div>
 
                     <button className="submit-button" type="submit">
-                        {submitLabel}
+                        {submitLabel ?? t('searchForm.submit')}
                         <ChevronRight size={18} />
                     </button>
                 </div>

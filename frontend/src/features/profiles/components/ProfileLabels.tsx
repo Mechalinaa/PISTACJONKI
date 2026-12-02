@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 
 import type { Label } from '../types/profile'
+import { useTranslation } from 'react-i18next'
 
 type ProfileLabelsProps = {
     labels: Label[] // etykiety JEDNEGO typu ze słownika GET /api/labels
@@ -11,11 +12,10 @@ type ProfileLabelsProps = {
     initialVisible?: number // ile opcji pokazać od razu (reszta po „Pokaż więcej”)
 }
 
-const UNMATCHABLE_HINT =
-    'Wydarzenia nie mają jeszcze takiej informacji – nie filtrujemy po niej, ale przypomnimy, by sprawdzić u organizatora.'
 
 // Wybór etykiet jako chipy. Pokazujemy `name`, zapisujemy `code`.
 function ProfileLabels({ labels, selected, onChange, initialVisible }: ProfileLabelsProps) {
+    const { t } = useTranslation()
     const [showAll, setShowAll] = useState(false)
 
     const toggle = (code: string) => {
@@ -46,12 +46,12 @@ function ProfileLabels({ labels, selected, onChange, initialVisible }: ProfileLa
                             className={`profile-label-option ${isSelected ? 'selected' : ''}`}
                             aria-pressed={isSelected}
                             onClick={() => toggle(label.code)}
-                            title={label.matchable ? undefined : UNMATCHABLE_HINT}
+                            title={label.matchable ? undefined : t('labels.unmatchableHint')}
                         >
                             {isSelected && <Check size={14} />}
                             {label.name}
                             {!label.matchable && (
-                                <span className="profile-label-unmatchable" aria-label="Brak odpowiednika w danych wydarzeń">
+                                <span className="profile-label-unmatchable" aria-label={t('labels.unmatchableAria')}>
                                     i
                                 </span>
                             )}
@@ -61,13 +61,13 @@ function ProfileLabels({ labels, selected, onChange, initialVisible }: ProfileLa
 
                 {hiddenCount > 0 && (
                     <button type="button" className="profile-label-more" onClick={() => setShowAll(true)}>
-                        Pokaż więcej ({hiddenCount})
+                        {t('common.showMore', { count: hiddenCount })}
                         <ChevronDown size={14} />
                     </button>
                 )}
             </div>
 
-            {selectedUnmatchable && <p className="ui-field-hint">Oznaczone „i”: {UNMATCHABLE_HINT.toLowerCase()}</p>}
+            {selectedUnmatchable && <p className="ui-field-hint">{t('labels.unmatchableMarked', { hint: t('labels.unmatchableHint').toLowerCase() })}</p>}
         </>
     )
 }

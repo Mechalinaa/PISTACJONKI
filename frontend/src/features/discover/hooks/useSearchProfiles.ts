@@ -7,6 +7,7 @@ import { fetchCombinedProfile, fetchDependents } from '../../profiles/services/p
 import type { CombinedProfile } from '../../profiles/types/profile'
 import type { SearchProfileOption } from '../types/event'
 import { SELF_OPTION_ID, dependentOptionId, groupOptionId, parseOptionId } from '../utils/profileMapping'
+import { t, useLanguage } from '../../../i18n'
 
 // Lista „Dla kogo szukamy?” z prawdziwego konta: mój profil, moi podopieczni, moje grupy.
 // Gość nie ma żadnych opcji (nie podstawiamy przykładowych profili).
@@ -19,7 +20,7 @@ export function useSearchProfileOptions() {
 
     const options: SearchProfileOption[] = userKey
         ? [
-              { id: SELF_OPTION_ID, type: 'profile', label: 'Mój profil' },
+              { id: SELF_OPTION_ID, type: 'profile', label: t('profiles.myProfile') },
               ...(dependents.data ?? []).map((dependent) => ({
                   id: dependentOptionId(dependent.id),
                   type: 'dependent' as const,
@@ -47,16 +48,18 @@ export function useSearchProfileOptions() {
 export function useRecommendationProfile(optionId: string | null) {
     const { me } = useAuth()
     const ownProfileId = me?.profile.id ?? null
+    // Nazwy zainteresowań/potrzeb w języku interfejsu – zmiana języka pobiera profil ponownie (klucz)
+    const language = useLanguage()
 
     const load = useCallback((): Promise<CombinedProfile> => {
         const option = optionId ? parseOptionId(optionId) : null
-        if (option?.type === 'group') return fetchCombinedProfile({ groupId: option.id })
-        if (option?.type === 'dependent') return fetchCombinedProfile({ profileIds: [option.id] })
-        return fetchCombinedProfile({ profileIds: ownProfileId ? [ownProfileId] : [] })
-    }, [optionId, ownProfileId])
+        if (option?.type === 'group') return fetchCombinedProfile({ groupId: option.id }, language)
+        if (option?.type === 'dependent') return fetchCombinedProfile({ profileIds: [option.id] }, language)
+        return fetchCombinedProfile({ profileIds: ownProfileId ? [ownProfileId] : [] }, language)
+    }, [optionId, ownProfileId, language])
 
     const parsed = optionId ? parseOptionId(optionId) : null
-    const key = parsed && ownProfileId ? `discover-combined:${optionId}:${ownProfileId}` : null
+    const key = parsed && ownProfileId ? `discover-combined:${optionId}:${ownProfileId}:${language}` : null
     const combined = useApiData(key, load)
 
     return {

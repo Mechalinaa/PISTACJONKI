@@ -23,6 +23,28 @@ export type PageName =
 
 export type AuthMode = 'login' | 'register'
 
+// Identyfikator strony → klucz tłumaczenia jej nazwy (pages.* w i18n/locales). Identyfikatory zostają
+// polskie (to logika routingu i adresy), na ekranie pokazujemy t(pageLabelKey(page)).
+const PAGE_KEYS: Record<PageName, string> = {
+    Odkrywaj: 'discover',
+    Zaplanuj: 'plan',
+    'Plan B': 'planB',
+    Preferencje: 'preferences',
+    Mapa: 'map',
+    Grupy: 'groups',
+    'Mój dzień': 'myDay',
+    Szukaj: 'search',
+    'Mój plan': 'myPlan',
+    Zapisane: 'saved',
+    Ustawienia: 'settings',
+    'Moje konto': 'account',
+    Logowanie: 'login',
+}
+
+export function pageLabelKey(page: PageName): string {
+    return `pages.${PAGE_KEYS[page]}`
+}
+
 export interface Route {
     page: PageName
     authMode: AuthMode // tylko dla strony „Logowanie”

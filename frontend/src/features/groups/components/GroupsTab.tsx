@@ -8,6 +8,7 @@ import { fetchGroups } from '../services/groupsService'
 import GroupCard from './GroupCard'
 import GroupDetails from './GroupDetails'
 import GroupForm from './GroupForm'
+import { useTranslation } from 'react-i18next'
 
 type GroupsTabProps = {
     // Dawne propsy dołączania kodem – dołączanie do grup zostało wyłączone (zostają dla zgodności wywołań)
@@ -19,6 +20,7 @@ type GroupsTabProps = {
 
 // Zakładka „Moje grupy”: lista, tworzenie i szczegóły grupy (bez dołączania kodem)
 function GroupsTab({ onFindForGroup }: GroupsTabProps) {
+    const { t } = useTranslation()
     const { me } = useAuth()
     const groups = useApiData(me ? `groups:${me.id}` : null, fetchGroups)
 
@@ -55,16 +57,16 @@ function GroupsTab({ onFindForGroup }: GroupsTabProps) {
 
             <div className="ui-section-heading">
                 <div>
-                    <h2>Moje grupy</h2>
+                    <h2>{t('groups.myGroups')}</h2>
                 </div>
 
                 <button type="button" className="submit-button groups-big-button" onClick={() => setCreating(true)}>
                     <Plus size={16} />
-                    Utwórz grupę
+                    {t('groups.create')}
                 </button>
             </div>
 
-            {groups.loading && !groups.data && <LoadingBox text="Wczytuję grupy…" />}
+            {groups.loading && !groups.data && <LoadingBox text={t('groups.loading')} />}
             {groups.error && <ErrorBox error={groups.error} onRetry={groups.reload} />}
 
             {groups.data && list.length === 0 && (
@@ -72,8 +74,8 @@ function GroupsTab({ onFindForGroup }: GroupsTabProps) {
                     <div className="empty-icon">
                         <Users size={24} />
                     </div>
-                    <h3>Nie masz jeszcze grup</h3>
-                    <p>Dodaj osoby w zakładce „Moje osoby”, a potem utwórz z nich grupę.</p>
+                    <h3>{t('groups.emptyTitle')}</h3>
+                    <p>{t('groups.emptyText')}</p>
                 </div>
             )}
 
@@ -89,7 +91,7 @@ function GroupsTab({ onFindForGroup }: GroupsTabProps) {
                                     onClick={() => onFindForGroup(group.id)}
                                 >
                                     <Search size={20} aria-hidden="true" />
-                                    Znajdź wydarzenia dla grupy
+                                    {t('groups.findEvents')}
                                 </button>
                             )}
                         </div>

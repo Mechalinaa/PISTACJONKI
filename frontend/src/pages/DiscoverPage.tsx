@@ -52,8 +52,9 @@ import {
     toIsoWithOffset,
     getTodayDate,
     describeFallbackDay,
-    pluralizeEvents,
 } from '../features/discover/utils/eventUtils'
+import { useTranslation } from 'react-i18next'
+import { localeTag } from '../i18n'
 
 import '../features/discover/discover.css'
 
@@ -111,6 +112,7 @@ function DiscoverPage({
     onRegister = () => {},
     variant = 'day',
 }: DiscoverPageProps) {
+    const { t } = useTranslation()
     const isPlanB = variant === 'planB'
     // Wartości zatwierdzone przyciskiem „Znajdź pomysł na dziś”
     // ?dla=<id opcji> – np. „Znajdź wydarzenia dla grupy” w zakładce Grupy
@@ -235,12 +237,12 @@ function DiscoverPage({
     const budgetLimits = budgetMax !== null && budget < budgetMax
     const budgetLabel =
         budgetMax === null
-            ? 'bez limitu'
+            ? t('searchForm.budgetNoLimit')
             : budgetMax === 0
-              ? 'tylko bezpłatne'
+              ? t('savePrefs.freeOnly')
               : budgetLimits
-                ? `do ${budget} zł`
-                : 'każda cena'
+                ? t('searchForm.budgetUpTo', { amount: budget })
+                : t('discover.anyPrice')
     const handleBudgetChange = (value: number) => {
         // Przesunięcie na koniec zakresu = „każda cena”: zostaje na końcu także po poszerzeniu zakresu
         setBudgetChoice(budgetMax !== null && value >= budgetMax ? Infinity : value)
@@ -280,8 +282,8 @@ function DiscoverPage({
             } else {
                 setLocationError(
                     districts.length === 0
-                        ? 'Lista dzielnic jest niedostępna – użyj lokalizacji urządzenia w Filtrach.'
-                        : `Nie znamy miejsca „${place}”. Wybierz dzielnicę Gdańska z podpowiedzi.`
+                        ? t('discover.noDistricts')
+                        : t('discover.unknownPlace', { place })
                 )
             }
         } else {
@@ -300,7 +302,7 @@ function DiscoverPage({
     const closeDetails = useCallback(() => setDetailsEvent(null), [])
 
     const activeFilterCount = countActiveFilters(filters)
-    const dateLabel = new Intl.DateTimeFormat('pl-PL', {
+    const dateLabel = new Intl.DateTimeFormat(localeTag(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -317,7 +319,7 @@ function DiscoverPage({
 
     const switchToAllButton = (
         <button type="button" className="submit-button" onClick={() => setMode('all')}>
-            Odkrywaj wszystko
+            {t('search.discoverAll')}
         </button>
     )
 
@@ -329,11 +331,11 @@ function DiscoverPage({
                     <div className="empty-icon">
                         <CircleAlert size={26} />
                     </div>
-                    <h3>Coś poszło nie tak</h3>
+                    <h3>{t('discover.somethingWrong')}</h3>
                     <p>{error}</p>
                     <button type="button" className="discover-outline-button" onClick={retry}>
                         <RefreshCw size={15} />
-                        Spróbuj ponownie
+                        {t('common.retry')}
                     </button>
                 </div>
             )
@@ -343,12 +345,12 @@ function DiscoverPage({
 
         if (isMatchMode && recommendation.error) {
             return emptyState(
-                'Nie udało się wczytać profilu',
-                'Bez profilu nie możemy dopasować wydarzeń. Spróbuj ponownie albo przeglądaj wszystkie wydarzenia.',
+                t('discover.profileFailedTitle'),
+                t('discover.profileFailedText'),
                 <>
                     <button type="button" className="discover-outline-button" onClick={recommendation.reload}>
                         <RefreshCw size={15} />
-                        Spróbuj ponownie
+                        {t('common.retry')}
                     </button>
                     {switchToAllButton}
                 </>,
@@ -358,12 +360,12 @@ function DiscoverPage({
 
         if (noInterests) {
             return emptyState(
-                isGroup ? 'Nikt w grupie nie ma jeszcze zainteresowań' : 'Profil nie ma jeszcze zainteresowań',
-                'Dopasowanie opiera się na zainteresowaniach z profilu. Uzupełnij je, a pokażemy pasujące wydarzenia.',
+                isGroup ? t('discover.noInterestsGroup') : t('discover.noInterestsProfile'),
+                t('discover.noInterestsText'),
                 <>
                     <button type="button" className="discover-outline-button" onClick={onEditProfile}>
                         <UserRound size={15} />
-                        Uzupełnij profil
+                        {t('discover.completeProfile')}
                     </button>
                     {switchToAllButton}
                 </>,
@@ -374,12 +376,11 @@ function DiscoverPage({
         if (visibleEvents.length === 0) {
             if (isPlanB) {
                 return emptyState(
-                    'Brak propozycji pod dachem',
-                    'W wybranym terminie nie znaleźliśmy wydarzeń odbywających się wewnątrz budynków. ' +
-                        'Zmień datę lub godziny, zwiększ budżet albo zdejmij część filtrów.',
+                    t('discover.noIndoorTitle'),
+                    t('discover.noIndoorText'),
                     (activeFilterCount > 0 || selectedCategories.length > 0 || textQuery.trim()) && (
                         <button type="button" className="discover-outline-button" onClick={resetAllFilters}>
-                            Wyczyść filtry
+                            {t('filters.reset')}
                         </button>
                     ),
                     <Umbrella size={26} />
@@ -387,22 +388,22 @@ function DiscoverPage({
             }
             if (isMatchMode) {
                 return emptyState(
-                    'Nie znaleźliśmy wydarzeń pasujących do Twojego profilu',
-                    'Spróbuj zmienić datę, godziny, budżet lub preferencje w profilu.' +
+                    t('discover.noMatchTitle'),
+                    t('discover.noMatchText') +
                         (matchResult && matchResult.excludedByNeeds > 0
-                            ? ` ${matchResult.excludedByNeeds} wydarzeń pominęliśmy, bo dane źródła wykluczają Twoje potrzeby.`
+                            ? ` ${t('discover.excludedByNeeds', { count: matchResult.excludedByNeeds })}`
                             : ''),
                     switchToAllButton
                 )
             }
             return emptyState(
-                'Nic nie pasuje do tych kryteriów',
+                t('discover.nothingTitle'),
                 textQuery.trim()
-                    ? `Brak wydarzeń dla „${textQuery.trim()}” w wybranym czasie. Spróbuj innych słów albo zmień datę.`
-                    : 'Spróbuj zmienić godziny, zwiększyć budżet albo zdjąć część filtrów.',
+                    ? t('discover.nothingForQuery', { query: textQuery.trim() })
+                    : t('discover.nothingText'),
                 (activeFilterCount > 0 || selectedCategories.length > 0 || textQuery.trim()) && (
                     <button type="button" className="discover-outline-button" onClick={resetAllFilters}>
-                        Wyczyść filtry
+                        {t('filters.reset')}
                     </button>
                 )
             )
@@ -427,30 +428,28 @@ function DiscoverPage({
 
     let modeHint: string
     if (isMatchMode) {
-        if (recommendation.loading) modeHint = 'Wczytuję profil…'
+        if (recommendation.loading) modeHint = t('interests.loading')
         else if (combined && hasInterests(combined)) {
-            modeHint = `Pokazujemy tylko wydarzenia pasujące do zainteresowań: ${combined.interests.all
-                .map((interest) => interest.name)
-                .join(', ')}.`
+            modeHint = t('discover.modeMatch', { list: combined.interests.all.map((interest) => interest.name).join(', ') })
             if (combined.preferences.length > 0) {
-                modeHint += ` Preferencje (${combined.preferences.map((p) => p.name).join(', ')}) ustalają kolejność.`
+                modeHint += ` ${t('discover.modePreferences', { list: combined.preferences.map((p) => p.name).join(', ') })}`
             }
         } else modeHint = ''
     } else {
         modeHint = isLoggedIn
-            ? 'Wszystkie wydarzenia z wybranego czasu i budżetu – bez dopasowania do profilu.'
-            : 'Wszystkie wydarzenia z wybranego czasu i budżetu. Zaloguj się, aby dopasować je do swoich zainteresowań.'
+            ? t('discover.modeAll')
+            : t('discover.modeAllGuest')
     }
 
     return (
         <div className="dashboard discover">
             {/* A. NAGŁÓWEK */}
             {/* A. NAGŁÓWEK – krótki; przy wyszukiwaniu dla grupy wyraźnie pokazujemy, dla której */}
-            <h1 className="planner-title">{isPlanB ? 'Plan B – na deszczowy dzień' : 'Zaplanuj swój dzień'}</h1>
+            <h1 className="planner-title">{isPlanB ? t('discover.planBTitle') : t('searchForm.title')}</h1>
             {isMatchMode && isGroup && profileLabel && (
                 <p className="planner-group" role="status">
                     <Users size={20} aria-hidden="true" />
-                    Wydarzenia dla grupy: <strong>{profileLabel}</strong>
+                    {t('discover.forGroup')} <strong>{profileLabel}</strong>
                 </p>
             )}
 
@@ -466,7 +465,7 @@ function DiscoverPage({
                 budgetBaseCount={locatedEvents.length}
                 budgetNote={
                     profileBudget !== null && budgetMax !== null && profileBudget < budgetMax
-                        ? `Limit z profilu: ${profileBudget} zł.`
+                        ? t('discover.profileLimit', { amount: profileBudget })
                         : null
                 }
                 onBudgetChange={handleBudgetChange}
@@ -474,21 +473,21 @@ function DiscoverPage({
                 locationError={locationError}
                 onEditProfile={onEditProfile}
                 onLogin={onLogin}
-                submitLabel={isPlanB ? 'Wygeneruj Plan B' : undefined}
+                submitLabel={isPlanB ? t('discover.generatePlanB') : undefined}
             />
 
             {/* D–H. WYNIKI */}
             <section className="recommendations-section" ref={resultsRef}>
                 <div className="recommendations-heading">
                     <div>
-                        <span className="eyebrow">{isPlanB ? 'PLAN B · POD DACHEM' : 'ODKRYWAJ TRÓJMIASTO'}</span>
-                        <h2>{isPlanB ? 'Co robić w Gdańsku, gdy pada?' : 'Co ciekawego dzieje się w Gdańsku?'}</h2>
+                        <span className="eyebrow">{isPlanB ? t('discover.eyebrowPlanB') : t('discover.eyebrow')}</span>
+                        <h2>{isPlanB ? t('discover.headingPlanB') : t('discover.heading')}</h2>
                         <p>
-                            <CalendarDays size={13} /> {dateLabel}, {search.startTime}–{search.endTime} · budżet:{' '}
+                            <CalendarDays size={13} /> {dateLabel}, {search.startTime}–{search.endTime} · {t('discover.budget')}{' '}
                             {budgetLabel}
-                            {isMatchMode && profileLabel && ` · dla: ${profileLabel}`}
-                            {origin && ` · start: ${origin.label}`}
-                            {radius && ` · do ${filters.radiusKm} km`}
+                            {isMatchMode && profileLabel && ` · ${t('discover.for', { name: profileLabel })}`}
+                            {origin && ` · ${t('discover.start', { label: origin.label })}`}
+                            {radius && ` · ${t('discover.upToKm', { km: filters.radiusKm })}`}
                         </p>
                     </div>
                 </div>
@@ -505,7 +504,7 @@ function DiscoverPage({
                         aria-controls="discover-filters"
                     >
                         <SlidersHorizontal size={16} />
-                        Filtry
+                        {t('preferences.filters')}
                         {activeFilterCount > 0 && <span className="discover-count">{activeFilterCount}</span>}
                         <ChevronDown size={16} className="discover-chevron" />
                     </button>
@@ -536,8 +535,8 @@ function DiscoverPage({
                                 type="search"
                                 value={textQuery}
                                 onChange={(e) => setTextQuery(e.target.value)}
-                                placeholder="Szukaj w tytule, opisie, miejscu i organizatorze, np. „koncert jazzowy”"
-                                aria-label="Szukaj wydarzeń"
+                                placeholder={t('discover.searchPlaceholder')}
+                                aria-label={t('home.searchEvents')}
                             />
                         </label>
 
@@ -550,24 +549,24 @@ function DiscoverPage({
                     <div>
                         <strong>
                             {busy
-                                ? 'Szukamy wydarzeń…'
+                                ? t('discover.searching')
                                 : error
-                                  ? 'Brak wyników'
+                                  ? t('discover.noResults')
                                   : isMatchMode && (noInterests || recommendation.error)
-                                    ? 'Brak dopasowania'
+                                    ? t('discover.noMatch')
                                     : isMatchMode && interestFallback
-                                    ? `Zgodne z filtrami: ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`
+                                    ? t('discover.matchingFilters', { events: t('events.count', { count: visibleEvents.length }) })
                                     : isMatchMode
-                                    ? `Dopasowane: ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`
-                                    : `Znaleźliśmy ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`}
+                                    ? t('discover.matched', { events: t('events.count', { count: visibleEvents.length }) })
+                                    : t('searchPage.found', { count: visibleEvents.length })}
                         </strong>
                         {isMatchMode && !busy && !error && combined && hasInterests(combined) && (
-                            <span> · z {events.length} w wybranym czasie</span>
+                            <span> · {t('discover.ofTotal', { count: events.length })}</span>
                         )}
                         {savedIds.length > 0 && (
                             <span>
                                 {' '}
-                                · {isPlanB ? 'w Planie B' : 'zapisane'}: {savedIds.length}
+                                · {isPlanB ? t('discover.inPlanB') : t('discover.saved')}: {savedIds.length}
                             </span>
                         )}
                     </div>
@@ -587,18 +586,18 @@ function DiscoverPage({
                         <CloudOff size={17} />
                         <span>
                             {offlineReason === 'cors'
-                                ? 'Serwer odpowiada, ale przeglądarka zablokowała połączenie (CORS)'
-                                : 'Brak połączenia z serwerem'}{' '}
-                            – pokazujemy przykładowe wydarzenia z lokalnego pliku (tryb demo).{' '}
+                                ? t('discover.offlineCors')
+                                : t('discover.offline')}{' '}
+                            {t('discover.offlineDemo')}{' '}
                             <button type="button" className="text-button" onClick={retry}>
-                                Spróbuj ponownie
+                                {t('common.retry')}
                             </button>
                             {/* Szczegóły tylko w trybie deweloperskim (npm run dev) */}
                             {import.meta.env.DEV && (
                                 <small className="discover-notice-details">
                                     {offlineReason === 'cors'
-                                        ? `Serwer: ${API_BASE_URL} · strona: ${window.location.origin}. Dodaj adres strony do app.cors.allowed-origins w backendzie albo otwórz aplikację pod adresem, który backend dopuszcza.`
-                                        : `Serwer: ${API_BASE_URL}. Sprawdź, czy backend działa i czy VITE_API_URL w frontend/.env.local wskazuje poprawny adres.`}
+                                        ? t('discover.devCors', { server: API_BASE_URL, page: window.location.origin })
+                                        : t('discover.devOffline', { server: API_BASE_URL })}
                                 </small>
                             )}
                         </span>
@@ -609,10 +608,7 @@ function DiscoverPage({
                     <div className="discover-notice offline" role="status">
                         <Info size={17} />
                         <span>
-                            Potrzeby z profilu ({checkedNeeds.map((need) => need.name).join(', ')}): źródła wydarzeń
-                            zwykle nie podają danych o dostępności, więc nie możemy ich potwierdzić. Pomijamy tylko
-                            wydarzenia, przy których dane jednoznacznie je wykluczają – przy pozostałych pokazujemy
-                            ostrzeżenie.
+                            {t('discover.checkedNeeds', { list: checkedNeeds.map((need) => need.name).join(', ') })}
                         </span>
                     </div>
                 )}
@@ -621,8 +617,7 @@ function DiscoverPage({
                     <div className="discover-notice offline" role="status">
                         <Info size={17} />
                         <span>
-                            Sprawdź u organizatora: {unmatchableNeeds.map((need) => need.name).join(', ')} – dane
-                            wydarzeń nie zawierają takich informacji.
+                            {t('discover.unmatchableNeeds', { list: unmatchableNeeds.map((need) => need.name).join(', ') })}
                         </span>
                     </div>
                 )}
@@ -631,7 +626,7 @@ function DiscoverPage({
                     <div className="discover-notice" role="status">
                         <Info size={17} />
                         <span>
-                            W wybranym terminie nie ma wydarzeń{isPlanB && ' pod dachem'}. Najbliższe:{' '}
+                            {isPlanB ? t('discover.fallbackIndoor') : t('discover.fallback')}{' '}
                             <strong>{fallbackDay}</strong>.
                         </span>
                     </div>
@@ -641,9 +636,9 @@ function DiscoverPage({
                     <div className="discover-notice" role="status">
                         <Info size={17} />
                         <span>
-                            W promieniu {filters.radiusKm} km od: {origin?.label}.{' '}
+                            {t('discover.radius', { km: filters.radiusKm, label: origin?.label })}{' '}
                             {radius.withoutCoordinates > 0 &&
-                                `Pominięto ${radius.withoutCoordinates} ${pluralizeEvents(radius.withoutCoordinates)} bez współrzędnych – źródło nie podaje dokładnej lokalizacji.`}
+                                t('discover.skippedNoCoords', { events: t('events.count', { count: radius.withoutCoordinates }) })}
                         </span>
                     </div>
                 )}
@@ -652,9 +647,7 @@ function DiscoverPage({
                     <div className="discover-notice" role="status">
                         <Info size={17} />
                         <span>
-                            {unknownPriceCount} {pluralizeEvents(unknownPriceCount)} bez podanej ceny – nie możemy
-                            potwierdzić, czy {unknownPriceCount === 1 ? 'mieści' : 'mieszczą'} się w budżecie. Możesz je
-                            ukryć w Filtrach.
+                            {t('discover.unknownPrice', { count: unknownPriceCount })}
                         </span>
                     </div>
                 )}
@@ -663,8 +656,7 @@ function DiscoverPage({
                     <div className="discover-notice" role="status">
                         <Info size={17} />
                         <span>
-                            W tym czasie jest ponad {MAX_RESULTS} wydarzeń – przeszukujemy pierwsze {MAX_RESULTS}.
-                            Zawęź godziny, aby objąć wszystkie.
+                            {t('discover.hitLimit', { max: MAX_RESULTS })}
                         </span>
                     </div>
                 )}
@@ -676,11 +668,11 @@ function DiscoverPage({
                             <strong>
                                 {combined && hasInterests(combined)
                                     ? isGroup
-                                        ? 'Brak wydarzeń zgodnych z zainteresowaniami grupy.'
-                                        : 'Brak wydarzeń zgodnych z Twoimi zainteresowaniami.'
-                                    : 'Brak zapisanych zainteresowań.'}
+                                        ? t('discover.fallbackGroup')
+                                        : t('discover.fallbackYours')
+                                    : t('discover.fallbackNoInterests')}
                             </strong>{' '}
-                            Pokazujemy wydarzenia{isPlanB && ' pod dachem'}, które spełniają pozostałe wybrane filtry.
+                            {isPlanB ? t('discover.showingOtherIndoor') : t('discover.showingOther')}
                         </span>
                     </div>
                 )}
@@ -690,17 +682,18 @@ function DiscoverPage({
                 {sources.length > 0 && (
                     <p className="discover-sources">
                         <Database size={13} />
-                        Dane:{' '}
+                        {t('discover.data')}{' '}
                         {sources
                             .map(
                                 (source) =>
-                                    `${source.name ?? source.source.toUpperCase()} (${source.count} ${pluralizeEvents(source.count)}, pobrane ${new Date(
-                                        source.lastFetchedAt
-                                    ).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })})`
+                                    `${source.name ?? source.source.toUpperCase()} (${t('discover.sourceInfo', {
+                                        events: t('events.count', { count: source.count }),
+                                        date: new Date(source.lastFetchedAt).toLocaleString(localeTag(), { dateStyle: 'short', timeStyle: 'short' }),
+                                    })})`
                             )
                             .join(', ')}
                         {(USE_DEMO_DATA || offlineDemo) && (
-                            <span className="discover-demo-badge">tryb demo – plik lokalny</span>
+                            <span className="discover-demo-badge">{t('discover.demoBadge')}</span>
                         )}
                     </p>
                 )}
@@ -708,7 +701,7 @@ function DiscoverPage({
 
             <footer className="dashboard-footer">
                 <span>GdańskSięDzieje</span>
-                <span>Odkrywaj. Planuj. Korzystaj z życia.</span>
+                <span>{t('discover.tagline')}</span>
             </footer>
 
             {accountPrompt && !isLoggedIn && (
@@ -718,9 +711,8 @@ function DiscoverPage({
                     onClose={() => setAccountPrompt(null)}
                     {...(accountPrompt === 'match'
                         ? {
-                              title: 'Dopasuj wydarzenia do siebie',
-                              message:
-                                  'Zaloguj się, żeby dopasować wydarzenia do zainteresowań z Twojego profilu, profili bliskich lub grupy.',
+                              title: t('discover.matchPromptTitle'),
+                              message: t('discover.matchPromptText'),
                           }
                         : {})}
                 />

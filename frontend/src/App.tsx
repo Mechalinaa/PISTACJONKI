@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Sidebar from './layout/Sidebar'
 import Topbar from './layout/Topbar'
@@ -31,6 +32,7 @@ import type { AuthMode, PageName, Route } from './routes'
 import './App.css'
 
 function App() {
+  const { t } = useTranslation()
   const { status, me, retry, logout } = useAuth()
   const [route, setRoute] = useState<Route>(getInitialRoute)
   // Ustawienia dostępności (panel w górnym pasku) – zapisywane na tym urządzeniu, także dla gościa
@@ -103,7 +105,7 @@ function App() {
           {status === 'error' ? (
             <ErrorBox error={new ApiError(0, NETWORK_ERROR)} onRetry={retry} />
           ) : (
-            <LoadingBox text="Sprawdzam logowanie…" />
+            <LoadingBox text={t('nav.checkingLogin')} />
           )}
         </div>
       )
@@ -213,7 +215,7 @@ function App() {
   return (
     <div className={`app ${isAuthenticated ? '' : 'guest'}`}>
       <a className="skip-link" href="#main-content">
-        Przejdź do treści
+        {t('nav.skipToContent')}
       </a>
 
       {/* Menu boczne tylko po zalogowaniu – gość ma prosty widok bez menu */}
