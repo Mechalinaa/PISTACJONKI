@@ -42,6 +42,10 @@ public class AppUser {
 
     private Instant healthDataConsentAt;
 
+    /** false = konto zablokowane: logowanie zwraca 403 ACCOUNT_DISABLED, a wydane tokeny przestają działać (JwtConfig). */
+    @Column(nullable = false)
+    private boolean active;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -49,6 +53,7 @@ public class AppUser {
     public AppUser(String email) {
         this.id = UUID.randomUUID();
         this.email = email;
+        this.active = true;
     }
 
     public boolean hasHealthDataConsent() {

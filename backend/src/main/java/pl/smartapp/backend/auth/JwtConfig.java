@@ -6,7 +6,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
@@ -18,6 +23,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.UUID;
 
 /**
  * JWT backendu: HS256, sekret JWT_SECRET z .env.
@@ -54,14 +60,40 @@ class JwtConfig {
         return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey));
     }
 
-    /** Używany przez resource server do weryfikacji tokenu z nagłówka Authorization: Bearer. */
+    /**
+     * Używany przez resource server do weryfikacji tokenu z nagłówka Authorization: Bearer.
+     * Sprawdza podpis, wystawcę, ważność (exp) i to, czy konto nie zostało zablokowane po wydaniu tokenu.
+     */
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
+    JwtDecoder jwtDecoder(SecretKey jwtSecretKey, AppUserRepository users) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                new JwtTimestampValidator(), new JwtIssuerValidator(ISSUER)));
+                new JwtTimestampValidator(), new JwtIssuerValidator(ISSUER), activeAccount(users)));
         return decoder;
+    }
+
+    /**
+     * Token zablokowanego konta (app_user.active = false) przestaje działać od razu, a nie dopiero po 24 h:
+     * na endpointach wymagających logowania -> 401, na publicznych -> żądanie anonimowe
+     * (PublicPathTolerantBearerTokenResolver). Usunięte konto obsługuje AppUserRepository#requireById
+     * (401 ACCOUNT_NOT_FOUND), więc tu odrzucamy tylko konta istniejące i nieaktywne.
+     * Koszt: jedno zapytanie po kluczu głównym na żądanie z tokenem.
+     */
+    static OAuth2TokenValidator<Jwt> activeAccount(AppUserRepository users) {
+        OAuth2Error disabled = new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN, "Konto jest nieaktywne", null);
+        return jwt -> {
+            UUID userId;
+            try {
+                userId = UUID.fromString(jwt.getSubject());
+            } catch (IllegalArgumentException | NullPointerException e) {
+                return OAuth2TokenValidatorResult.failure(
+                        new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN, "Nieprawidłowy identyfikator konta", null));
+            }
+            return users.existsByIdAndActiveFalse(userId)
+                    ? OAuth2TokenValidatorResult.failure(disabled)
+                    : OAuth2TokenValidatorResult.success();
+        };
     }
 }

@@ -11,6 +11,8 @@ const MESSAGES: Record<string, string> = {
     NOT_FOUND: 'Nie znaleziono – element mógł zostać usunięty.',
     CONFLICT: 'Dane zmieniły się w międzyczasie. Odśwież stronę i spróbuj ponownie.',
     BAD_CREDENTIALS: 'Nieprawidłowy email lub hasło.',
+    ACCOUNT_DISABLED: 'To konto jest nieaktywne. Skontaktuj się z administratorem.',
+    DATABASE_UNAVAILABLE: 'Serwer ma chwilowy problem z bazą danych. Spróbuj ponownie za chwilę.',
     EMAIL_TAKEN: 'Konto z tym adresem email już istnieje. Zaloguj się.',
     PASSWORD_TOO_LONG: 'Hasło jest za długie (maksymalnie 72 znaki).',
     INVALID_GOOGLE_TOKEN: 'Logowanie przez Google nie powiodło się. Spróbuj ponownie.',
@@ -47,8 +49,11 @@ const FIELD_NAMES: Record<string, string> = {
 
 export function describeApiError(error: unknown): string {
     if (!(error instanceof ApiError)) return 'Coś poszło nie tak. Spróbuj ponownie.'
+    // Znany kod ma pierwszeństwo także przy 5xx (np. 503 DATABASE_UNAVAILABLE, GOOGLE_LOGIN_DISABLED)
+    const known = MESSAGES[error.code]
+    if (known) return known
     if (error.status >= 500) return 'Serwer ma chwilowy problem. Spróbuj ponownie za chwilę.'
-    return MESSAGES[error.code] ?? 'Coś poszło nie tak. Spróbuj ponownie.'
+    return 'Coś poszło nie tak. Spróbuj ponownie.'
 }
 
 // Nazwy pól, które backend uznał za błędne, np. ["Nazwa", "Rok urodzenia"]

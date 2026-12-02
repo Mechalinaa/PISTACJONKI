@@ -1,12 +1,14 @@
 package pl.smartapp.backend.common.error;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -48,6 +50,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Operacja koliduje z istniejącymi danymi. Odśwież dane i spróbuj ponownie.");
         problem.setProperty("code", "CONFLICT");
+        return problem;
+    }
+
+    /**
+     * Baza niedostępna (wyłączona, brak połączeń w puli, zerwane połączenie) - 503, żeby klient wiedział,
+     * że to chwilowy problem serwera, a nie błąd danych. Np. logowanie przy wyłączonej bazie nie może
+     * wyglądać jak "zły email lub hasło". Szczegóły (adres bazy, użytkownik) tylko w logu serwera.
+     */
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+    ProblemDetail handleDatabaseUnavailable(Exception ex) {
+        log.error("Baza danych niedostępna: {}", ex.getClass().getSimpleName(), ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.");
+        problem.setProperty("code", "DATABASE_UNAVAILABLE");
         return problem;
     }
 

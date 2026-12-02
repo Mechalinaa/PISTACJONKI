@@ -14,6 +14,9 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 
     boolean existsByEmail(String email);
 
+    /** Sprawdzane przy każdym tokenie (JwtConfig) - zapytanie po kluczu głównym. */
+    boolean existsByIdAndActiveFalse(UUID id);
+
     /**
      * Konto z ważnego tokenu mogło zostać w międzyczasie usunięte (JWT jest bezstanowy, ważny 24 h).
      * Wtedy 401 - klient ma usunąć token, tak jak przy wygaśnięciu.

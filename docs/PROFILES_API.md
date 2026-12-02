@@ -71,6 +71,7 @@ POST /api/auth/login
 {"email": "krystyna@example.com", "password": "co-najmniej-8"}
 ```
 Błędy: `401 BAD_CREDENTIALS` **zawsze z tym samym komunikatem** – dla złego hasła, nieistniejącego emaila i konta założonego przez Google (bez hasła). Odpowiedź nie zdradza, czy konto istnieje.
+`403 ACCOUNT_DISABLED` – hasło poprawne, ale konto zablokowane (`app_user.active = false`). Zwracany dopiero po sprawdzeniu hasła, więc nie pozwala sondować, jakie emaile mają konto. Token zablokowanego konta przestaje działać od razu (`401` na endpointach 🔒).
 
 ### Logowanie Google – flow od strony frontendu
 1. W Google Cloud Console utwórz OAuth Client ID typu „Web application”. Dodaj origin frontendu (`http://localhost:5173` i adres demo). Ten sam Client ID trafia do backendu jako `GOOGLE_CLIENT_ID` w `backend/.env`.
@@ -427,6 +428,7 @@ Notatki (`note`) **nie** trafiają do profilu połączonego.
 | 401 | `BAD_CREDENTIALS` | złe dane logowania (zawsze ten sam komunikat) |
 | 401 | `INVALID_GOOGLE_TOKEN`, `GOOGLE_EMAIL_NOT_VERIFIED` | logowanie Google |
 | 403 | `FORBIDDEN` | widzę zasób, ale nie mam uprawnień; także `/api/admin/**` |
+| 403 | `ACCOUNT_DISABLED` | logowanie (hasło / Google) do zablokowanego konta |
 | 404 | `NOT_FOUND`, `INVITE_CODE_INVALID` | brak zasobu **albo zasób cudzy** |
 | 409 | `EMAIL_TAKEN`, `GOOGLE_ACCOUNT_MISMATCH` | konflikt konta |
 | 409 | `HEALTH_DATA_CONSENT_REQUIRED` | etykieta `NEED` bez zgody → pokaż checkbox zgody |
@@ -434,6 +436,7 @@ Notatki (`note`) **nie** trafiają do profilu połączonego.
 | 409 | `CONFLICT` | wyścig dwóch żądań (naruszenie unikalności w bazie) – odśwież i ponów |
 | 410 | `INVITE_CODE_EXPIRED` | kod starszy niż 7 dni |
 | 503 | `GOOGLE_LOGIN_DISABLED` | brak `GOOGLE_CLIENT_ID` w backendzie |
+| 503 | `DATABASE_UNAVAILABLE` | baza danych niedostępna – chwilowy problem serwera, ponów później |
 | 400 | `INVALID_PARAMETER` | zły parametr narzędzia agenta (`/api/agent/**`) – `detail` mówi, co poprawić |
 | 429 | `RATE_LIMITED`, `DAILY_LIMIT_REACHED` (+ `retryAfterSeconds`, nagłówek `Retry-After`) | limit signed URL: na IP / dzienny globalny |
 | 502 / 503 / 504 | `VOICE_PROVIDER_ERROR`, `VOICE_NOT_CONFIGURED`, `VOICE_PROVIDER_BUSY`, `VOICE_PROVIDER_TIMEOUT` | signed URL: problem po stronie ElevenLabs albo konfiguracji |

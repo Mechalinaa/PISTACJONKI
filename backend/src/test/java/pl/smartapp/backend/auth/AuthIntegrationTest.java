@@ -1,9 +1,17 @@
 package pl.smartapp.backend.auth;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import pl.smartapp.backend.support.ApiTestSupport;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthIntegrationTest extends ApiTestSupport {
 
     private static final String PASSWORD = "tajne-haslo-123";
+
+    @Autowired
+    private JwtEncoder jwtEncoder;
 
     @Test
     void registerThenLoginThenMe() throws Exception {
@@ -154,6 +165,82 @@ class AuthIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isUnauthorized());
         // JWT użytkownika nie otwiera admina (osobny łańcuch, tylko X-Import-Token); bez IMPORT_TOKEN import jest wyłączony
         perform(post("/api/admin/events/import"), register("Admin?")).andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void passwordIsStoredAsBcryptHashAndNeverReturned() throws Exception {
+        User user = register("Hasło");
+        String hash = jdbc.queryForObject("SELECT password_hash FROM app_user WHERE id = ?", String.class, user.id());
+        assertThat(hash).startsWith("{bcrypt}$2").doesNotContain("tajne-haslo-123");
+
+        String loginBody = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("email", user.email(), "password", "tajne-haslo-123"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String meBody = perform(get("/api/me"), user).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        for (String body : new String[] {loginBody, meBody}) {
+            assertThat(body).doesNotContain("\"password\"").doesNotContain("passwordHash")
+                    .doesNotContain(hash).doesNotContain("$2a$");
+        }
+    }
+
+    @Test
+    void emptyLoginFieldsAreRejected() throws Exception {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("email", " ", "password", ""))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.length()").value(2));
+    }
+
+    @Test
+    void inactiveAccountCannotLogInAndItsTokenStopsWorking() throws Exception {
+        User user = register("Zablokowany");
+        jdbc.update("UPDATE app_user SET active = false WHERE id = ?", user.id());
+
+        // poprawne hasło -> 403 ACCOUNT_DISABLED
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("email", user.email(), "password", PASSWORD))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_DISABLED"))
+                .andExpect(jsonPath("$.token").doesNotExist());
+        // złe hasło -> ten sam 401 co zawsze: status konta nie zdradza, że konto istnieje
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("email", user.email(), "password", "zle-haslo-123"))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("BAD_CREDENTIALS"));
+        // wydany wcześniej token: endpoint chroniony -> 401, publiczny -> działa jako anonimowy
+        perform(get("/api/me"), user).andExpect(status().isUnauthorized());
+        perform(get("/api/events"), user).andExpect(status().isOk());
+
+        // Google na zablokowane konto też nie wpuszcza
+        mvc.perform(post("/api/auth/google").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("idToken",
+                                fakeGoogle.issue("google-" + UUID.randomUUID(), user.email(), true, "Z")))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_DISABLED"));
+
+        // odblokowanie przywraca dostęp
+        jdbc.update("UPDATE app_user SET active = true WHERE id = ?", user.id());
+        perform(get("/api/me"), user).andExpect(status().isOk());
+    }
+
+    @Test
+    void expiredAndForeignTokensAreRejected() throws Exception {
+        User user = register("Token");
+        Instant past = Instant.now().minus(Duration.ofDays(2));
+        String expired = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),
+                JwtClaimsSet.builder().issuer(JwtConfig.ISSUER).subject(user.id().toString())
+                        .issuedAt(past).expiresAt(past.plus(TokenService.VALIDITY)).build())).getTokenValue();
+        mvc.perform(get("/api/me").header("Authorization", "Bearer " + expired))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+        String otherIssuer = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),
+                JwtClaimsSet.builder().issuer("ktos-inny").subject(user.id().toString())
+                        .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600)).build())).getTokenValue();
+        mvc.perform(get("/api/me").header("Authorization", "Bearer " + otherIssuer))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

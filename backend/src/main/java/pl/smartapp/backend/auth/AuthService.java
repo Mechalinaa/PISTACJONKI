@@ -1,6 +1,7 @@
 package pl.smartapp.backend.auth;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -76,6 +77,8 @@ public class AuthService {
         if (user == null || user.getPasswordHash() == null || !matches) {
             throw ApiException.unauthorized("BAD_CREDENTIALS", BAD_CREDENTIALS);
         }
+        // Dopiero po poprawnym haśle: status konta zna tylko ktoś, kto zna hasło - nie da się nim sondować emaili.
+        requireActive(user);
         return respond(user.getId());
     }
 
@@ -104,11 +107,13 @@ public class AuthService {
 
         AppUser bySub = users.findByGoogleSub(sub).orElse(null);
         if (bySub != null) {
+            requireActive(bySub);
             return respond(bySub.getId());
         }
 
         AppUser byEmail = users.findByEmail(email).orElse(null);
         if (byEmail != null) {
+            requireActive(byEmail);
             if (byEmail.getGoogleSub() != null) {
                 // Email przypisany do innego konta Google (np. zmiana adresu w Google) - nie nadpisujemy po cichu.
                 throw ApiException.conflict("GOOGLE_ACCOUNT_MISMATCH",
@@ -132,6 +137,15 @@ public class AuthService {
         profileService.createSelfProfile(user.getId(), displayNameFrom(idToken, email));
         log.info("Utworzono konto {} przez Google", user.getId());
         return respond(user.getId());
+    }
+
+    /** 403, a nie 401: dane logowania są poprawne, ale konto jest zablokowane - ponowne logowanie nic nie da. */
+    private static void requireActive(AppUser user) {
+        if (!user.isActive()) {
+            log.info("Odrzucono logowanie do zablokowanego konta {}", user.getId());
+            throw ApiException.of(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED",
+                    "Konto jest nieaktywne. Skontaktuj się z administratorem.");
+        }
     }
 
     private AuthResponse respond(UUID userId) {
