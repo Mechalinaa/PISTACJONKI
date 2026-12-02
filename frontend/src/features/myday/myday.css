@@ -182,3 +182,57 @@
   border-radius: 10px;
   align-self: flex-start;
 }
+
+/* Plan B (na deszcz) pod planem danego dnia */
+.my-day-planb {
+  margin-top: 14px;
+}
+
+.my-day-planb h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.my-day-planb .my-day-list {
+  border-style: dashed;
+  background: #fafafa;
+}
+
+.my-day-planb-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-day-planb-remove:hover {
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.my-day-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .my-day-item .my-day-planb-remove {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
