@@ -32,7 +32,7 @@
 
 .settings-row-text h2 {
   font-family: 'Manrope', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: -0.3px;
   margin: 0 0 4px;
 }
@@ -45,7 +45,7 @@
 }
 
 .settings-value {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
 }

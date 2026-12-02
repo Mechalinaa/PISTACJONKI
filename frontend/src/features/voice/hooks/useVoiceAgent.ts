@@ -6,13 +6,13 @@
 //   2. jednorazowy signed URL z naszego backendu,
 //   3. conversation.startSession({ signedUrl }) – WebSocket obsługuje SDK.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useConversation } from '@elevenlabs/react'
 import type { DisconnectionDetails, MessagePayload } from '@elevenlabs/react'
 
 import { fetchEventById } from '../../../services/eventsService'
 import { VoiceServiceError, fetchSignedUrl } from '../services/voiceService'
-import type { TranscriptEntry, VoiceError, VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
+import type { AgentMode, TranscriptEntry, VoiceError, VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
 import { parsePlanPayload } from '../utils/planPayload'
 
 const CONNECTION_ERROR: VoiceError = {
@@ -109,12 +109,32 @@ export function useVoiceAgent() {
         return `Pokazano plan w aplikacji: ${payload.stops.length} punktów.`
     }, [])
 
+    // Rodzaj bieżącej sesji: 'voice' (mikrofon + głos) albo 'text' (czat bez dźwięku). null = brak sesji.
+    const [mode, setMode] = useState<AgentMode | null>(null)
+    // Wiadomość wpisana przed połączeniem – wysyłamy ją, gdy sesja tekstowa się połączy
+    const pendingTextRef = useRef<string | null>(null)
+    // Wysłane przez nas wiadomości – jeśli SDK odeśle je jako wypowiedź użytkownika, nie dublujemy
+    const sentTextsRef = useRef<string[]>([])
+    const sendUserMessageRef = useRef<(text: string) => void>(() => {})
+
     const conversation = useConversation({
         // Każde narzędzie typu Client skonfigurowane w agencie musi być tu zarejestrowane
         clientTools: { showEventsOnMap, showPlanOnMap },
-        onConnect: () => setPreparing(null),
+        onConnect: () => {
+            setPreparing(null)
+            const pending = pendingTextRef.current
+            pendingTextRef.current = null
+            if (pending) sendUserMessageRef.current(pending)
+        },
         onMessage: ({ message, role, event_id }: MessagePayload) => {
             if (!message.trim()) return
+            if (role === 'user') {
+                const index = sentTextsRef.current.indexOf(message.trim())
+                if (index !== -1) {
+                    sentTextsRef.current.splice(index, 1)
+                    return
+                }
+            }
             setTranscript((current) => [
                 ...current,
                 { id: `${current.length}-${role}-${event_id}`, role, text: message, eventId: event_id },
@@ -137,6 +157,8 @@ export function useVoiceAgent() {
         },
         onDisconnect: (details: DisconnectionDetails) => {
             setPreparing(null)
+            setMode(null)
+            pendingTextRef.current = null
             if (details.reason === 'error') {
                 setError({
                     kind: 'interrupted',
@@ -148,8 +170,11 @@ export function useVoiceAgent() {
         },
     })
 
-    const { status, isSpeaking, isMuted, setMuted, startSession, endSession } = conversation
+    const { status, isSpeaking, isMuted, setMuted, startSession, endSession, sendUserMessage } = conversation
     const isActive = status === 'connected'
+    useEffect(() => {
+        sendUserMessageRef.current = sendUserMessage
+    })
 
     let phase: VoicePhase
     if (status === 'connected') phase = isSpeaking ? 'speaking' : 'listening'
@@ -157,24 +182,31 @@ export function useVoiceAgent() {
     else if (preparing) phase = preparing
     else phase = 'idle'
 
-    const start = useCallback(async () => {
-        if (preparing || status === 'connecting' || status === 'connected') return
+    // Start sesji: 'voice' = rozmowa głosowa (zgoda na mikrofon), 'text' = czat tekstowy (bez mikrofonu).
+    // Ten sam agent, ten sam signed URL z backendu – różni się tylko tryb połączenia SDK (textOnly).
+    // Historia wiadomości zostaje w panelu przy przełączaniu trybów.
+    const start = useCallback(async (kind: AgentMode = 'voice') => {
+        if (preparing || status === 'connecting') return
+        // Trwa sesja innego rodzaju (np. czat → głos): kończymy ją i zaczynamy nową
+        if (status === 'connected') {
+            if (mode === kind) return
+            await endSession()
+        }
         const session = ++sessionRef.current
         // Użytkownik kliknął „Zakończ” w trakcie przygotowań → nie startujemy sesji
         const cancelled = () => session !== sessionRef.current
         setError(null)
         setNotice(null)
-        setTranscript([])
-        setSuggested([])
-        setPlan(null)
 
-        setPreparing('requesting-mic')
-        const micError = await requestMicrophone()
-        if (cancelled()) return
-        if (micError) {
-            setPreparing(null)
-            setError(micError)
-            return
+        if (kind === 'voice') {
+            setPreparing('requesting-mic')
+            const micError = await requestMicrophone()
+            if (cancelled()) return
+            if (micError) {
+                setPreparing(null)
+                setError(micError)
+                return
+            }
         }
 
         setPreparing('preparing')
@@ -191,13 +223,37 @@ export function useVoiceAgent() {
         if (cancelled()) return
 
         // Dalsze etapy (connecting → connected) raportuje SDK; błąd startu przychodzi przez onError
-        startSession({ signedUrl })
-    }, [preparing, status, startSession])
+        setMode(kind)
+        startSession({ signedUrl, textOnly: kind === 'text' })
+    }, [preparing, status, mode, startSession, endSession])
+
+    // Wiadomość tekstowa: w trwającej sesji (głosowej lub tekstowej) wysyłamy od razu,
+    // bez sesji – zapamiętujemy ją i uruchamiamy czat tekstowy (wyśle się po połączeniu).
+    const sendText = useCallback(
+        (raw: string) => {
+            const text = raw.trim()
+            if (!text) return
+            sentTextsRef.current.push(text)
+            setTranscript((current) => [
+                ...current,
+                { id: `${current.length}-user-local`, role: 'user', text, eventId: -1 },
+            ])
+            if (status === 'connected') {
+                sendUserMessage(text)
+                return
+            }
+            pendingTextRef.current = text
+            if (!preparing && status !== 'connecting') void start('text')
+        },
+        [status, preparing, sendUserMessage, start]
+    )
 
     const stop = useCallback(() => {
         sessionRef.current += 1
+        pendingTextRef.current = null
         setPreparing(null)
-        endSession()
+        setMode(null)
+        void endSession()
     }, [endSession])
 
     const toggleMute = useCallback(() => {
@@ -214,7 +270,9 @@ export function useVoiceAgent() {
         transcript,
         suggested,
         plan,
+        mode,
         start,
+        sendText,
         stop,
         toggleMute,
         // Poziomy głośności (0–1) do animacji – odczyt bez ponownego renderu

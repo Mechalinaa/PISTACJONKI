@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ConversationProvider } from '@elevenlabs/react'
-import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, X } from 'lucide-react'
+import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, SendHorizontal, X } from 'lucide-react'
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 import VoiceMap from './VoiceMap'
@@ -194,45 +195,52 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
 }
 
 function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent }) {
-    const { phase, isActive, isBusy, isMuted, error, notice, transcript, suggested, plan, start, stop, toggleMute } =
+    const { phase, mode, isActive, isBusy, isMuted, error, notice, transcript, suggested, plan, start, sendText, stop, toggleMute } =
         agent
-    const transcriptRef = useRef<HTMLOListElement>(null)
+    const scrollRef = useRef<HTMLDivElement>(null)
+    const [draft, setDraft] = useState('')
 
-    // Nowa wypowiedź → przewiń transkrypcję na dół
+    // Nowa wiadomość → przewiń rozmowę na dół
     useEffect(() => {
-        const list = transcriptRef.current
-        if (list) list.scrollTop = list.scrollHeight
-    }, [transcript])
+        const box = scrollRef.current
+        if (box) box.scrollTop = box.scrollHeight
+    }, [transcript, suggested, plan, error])
+
+    const voiceBusy = isBusy && mode !== 'text' // rozmowa głosowa trwa albo się łączy
+    const voiceLive = voiceBusy && (phase === 'listening' || phase === 'speaking')
 
     // Stan połączenia: fazy z hooka + rozłączono / błąd (po zakończonej rozmowie)
     const disconnected = phase === 'idle' && (transcript.length > 0 || notice !== null)
-    const statusClass = error ? 'error' : disconnected ? 'disconnected' : phase
-    const statusLabel = error
-        ? error.kind === 'mic-denied' || error.kind === 'mic-unavailable'
-            ? 'Brak mikrofonu'
-            : 'Błąd połączenia'
-        : disconnected
-          ? 'Rozłączono'
-          : phase === 'listening' && isMuted
-            ? 'Mikrofon wyciszony'
-            : PHASE_LABELS[phase]
-    const caption =
-        phase === 'listening'
-            ? isMuted
-                ? 'Mikrofon wyciszony – włącz go, aby mówić.'
-                : 'Słucham – możesz mówić.'
-            : phase === 'speaking'
-              ? 'Asystent odpowiada…'
-              : null
+    let statusClass: string = error ? 'error' : disconnected ? 'disconnected' : phase
+    let statusLabel: string
+    if (error) {
+        statusLabel = error.kind === 'mic-denied' || error.kind === 'mic-unavailable' ? 'Brak mikrofonu' : 'Błąd połączenia'
+    } else if (disconnected) statusLabel = 'Rozłączono'
+    else if (phase === 'idle') statusLabel = 'Gotowy – napisz albo włącz mikrofon'
+    else if (mode === 'text' && isActive) {
+        statusLabel = 'Czat połączony'
+        statusClass = 'listening'
+    } else if (phase === 'listening' && isMuted) statusLabel = 'Mikrofon wyciszony'
+    else statusLabel = PHASE_LABELS[phase]
+
+    // Ostatnia wiadomość jest nasza, a rozmowa trwa → agent przygotowuje odpowiedź
+    const awaitingReply = transcript.length > 0 && transcript[transcript.length - 1].role === 'user' && isBusy && !error
+
+    const submit = (event?: FormEvent) => {
+        event?.preventDefault()
+        if (!draft.trim()) return
+        sendText(draft)
+        setDraft('')
+    }
 
     return (
-        <section className="voice-panel">
+        <section className="voice-panel voice-chat">
             <header className="voice-panel-header">
                 <div>
-                    <strong id="voice-drawer-title">Neon AI</strong>
-                    <span className="voice-subtitle">Twój głosowy asystent wydarzeń</span>
+                    <h2 id="voice-drawer-title">Neon AI</h2>
+                    <span className="voice-subtitle">Asystent wydarzeń – pisz albo mów</span>
                     <span className={`voice-status ${statusClass}`} role="status" aria-live="polite">
-                        <span className="voice-status-dot" />
+                        <span className="voice-status-dot" aria-hidden="true" />
                         {statusLabel}
                     </span>
                 </div>
@@ -240,91 +248,125 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     type="button"
                     className="voice-icon-button"
                     onClick={onClose}
-                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij panel' : 'Zamknij panel asystenta'}
+                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij panel' : 'Zamknij panel agenta'}
                     title={isBusy ? 'Zakończ rozmowę i zamknij' : 'Zamknij'}
                 >
-                    <X size={18} />
+                    <X size={20} />
                 </button>
             </header>
 
-            <div className="voice-stage">
-                <VoiceOrb agent={agent} />
-
-                {caption && (
-                    <p className={`voice-caption ${phase}`} aria-hidden="true">
-                        {caption}
+            {/* Pasek rozmowy głosowej – tylko gdy trwa */}
+            {voiceBusy && (
+                <div className="voice-callbar">
+                    <VoiceOrb agent={agent} />
+                    <p className={`voice-caption ${phase}`}>
+                        {phase === 'speaking'
+                            ? 'Agent mówi…'
+                            : phase === 'listening'
+                              ? isMuted
+                                  ? 'Mikrofon wyciszony'
+                                  : 'Słucham – możesz mówić'
+                              : PHASE_LABELS[phase]}
                     </p>
-                )}
-
-                {!isBusy && transcript.length === 0 && !error && (
-                    <p className="voice-hint">
-                        Powiedz, skąd ruszasz i ile masz czasu, np. „Mam wolne popołudnie na Oruni, coś za darmo”.
-                        Możesz mówić po polsku, angielsku lub ukraińsku.
-                    </p>
-                )}
-
-                <div className="voice-controls">
-                    {isBusy ? (
-                        <>
-                            <button
-                                type="button"
-                                className={`voice-round-button ${isMuted ? 'active' : ''}`}
-                                onClick={toggleMute}
-                                disabled={!isActive}
-                                aria-pressed={isMuted}
-                                aria-label={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
-                                title={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
-                            >
-                                {isMuted ? <MicOff size={19} /> : <Mic size={19} />}
-                            </button>
-                            <button type="button" className="voice-end-button" onClick={stop}>
-                                <PhoneOff size={17} />
-                                Zakończ
-                            </button>
-                        </>
-                    ) : (
-                        <button type="button" className="submit-button voice-start-button" onClick={start}>
-                            <Mic size={17} />
-                            {transcript.length > 0 || error || notice ? 'Nowa rozmowa' : 'Rozpocznij rozmowę'}
+                    <div className="voice-callbar-actions">
+                        <button
+                            type="button"
+                            className={`voice-round-button ${isMuted ? 'active' : ''}`}
+                            onClick={toggleMute}
+                            disabled={!voiceLive}
+                            aria-pressed={isMuted}
+                            aria-label={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                            title={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                        >
+                            {isMuted ? <MicOff size={19} /> : <Mic size={19} />}
                         </button>
-                    )}
+                        <button type="button" className="voice-end-button" onClick={stop}>
+                            <PhoneOff size={17} />
+                            Zakończ rozmowę
+                        </button>
+                    </div>
                 </div>
+            )}
+
+            <div className="voice-chat-scroll" ref={scrollRef}>
+                {transcript.length === 0 && !error && !voiceBusy && (
+                    <p className="voice-hint">Napisz albo powiedz, czego szukasz, np. „Coś za darmo na Oruni po południu”.</p>
+                )}
+
+                {transcript.length > 0 && (
+                    <ol className="voice-transcript" aria-label="Historia rozmowy" aria-live="polite">
+                        {transcript.map((entry) => (
+                            <li key={entry.id} className={`voice-line ${entry.role}`}>
+                                <span className="voice-speaker">{entry.role === 'agent' ? 'Agent' : 'Ty'}</span>
+                                <p>{entry.text}</p>
+                            </li>
+                        ))}
+                    </ol>
+                )}
+
+                {awaitingReply && (
+                    <p className="voice-typing" role="status">
+                        <Loader2 size={15} className="voice-spin" aria-hidden="true" />
+                        {phase === 'preparing' || phase === 'connecting' ? 'Łączę z agentem…' : 'Agent odpowiada…'}
+                    </p>
+                )}
+
+                {error && (
+                    <div className="voice-message error" role="alert">
+                        <CircleAlert size={16} aria-hidden="true" />
+                        <span>{error.message}</span>
+                    </div>
+                )}
+
+                {notice && !error && (
+                    <div className="voice-message" role="status">
+                        <Info size={16} aria-hidden="true" />
+                        <span>{notice}</span>
+                    </div>
+                )}
+
+                <VoiceMap plan={plan} suggested={suggested} />
+
+                <PlanView plan={plan} />
+
+                <SuggestedEvents items={suggested} />
             </div>
 
-            {error && (
-                <div className="voice-message error" role="alert">
-                    <CircleAlert size={16} />
-                    <span>{error.message}</span>
-                </div>
-            )}
+            <form className="voice-composer" onSubmit={submit}>
+                <label htmlFor="voice-chat-input" className="visually-hidden">
+                    Wiadomość do agenta
+                </label>
+                <textarea
+                    id="voice-chat-input"
+                    rows={1}
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                        // Enter wysyła, Shift+Enter – nowa linia
+                        if (event.key === 'Enter' && !event.shiftKey) {
+                            event.preventDefault()
+                            submit()
+                        }
+                    }}
+                    placeholder="Napisz wiadomość…"
+                    maxLength={1000}
+                />
+                <button
+                    type="button"
+                    className={`voice-composer-mic ${voiceBusy ? 'active' : ''}`}
+                    onClick={() => (voiceBusy ? stop() : void start('voice'))}
+                    aria-pressed={voiceBusy}
+                    aria-label={voiceBusy ? 'Zakończ rozmowę głosową' : 'Rozmawiaj głosem'}
+                    title={voiceBusy ? 'Zakończ rozmowę głosową' : 'Rozmawiaj głosem'}
+                >
+                    {voiceBusy ? <PhoneOff size={20} /> : <Mic size={20} />}
+                </button>
+                <button type="submit" className="voice-composer-send" disabled={!draft.trim()} aria-label="Wyślij wiadomość" title="Wyślij">
+                    <SendHorizontal size={20} />
+                </button>
+            </form>
 
-            {notice && !error && (
-                <div className="voice-message" role="status">
-                    <Info size={16} />
-                    <span>{notice}</span>
-                </div>
-            )}
-
-            {transcript.length > 0 && (
-                <ol className="voice-transcript" ref={transcriptRef} aria-label="Transkrypcja rozmowy" aria-live="polite">
-                    {transcript.map((entry) => (
-                        <li key={entry.id} className={`voice-line ${entry.role}`}>
-                            <span className="voice-speaker">{entry.role === 'agent' ? 'Asystent' : 'Ty'}</span>
-                            <p>{entry.text}</p>
-                        </li>
-                    ))}
-                </ol>
-            )}
-
-            <VoiceMap plan={plan} suggested={suggested} />
-
-            <PlanView plan={plan} />
-
-            <SuggestedEvents items={suggested} />
-
-            <p className="voice-privacy">
-                Rozmowę obsługuje ElevenLabs. Nie podawaj danych osobowych – dzielnica wystarczy.
-            </p>
+            <p className="voice-privacy">Rozmowę obsługuje ElevenLabs. Nie podawaj danych osobowych.</p>
         </section>
     )
 }

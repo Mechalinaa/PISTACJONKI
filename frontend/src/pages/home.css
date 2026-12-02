@@ -1,0 +1,114 @@
+/* Strona główna gościa: dwie główne akcje obok siebie, pod nimi kafelki kategorii (Odkrywaj). */
+
+.home-page {
+  padding-top: 32px;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.home-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 132px;
+  padding: 24px;
+  border: 2px solid var(--green-dark);
+  border-radius: 22px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.home-action:hover {
+  background: var(--green-light);
+}
+
+.home-action.agent {
+  background: var(--green-dark);
+  color: white;
+}
+
+.home-action.agent:hover {
+  background: #3f5c45;
+}
+
+.home-discover {
+  margin-top: 44px;
+}
+
+.home-discover h2 {
+  margin: 0 0 18px;
+  font-size: 26px;
+  color: var(--text);
+}
+
+.home-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 132px;
+  padding: 16px 10px;
+  border: 1px solid #c9d1c8;
+  border-radius: 20px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.home-category svg {
+  color: var(--green-dark);
+}
+
+.home-category:hover {
+  border-color: var(--green-dark);
+  box-shadow: 0 8px 22px rgba(20, 35, 22, 0.08);
+}
+
+@media (max-width: 700px) {
+  .home-page {
+    padding-top: 16px;
+  }
+
+  .home-action {
+    min-height: 104px;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 19px;
+    text-align: center;
+  }
+
+  .home-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-category {
+    min-height: 112px;
+    font-size: 17px;
+  }
+}

@@ -15,7 +15,7 @@
   border-radius: 10px;
   padding: 11px 16px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
@@ -108,7 +108,7 @@
   border-radius: 10px;
   padding: 11px 18px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
@@ -152,7 +152,7 @@
 
 .ui-section-heading p {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -164,7 +164,7 @@
   gap: 10px;
   padding: 13px 15px;
   border-radius: 11px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   margin-top: 14px;
 }
@@ -220,7 +220,7 @@
   border-radius: 999px;
   background: var(--green-light);
   color: var(--green-dark);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -241,7 +241,7 @@
   gap: 5px;
   padding: 4px 9px;
   border-radius: 7px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.3px;
   background: #f4f6f3;
@@ -266,7 +266,7 @@
 
 .ui-muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 0;
 }
@@ -282,7 +282,7 @@
   border-radius: 9px;
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   outline: none;
   transition: 0.2s;
 }
@@ -314,14 +314,14 @@
 .ui-field-error {
   display: block;
   color: #9a4a45;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 6px;
 }
 
 .ui-field-hint {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 6px;
   line-height: 1.5;
 }
@@ -331,7 +331,7 @@
   align-items: flex-start;
   gap: 12px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: #4e5a50;
 }
@@ -378,7 +378,7 @@
 .ui-switch strong {
   display: block;
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 2px;
 }
 
@@ -386,7 +386,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: #4e5a50;
   cursor: pointer;
@@ -410,7 +410,7 @@
   gap: 12px;
   min-height: 160px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .ui-spinner {
@@ -441,12 +441,12 @@
 }
 
 .ui-empty h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 6px 0 0;
 }
 
 .ui-empty p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   max-width: 420px;
   line-height: 1.7;
@@ -512,7 +512,7 @@
 }
 
 .ui-confirm-text {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
   color: #4e5a50;
 }
@@ -537,7 +537,7 @@
 .app.accessible .ui-checkbox,
 .app.accessible .ui-form .form-field select,
 .app.accessible .ui-form .form-field textarea {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .app.accessible .ui-modal button:focus-visible,

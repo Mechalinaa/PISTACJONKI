@@ -13,8 +13,8 @@
   --bg: #f7f8f6;
   --white: #ffffff;
   --text: #26332a;
-  --muted: #89928a;
-  --green: #66866c;
+  --muted: #667067;
+  --green: #557459;
   --green-dark: #4f7055;
   --green-light: #edf3ec;
   --border: #edf0ec;
@@ -74,7 +74,7 @@
 .brand-caption {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
   margin-top: 2px;
@@ -87,7 +87,7 @@
 }
 
 .nav-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #a4aca4;
   letter-spacing: 1.3px;
@@ -106,7 +106,7 @@
   padding: 13px 12px;
   border-radius: 11px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition: 0.2s;
@@ -144,11 +144,11 @@
 }
 
 .sidebar-tip strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .sidebar-tip p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--muted);
   margin-bottom: 0;
@@ -176,12 +176,12 @@
 .sidebar-footer strong,
 .sidebar-footer span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .sidebar-footer span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 3px;
 }
 
@@ -212,7 +212,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -230,7 +230,7 @@
   padding: 10px 14px;
   color: #647065;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -265,7 +265,7 @@
   align-items: center;
   gap: 8px;
   color: var(--green);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
@@ -284,7 +284,7 @@
 }
 
 .welcome-section p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--muted);
   max-width: 480px;
@@ -353,7 +353,7 @@
 
 .card-heading p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -373,7 +373,7 @@
   align-items: center;
   gap: 8px;
   color: #657067;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   margin-bottom: 11px;
 }
@@ -392,7 +392,7 @@
   border-radius: 9px;
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   outline: none;
   transition: 0.2s;
 }
@@ -437,7 +437,7 @@
   display: flex;
   justify-content: space-between;
   color: #a2aaa2;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* CATEGORIES */
@@ -446,13 +446,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   margin-bottom: 16px;
 }
 
 .interests-title span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 400;
 }
@@ -473,7 +473,7 @@
   border-radius: 10px;
   color: #687269;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
@@ -508,7 +508,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .form-note svg {
@@ -526,7 +526,7 @@
   border-radius: 10px;
   padding: 14px 21px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   transition: 0.2s;
@@ -547,7 +547,7 @@
   gap: 10px;
   align-items: center;
   color: var(--green-dark);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* RECOMMENDATIONS */
@@ -571,7 +571,7 @@
 }
 
 .recommendations-heading p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 0;
 }
@@ -584,7 +584,7 @@
   border: none;
   color: var(--green-dark);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -616,12 +616,12 @@
 }
 
 .empty-events h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0 0 7px;
 }
 
 .empty-events p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   max-width: 390px;
   line-height: 1.7;
@@ -637,7 +637,7 @@
   padding-top: 20px;
   margin-top: 45px;
   color: #a2aaa2;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .dashboard-footer span:first-child {
@@ -657,7 +657,7 @@
 .app.accessible .submit-button,
 .app.accessible .welcome-section p,
 .app.accessible .empty-events p {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .app.accessible button:focus-visible,
@@ -785,12 +785,13 @@
 }
 
 @media (max-width: 420px) {
-  .accessibility-button span {
+  /* Podpis „Dostępność” zostaje widoczny także na telefonie – chowamy okruszki */
+  .breadcrumb {
     display: none;
   }
 
   .breadcrumb {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .category-grid {

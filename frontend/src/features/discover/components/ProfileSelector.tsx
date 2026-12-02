@@ -40,7 +40,7 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
                     ))}
 
                     {dependents.length > 0 && (
-                        <optgroup label="Podopieczni">
+                        <optgroup label="Moje osoby">
                             {dependents.map((option) => (
                                 <option key={option.id} value={option.id}>
                                     {option.label}
@@ -59,7 +59,7 @@ function ProfileSelector({ options, value, onChange, isGuest, loading, onLogin }
                         </optgroup>
                     )}
 
-                    {loading && <option disabled>Wczytuję podopiecznych i grupy…</option>}
+                    {loading && <option disabled>Wczytuję osoby i grupy…</option>}
                 </select>
             )}
         </div>

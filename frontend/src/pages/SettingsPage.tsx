@@ -16,7 +16,7 @@ function SettingsPage({ accessibility, setAccessibility }: SettingsPageProps) {
         <div className="dashboard">
             <section className="welcome-section">
                 <div>
-                    <span className="eyebrow">SMARTAPP</span>
+                    <span className="eyebrow">GDAŃSKSIĘDZIEJE</span>
                     <h1>Ustawienia</h1>
                     <p>Dostosuj wygląd i działanie aplikacji na tym urządzeniu.</p>
                 </div>

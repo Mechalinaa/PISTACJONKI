@@ -6,6 +6,7 @@ import {
     CloudOff,
     Database,
     Info,
+    Map as MapIcon,
     RefreshCw,
     Search,
     SearchX,
@@ -18,10 +19,10 @@ import SearchForm from '../features/discover/components/SearchForm'
 import SearchModeSwitch from '../features/discover/components/SearchModeSwitch'
 import EventFilters from '../features/discover/components/EventFilters'
 import CategorySelector from '../features/discover/components/CategorySelector'
-import ViewSwitcher from '../features/discover/components/ViewSwitcher'
 import EventGrid, { EventGridSkeleton } from '../features/discover/components/EventGrid'
 import MapView from '../features/discover/components/MapView'
 import EventDetails from '../features/discover/components/EventDetails'
+import SaveAsPreferences from '../features/discover/components/SaveAsPreferences'
 
 import { useEvents } from '../features/discover/hooks/useEvents'
 import { useRecommendationProfile, useSearchProfileOptions } from '../features/discover/hooks/useSearchProfiles'
@@ -90,12 +91,21 @@ function countActiveFilters(filters: ExtraFilters): number {
 }
 
 type DiscoverPageProps = {
+    // 'list' = zakładka Odkrywaj, 'map' = zakładka Mapa (tylko po zalogowaniu).
+    // App renderuje TEN SAM komponent w obu zakładkach, więc kryteria i pobrane wydarzenia są wspólne:
+    // przejście Odkrywaj ↔ Mapa nie pobiera danych ponownie.
+    view?: ViewMode
     onEditProfile?: () => void
     onLogin?: () => void // gość: strona logowania
     onRegister?: () => void // gość: strona rejestracji
 }
 
-function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister = () => {} }: DiscoverPageProps) {
+function DiscoverPage({
+    view = 'list',
+    onEditProfile = () => {},
+    onLogin = () => {},
+    onRegister = () => {},
+}: DiscoverPageProps) {
     // Wartości zatwierdzone przyciskiem „Znajdź pomysł na dziś”
     const [search, setSearch] = useState<SearchFormValues>(INITIAL_FORM)
     const [mode, setMode] = useState<SearchMode>('match')
@@ -109,7 +119,6 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
     const [locationError, setLocationError] = useState('')
     // Wybór użytkownika na suwaku; stosowany budżet jest dodatkowo przycinany do zakresu (patrz niżej)
     const [budgetChoice, setBudgetChoice] = useState(INITIAL_BUDGET)
-    const [view, setView] = useState<ViewMode>('list')
     const [detailsEvent, setDetailsEvent] = useState<Event | null>(null)
     const [sources, setSources] = useState<EventSourceInfo[]>([])
 
@@ -402,23 +411,41 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
         <div className="dashboard discover">
             {/* A. NAGŁÓWEK */}
             <section className="welcome-section">
-                <div>
-                    <span className="eyebrow">
-                        <Sparkles size={15} />
-                        TWÓJ CZAS, TWOJE MOŻLIWOŚCI
-                    </span>
+                {view === 'map' ? (
+                    <div>
+                        <span className="eyebrow">
+                            <MapIcon size={15} />
+                            MAPA WYDARZEŃ
+                        </span>
+                        <h1>
+                            Co dzieje się
+                            <br />
+                            <span>w okolicy?</span>
+                        </h1>
+                        <p>
+                            Te same wyniki co w zakładce Odkrywaj, pokazane na mapie. Kliknij pinezkę, aby zobaczyć
+                            szczegóły wydarzenia.
+                        </p>
+                    </div>
+                ) : (
+                    <div>
+                        <span className="eyebrow">
+                            <Sparkles size={15} />
+                            TWÓJ CZAS, TWOJE MOŻLIWOŚCI
+                        </span>
 
-                    <h1>
-                        Cześć! Co dziś
-                        <br />
-                        <span>porobimy?</span>
-                    </h1>
+                        <h1>
+                            Cześć! Co dziś
+                            <br />
+                            <span>porobimy?</span>
+                        </h1>
 
-                    <p>
-                        Gdańsk ma Ci dziś wiele do zaoferowania. Znajdź coś ciekawego i wykorzystaj swój
-                        wolny czas!
-                    </p>
-                </div>
+                        <p>
+                            Gdańsk ma Ci dziś wiele do zaoferowania. Znajdź coś ciekawego i wykorzystaj swój
+                            wolny czas!
+                        </p>
+                    </div>
+                )}
 
                 <div className="welcome-decoration">
                     <div className="decoration-circle circle-one" />
@@ -537,7 +564,14 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
                         {savedIds.length > 0 && <span> · zapisane: {savedIds.length}</span>}
                     </div>
 
-                    <ViewSwitcher view={view} onChange={setView} />
+                    {/* Świadomy zapis bieżących filtrów do profilu – nigdy automatycznie */}
+                    {isLoggedIn && !isMatchMode && (
+                        <SaveAsPreferences
+                            categories={selectedCategories}
+                            budget={budgetChoice !== INITIAL_BUDGET && budget !== Infinity ? budget : null}
+                            freeOnly={filters.freeOnly}
+                        />
+                    )}
                 </div>
 
                 {offlineDemo && !loading && (
@@ -648,7 +682,7 @@ function DiscoverPage({ onEditProfile = () => {}, onLogin = () => {}, onRegister
             </section>
 
             <footer className="dashboard-footer">
-                <span>SMARTAPP</span>
+                <span>GdańskSięDzieje</span>
                 <span>Odkrywaj. Planuj. Korzystaj z życia.</span>
             </footer>
 

@@ -26,11 +26,11 @@
 
 .gm-map .leaflet-container {
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .gm-map .leaflet-control-attribution {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .gm-map .leaflet-control-zoom a {
@@ -116,7 +116,7 @@
   background: #fff6d6;
   color: #26332a;
   border: 2px solid #26332a;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -126,14 +126,14 @@
 .gm-pin--large .gm-pin-count {
   min-width: 26px;
   height: 26px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* ---------- Dymki ---------- */
 
 .gm-popup .leaflet-popup-content {
   margin: 14px 16px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.45;
   color: #26332a;
 }
@@ -148,7 +148,7 @@
   gap: 8px;
   margin: 0 0 8px;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .gm-popup-badge {
@@ -159,7 +159,7 @@
   border-radius: 12px;
   background: #2f5a36;
   color: white;
-  font-size: 12px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -200,7 +200,7 @@
 }
 
 .gm-popup-event strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .gm-popup-actions {
@@ -223,7 +223,7 @@
   background: #2f5a36;
   color: white;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 15px;
   padding: 7px 12px;
   cursor: pointer;
 }
@@ -253,7 +253,7 @@
 
 .gm-caption {
   margin: 8px 2px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #6b746c);
 }
 
@@ -331,7 +331,7 @@
   background: #2f5a36;
   color: white;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -344,7 +344,7 @@
 
 .gm-list-venue {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -364,14 +364,14 @@
 .gm-missing button {
   all: unset;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text, #26332a);
 }
 
 .gm-list-body a,
 .gm-missing a {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--green-dark, #4f7055);
 }
@@ -392,7 +392,7 @@
 
 .gm-list-body li > span,
 .gm-missing li > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #6b746c);
 }
 
@@ -426,12 +426,12 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .gm-missing p {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #6b746c);
 }
 
@@ -450,14 +450,14 @@
 .app.accessible .gm-popup-badge {
   min-width: 30px;
   height: 30px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .app.accessible .gm-caption,
 .app.accessible .gm-list-body li > span,
 .app.accessible .gm-missing li > span,
 .app.accessible .gm-missing p {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .app.accessible .gm-list-body button,

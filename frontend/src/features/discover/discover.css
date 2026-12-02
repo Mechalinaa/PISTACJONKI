@@ -30,7 +30,7 @@
   border-radius: 9px;
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   outline: none;
   cursor: pointer;
   transition: 0.2s;
@@ -61,7 +61,7 @@
   border: 1px dashed #dce5da;
   border-radius: 9px;
   background: #fbfcfa;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -78,7 +78,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -94,13 +94,13 @@
 
 .discover-interests-heading strong {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .discover-interests-heading span {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -118,13 +118,13 @@
   border-radius: 999px;
   background: var(--green-light);
   color: var(--green-dark);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .discover-muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -158,7 +158,7 @@
   border-radius: 9px;
   padding: 10px 16px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
@@ -180,7 +180,7 @@
 
 .discover-mode-hint {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin: 10px 0 0;
 }
 
@@ -194,7 +194,7 @@
   padding: 11px 15px;
   color: #647065;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
@@ -221,7 +221,7 @@
   border-radius: 999px;
   background: var(--green);
   color: white;
-  font-size: 10px;
+  font-size: 11px;
   display: grid;
   place-items: center;
   padding: 0 5px;
@@ -255,7 +255,7 @@
 }
 
 .discover-filter-group legend {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -276,7 +276,7 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  font-size: 12px;
+  font-size: 14px;
   color: #4e5a50;
   cursor: pointer;
   line-height: 1.4;
@@ -292,7 +292,7 @@
 }
 
 .discover-filter-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
   margin: 0;
@@ -305,7 +305,7 @@
 /* Podpowiedź pod polem formularza (miejsce startu, zakres budżetu) */
 .discover-field-note {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
   margin-top: 6px;
@@ -324,7 +324,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--green-dark);
   font-weight: 600;
 }
@@ -356,7 +356,7 @@
   border-radius: 10px;
   padding: 11px 16px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -410,7 +410,7 @@
   background: transparent;
   padding: 12px 0;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   color: inherit;
 }
 
@@ -422,12 +422,12 @@
   align-items: center;
   gap: 12px;
   margin: 30px 0 18px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .discover-results-bar span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .discover .recommendations-heading p svg {
@@ -486,7 +486,7 @@
   top: 12px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--green-dark);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 6px 11px;
   border-radius: 999px;
@@ -529,7 +529,7 @@
 .discover-event-body h3 {
   margin: 0;
   font-family: 'Manrope', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   letter-spacing: -0.3px;
 }
@@ -555,7 +555,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: #4e5a50;
 }
 
@@ -598,7 +598,7 @@
   border-radius: 7px;
   background: #f4f6f3;
   color: #5d685f;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -617,7 +617,7 @@
   align-items: flex-start;
   gap: 7px;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -647,7 +647,7 @@
   padding: 13px 0 0;
   color: var(--green-dark);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -723,7 +723,7 @@
   flex-wrap: wrap;
   gap: 7px;
   margin: 22px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #a2aaa2;
 }
 
@@ -746,7 +746,7 @@
   border-radius: 12px;
   background: var(--green-light);
   color: var(--green-dark);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -763,7 +763,7 @@
 .discover-notice-details {
   display: block;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.85;
   overflow-wrap: anywhere;
 }
@@ -786,7 +786,7 @@
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ---------- OKNO SZCZEGÓŁÓW ---------- */
@@ -880,7 +880,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
   margin: 0 0 12px;
 }
 
@@ -899,7 +899,7 @@
   display: grid;
   grid-template-columns: 110px 1fr;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -923,7 +923,7 @@
 }
 
 .discover-description p {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.75;
   color: #4e5a50;
   white-space: pre-line;
@@ -934,7 +934,7 @@
   border-top: 1px solid var(--border);
   margin: 22px 0 0;
   padding-top: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -946,7 +946,7 @@
 .app.accessible .discover-checkbox,
 .app.accessible .discover-detail-row,
 .app.accessible .discover-match {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .app.accessible .discover select:focus-visible,
@@ -1012,5 +1012,86 @@
 
   .discover-modal-content {
     padding: 22px 20px;
+  }
+}
+
+/* ---------- GOŚĆ: DWA SPOSOBY ODKRYWANIA ---------- */
+
+.discover-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.discover-path-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 112px;
+  padding: 22px;
+  background: var(--white, #fff);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.discover-path-card:hover {
+  border-color: #cbd9ca;
+  box-shadow: 0 10px 26px rgba(20, 35, 22, 0.08);
+}
+
+.discover-path-card:focus-visible {
+  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline-offset: 2px;
+}
+
+.discover-path-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
+.discover-path-icon.voice {
+  background: var(--green);
+  color: white;
+}
+
+.discover-path-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.discover-path-text strong {
+  font-size: 19px;
+}
+
+.discover-path-text span {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.discover-search-anchor {
+  scroll-margin-top: 16px;
+}
+
+.save-preferences-button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+  .discover-paths {
+    grid-template-columns: 1fr;
   }
 }
