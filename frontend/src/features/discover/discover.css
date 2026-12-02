@@ -24,8 +24,8 @@
 .discover .form-field select {
   width: 100%;
   height: 46px;
-  border: 1px solid #e8ece7;
-  background: #fbfcfa;
+  border: 1px solid #EAE6DD;
+  background: #FDFCFA;
   padding: 0 13px;
   border-radius: 9px;
   color: var(--text);
@@ -38,7 +38,7 @@
 
 .discover .form-field select:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(102, 134, 108, 0.1);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.1);
 }
 
 .discover .form-field select:disabled {
@@ -47,7 +47,7 @@
 }
 
 .discover .form-field input[aria-invalid='true'] {
-  border-color: #d9a3a0;
+  border-color: #E8A9A9;
 }
 
 /* Pole „Dla kogo szukamy?” u gościa – informacja zamiast listy */
@@ -58,9 +58,9 @@
   min-height: 46px;
   margin: 0;
   padding: 0 13px;
-  border: 1px dashed #dce5da;
+  border: 1px dashed #F1E3B8;
   border-radius: 9px;
-  background: #fbfcfa;
+  background: #FDFCFA;
   font-size: 14px;
   color: var(--muted);
 }
@@ -71,8 +71,8 @@
 
 .discover-form-error {
   margin-top: 18px;
-  background: #fbefee;
-  color: #9a4a45;
+  background: #FDEDED;
+  color: #C62828;
   border-radius: 10px;
   padding: 13px;
   display: flex;
@@ -154,7 +154,7 @@
   gap: 8px;
   border: none;
   background: transparent;
-  color: #778078;
+  color: #7C776F;
   border-radius: 9px;
   padding: 10px 16px;
   font-family: inherit;
@@ -171,7 +171,7 @@
 .discover-segmented button.active {
   background: var(--green);
   color: white;
-  box-shadow: 0 3px 10px rgba(79, 112, 85, 0.18);
+  box-shadow: 0 3px 10px rgba(138, 101, 8, 0.18);
 }
 
 .discover-segmented.small button {
@@ -192,7 +192,7 @@
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 11px 15px;
-  color: #647065;
+  color: #67635C;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -204,7 +204,7 @@
 .discover-filters-toggle.open {
   background: var(--green-light);
   color: var(--green-dark);
-  border-color: #cbd9ca;
+  border-color: #E8D9A8;
 }
 
 .discover-chevron {
@@ -235,7 +235,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 22px 24px 14px;
-  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
 }
 
 .discover-filters-grid {
@@ -277,7 +277,7 @@
   align-items: flex-start;
   gap: 9px;
   font-size: 14px;
-  color: #4e5a50;
+  color: #4F4B45;
   cursor: pointer;
   line-height: 1.4;
 }
@@ -312,7 +312,7 @@
 }
 
 .discover-field-note.error {
-  color: #9a4a45;
+  color: #C62828;
 }
 
 .budget-slider:disabled {
@@ -351,7 +351,7 @@
   justify-content: center;
   gap: 8px;
   background: white;
-  border: 1px solid #dbe4d9;
+  border: 1px solid #E5DFD2;
   color: var(--green-dark);
   border-radius: 10px;
   padding: 11px 16px;
@@ -366,7 +366,7 @@
 .discover-outline-button:hover,
 .discover-outline-button.active {
   background: var(--green-light);
-  border-color: #a9bea9;
+  border-color: #D9C27A;
 }
 
 .discover .submit-button {
@@ -450,13 +450,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .discover-event-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(37, 56, 38, 0.08);
+  box-shadow: 0 14px 34px rgba(37, 37, 37, 0.08);
 }
 
 .discover-event-image {
@@ -476,7 +476,7 @@
 .discover-image-placeholder {
   display: grid !important;
   place-items: center;
-  background: linear-gradient(135deg, #edf3ec, #e3ece1);
+  background: linear-gradient(135deg, #FBF5E3, #F5EACB);
   color: var(--green);
 }
 
@@ -556,7 +556,7 @@
   flex-direction: column;
   gap: 7px;
   font-size: 14px;
-  color: #4e5a50;
+  color: #4F4B45;
 }
 
 .discover-event-meta li {
@@ -573,11 +573,11 @@
 }
 
 .discover-event-meta .discover-unknown {
-  color: #a2aaa2;
+  color: #A8A49C;
 }
 
 .discover-event-meta .discover-unknown svg {
-  color: #b9c2b9;
+  color: #C3BEB3;
 }
 
 .discover-district {
@@ -596,8 +596,8 @@
   gap: 5px;
   padding: 5px 9px;
   border-radius: 7px;
-  background: #f4f6f3;
-  color: #5d685f;
+  background: #F5F3EE;
+  color: #5F5B54;
   font-size: 12px;
   font-weight: 600;
 }
@@ -608,8 +608,8 @@
 }
 
 .discover-tag.warning {
-  background: #fbf4e6;
-  color: #8a6a2c;
+  background: #FDF0E3;
+  color: #8A4B0F;
 }
 
 .discover-match {
@@ -628,7 +628,7 @@
 }
 
 .discover-match.unconfirmed {
-  color: #8a6a2c;
+  color: #8A4B0F;
 }
 
 .discover-match.is-match {
@@ -664,7 +664,7 @@
 
 .discover-skeleton .discover-event-image,
 .discover-skeleton .discover-event-body span {
-  background: linear-gradient(90deg, #eef1ec 0%, #f7f8f6 50%, #eef1ec 100%);
+  background: linear-gradient(90deg, #EFECE5 0%, #F8F7F4 50%, #EFECE5 100%);
   background-size: 200% 100%;
   animation: discover-shimmer 1.2s infinite;
 }
@@ -701,8 +701,8 @@
 }
 
 .discover-error .empty-icon {
-  background: #fbefee;
-  color: #9a4a45;
+  background: #FDEDED;
+  color: #C62828;
 }
 
 .discover-empty-actions {
@@ -724,12 +724,12 @@
   gap: 7px;
   margin: 22px 0 0;
   font-size: 12px;
-  color: #a2aaa2;
+  color: #A8A49C;
 }
 
 .discover-demo-badge {
-  background: #f4f6f3;
-  color: #778078;
+  background: #F5F3EE;
+  color: #7C776F;
   border-radius: 6px;
   padding: 3px 8px;
   font-weight: 600;
@@ -756,8 +756,8 @@
 }
 
 .discover-notice.offline {
-  background: #fbf4e6;
-  color: #7c5f24;
+  background: #FDF0E3;
+  color: #8A4B0F;
 }
 
 .discover-notice-details {
@@ -781,7 +781,7 @@
   height: 480px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: #eef1ec;
+  background: #EFECE5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -794,7 +794,7 @@
 .discover-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 40, 32, 0.4);
+  background: rgba(37, 37, 37, 0.4);
   backdrop-filter: blur(3px);
   display: flex;
   justify-content: center;
@@ -811,7 +811,7 @@
   background: white;
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 25px 70px rgba(20, 35, 22, 0.2);
+  box-shadow: 0 25px 70px rgba(37, 37, 37, 0.2);
 }
 
 .discover-modal-close {
@@ -870,7 +870,7 @@
 }
 
 .discover-detail-sections section {
-  background: #fbfcfa;
+  background: #FDFCFA;
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px 18px;
@@ -925,7 +925,7 @@
 .discover-description p {
   font-size: 15px;
   line-height: 1.75;
-  color: #4e5a50;
+  color: #4F4B45;
   white-space: pre-line;
   margin: 0;
 }
@@ -951,7 +951,7 @@
 
 .app.accessible .discover select:focus-visible,
 .app.accessible .discover a:focus-visible {
-  outline: 3px solid #355f3b;
+  outline: 3px solid #B8860B;
   outline-offset: 3px;
 }
 
@@ -1041,12 +1041,12 @@
 }
 
 .discover-path-card:hover {
-  border-color: #cbd9ca;
-  box-shadow: 0 10px 26px rgba(20, 35, 22, 0.08);
+  border-color: #E8D9A8;
+  box-shadow: 0 10px 26px rgba(37, 37, 37, 0.08);
 }
 
 .discover-path-card:focus-visible {
-  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline: 3px solid rgba(212, 160, 23, 0.35);
   outline-offset: 2px;
 }
 

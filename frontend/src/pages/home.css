@@ -38,7 +38,7 @@
 }
 
 .home-action.agent:hover {
-  background: #3f5c45;
+  background: #9E1B32;
 }
 
 .home-discover {
@@ -69,7 +69,7 @@
   width: 100%;
   min-height: 132px;
   padding: 16px 10px;
-  border: 1px solid #c9d1c8;
+  border: 1px solid #D3CEC4;
   border-radius: 20px;
   background: white;
   color: var(--text);
@@ -86,7 +86,7 @@
 
 .home-category:hover {
   border-color: var(--green-dark);
-  box-shadow: 0 8px 22px rgba(20, 35, 22, 0.08);
+  box-shadow: 0 8px 22px rgba(37, 37, 37, 0.08);
 }
 
 @media (max-width: 700px) {

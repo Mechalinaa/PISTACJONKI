@@ -24,33 +24,33 @@
 
 .ui-button-outline {
   background: white;
-  border: 1px solid #dbe4d9;
+  border: 1px solid #E5DFD2;
   color: var(--green-dark);
 }
 
 .ui-button-outline:hover:not(:disabled) {
   background: var(--green-light);
-  border-color: #a9bea9;
+  border-color: #D9C27A;
 }
 
 .ui-button-danger {
-  background: #b5564f;
-  border: 1px solid #b5564f;
+  background: #C62828;
+  border: 1px solid #C62828;
   color: white;
 }
 
 .ui-button-danger:hover:not(:disabled) {
-  background: #9a4a45;
+  background: #C62828;
 }
 
 .ui-button-danger.soft {
   background: white;
-  color: #9a4a45;
-  border-color: #ecd3d1;
+  color: #C62828;
+  border-color: #F1CFCF;
 }
 
 .ui-button-danger.soft:hover:not(:disabled) {
-  background: #fbefee;
+  background: #FDEDED;
 }
 
 .ui-button-outline:disabled,
@@ -69,7 +69,7 @@
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: #647065;
+  color: #67635C;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -83,8 +83,8 @@
 }
 
 .ui-icon-button.danger:hover {
-  background: #fbefee;
-  color: #9a4a45;
+  background: #FDEDED;
+  color: #C62828;
 }
 
 /* ---------- ZAKŁADKI ---------- */
@@ -104,7 +104,7 @@
   gap: 8px;
   border: none;
   background: transparent;
-  color: #778078;
+  color: #7C776F;
   border-radius: 10px;
   padding: 11px 18px;
   font-family: inherit;
@@ -121,7 +121,7 @@
 .ui-tabs button[aria-selected='true'] {
   background: var(--green);
   color: white;
-  box-shadow: 0 3px 10px rgba(79, 112, 85, 0.18);
+  box-shadow: 0 3px 10px rgba(138, 101, 8, 0.18);
 }
 
 /* ---------- KARTY I SEKCJE ---------- */
@@ -131,7 +131,7 @@
   border: 1px solid var(--border);
   border-radius: 19px;
   padding: 24px 26px;
-  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
 }
 
 .ui-section-heading {
@@ -175,8 +175,8 @@
 }
 
 .ui-alert.error {
-  background: #fbefee;
-  color: #9a4a45;
+  background: #FDEDED;
+  color: #C62828;
 }
 
 .ui-alert.success {
@@ -185,13 +185,13 @@
 }
 
 .ui-alert.info {
-  background: #f4f6f3;
-  color: #5d685f;
+  background: #F5F3EE;
+  color: #5F5B54;
 }
 
 .ui-alert.warning {
-  background: #fbf4e6;
-  color: #7c5f24;
+  background: #FDF0E3;
+  color: #8A4B0F;
 }
 
 .ui-alert ul {
@@ -226,13 +226,13 @@
 }
 
 .ui-chip.need {
-  background: #f3eefa;
-  color: #5e4a7d;
+  background: #FBEEF0;
+  color: #9E1B32;
 }
 
 .ui-chip.pref {
-  background: #f4f6f3;
-  color: #5d685f;
+  background: #F5F3EE;
+  color: #5F5B54;
 }
 
 .ui-badge {
@@ -244,8 +244,8 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  background: #f4f6f3;
-  color: #5d685f;
+  background: #F5F3EE;
+  color: #5F5B54;
   white-space: nowrap;
 }
 
@@ -260,8 +260,8 @@
 }
 
 .ui-badge.amber {
-  background: #fbf4e6;
-  color: #8a6a2c;
+  background: #FDF0E3;
+  color: #8A4B0F;
 }
 
 .ui-muted {
@@ -276,8 +276,8 @@
 .ui-form .form-field select,
 .ui-form .form-field textarea {
   width: 100%;
-  border: 1px solid #e8ece7;
-  background: #fbfcfa;
+  border: 1px solid #EAE6DD;
+  background: #FDFCFA;
   padding: 0 13px;
   border-radius: 9px;
   color: var(--text);
@@ -302,18 +302,18 @@
 .ui-form .form-field select:focus,
 .ui-form .form-field textarea:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(102, 134, 108, 0.1);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.1);
 }
 
 .ui-form .form-field input[aria-invalid='true'],
 .ui-form .form-field select[aria-invalid='true'],
 .ui-form .form-field textarea[aria-invalid='true'] {
-  border-color: #d9a3a0;
+  border-color: #E8A9A9;
 }
 
 .ui-field-error {
   display: block;
-  color: #9a4a45;
+  color: #C62828;
   font-size: 12px;
   margin-top: 6px;
 }
@@ -333,7 +333,7 @@
   cursor: pointer;
   font-size: 14px;
   line-height: 1.55;
-  color: #4e5a50;
+  color: #4F4B45;
 }
 
 .ui-switch input {
@@ -342,7 +342,7 @@
   width: 38px;
   height: 22px;
   border-radius: 999px;
-  background: #dfe5dd;
+  background: #E4DFD5;
   position: relative;
   cursor: pointer;
   transition: 0.2s;
@@ -371,7 +371,7 @@
 }
 
 .ui-switch input:focus-visible {
-  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline: 3px solid rgba(212, 160, 23, 0.35);
   outline-offset: 2px;
 }
 
@@ -388,7 +388,7 @@
   gap: 10px;
   font-size: 14px;
   line-height: 1.55;
-  color: #4e5a50;
+  color: #4F4B45;
   cursor: pointer;
 }
 
@@ -429,7 +429,7 @@
 }
 
 .ui-empty {
-  border: 1px dashed #dce5da;
+  border: 1px dashed #F1E3B8;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.55);
   padding: 30px 24px;
@@ -458,7 +458,7 @@
 .ui-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 40, 32, 0.4);
+  background: rgba(37, 37, 37, 0.4);
   backdrop-filter: blur(3px);
   display: flex;
   justify-content: center;
@@ -473,7 +473,7 @@
   max-width: 480px;
   background: white;
   border-radius: 20px;
-  box-shadow: 0 25px 70px rgba(20, 35, 22, 0.2);
+  box-shadow: 0 25px 70px rgba(37, 37, 37, 0.2);
   display: flex;
   flex-direction: column;
 }
@@ -514,7 +514,7 @@
 .ui-confirm-text {
   font-size: 15px;
   line-height: 1.7;
-  color: #4e5a50;
+  color: #4F4B45;
 }
 
 .ui-confirm-text p {
@@ -543,7 +543,7 @@
 .app.accessible .ui-modal button:focus-visible,
 .app.accessible .ui-form select:focus-visible,
 .app.accessible .ui-form textarea:focus-visible {
-  outline: 3px solid #355f3b;
+  outline: 3px solid #B8860B;
   outline-offset: 3px;
 }
 

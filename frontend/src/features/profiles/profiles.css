@@ -50,12 +50,12 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 8px 30px rgba(37, 56, 38, 0.035);
+  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
 }
 
 .profile-card.self {
-  border-color: #cbd9ca;
-  background: linear-gradient(180deg, #f6f9f4 0%, white 55%);
+  border-color: #E8D9A8;
+  background: linear-gradient(180deg, #FBF8F0 0%, white 55%);
 }
 
 .profile-card-header {
@@ -109,7 +109,7 @@
 .profile-facts-line {
   margin: 0;
   font-size: 14px;
-  color: #5d685f;
+  color: #5F5B54;
 }
 
 /* używane też w kartach członków grup */
@@ -121,7 +121,7 @@
   flex-direction: column;
   gap: 6px;
   font-size: 14px;
-  color: #4e5a50;
+  color: #4F4B45;
 }
 
 .profile-facts li {
@@ -146,14 +146,14 @@
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #a2aaa2;
+  color: #A8A49C;
 }
 
 .profile-note {
   margin: 0;
   font-size: 14px;
   font-style: italic;
-  color: #687269;
+  color: #6B6760;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -222,7 +222,7 @@
 
 .optional {
   font-weight: 500;
-  color: #a2aaa2;
+  color: #A8A49C;
   font-size: 12px;
 }
 
@@ -232,7 +232,7 @@
 
 .profile-form-label {
   display: block;
-  color: #657067;
+  color: #67635C;
   font-size: 14px;
   font-weight: 700;
   margin-bottom: 2px;
@@ -258,7 +258,7 @@
 
 .profile-form-chevron {
   transition: transform 0.2s;
-  color: #a2aaa2 !important;
+  color: #A8A49C !important;
 }
 
 .profile-form-toggle[aria-expanded='true'] .profile-form-chevron {
@@ -277,8 +277,8 @@
 }
 
 .profile-form-needs .profile-label-option.selected {
-  background: #7a62a0;
-  border-color: #7a62a0;
+  background: #9E1B32;
+  border-color: #9E1B32;
 }
 
 .profile-form-needs .ui-switch {
@@ -310,9 +310,9 @@
   gap: 6px;
   padding: 9px 13px;
   border-radius: 999px;
-  border: 1px solid #e3e8e1;
+  border: 1px solid #E7E2D8;
   background: white;
-  color: #5d685f;
+  color: #5F5B54;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -321,7 +321,7 @@
 }
 
 .profile-label-option:hover {
-  border-color: #a9bea9;
+  border-color: #D9C27A;
   color: var(--green-dark);
 }
 
@@ -357,8 +357,8 @@
 
 .health-consent {
   margin-top: 18px;
-  border: 1px solid #ddd3ec;
-  background: #faf8fd;
+  border: 1px solid #EBC9CF;
+  background: #FDF7F8;
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
@@ -370,14 +370,14 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #5e4a7d;
+  color: #9E1B32;
   font-size: 15px;
 }
 
 .health-consent-text {
   font-size: 14px;
   line-height: 1.65;
-  color: #4e5a50;
+  color: #4F4B45;
 }
 
 .health-consent-text p {

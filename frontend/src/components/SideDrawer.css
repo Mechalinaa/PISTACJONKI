@@ -12,7 +12,7 @@
 .side-drawer-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(20, 35, 22, 0.32);
+  background: rgba(37, 37, 37, 0.32);
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -27,7 +27,7 @@
   flex-direction: column;
   background: var(--white, #ffffff);
   border-left: 1px solid var(--border);
-  box-shadow: -20px 0 60px rgba(20, 35, 22, 0.18);
+  box-shadow: -20px 0 60px rgba(37, 37, 37, 0.18);
   overflow-y: auto;
   overscroll-behavior: contain;
   transform: translateX(100%);

@@ -41,7 +41,7 @@
   max-width: 420px;
   min-height: 50px;
   padding: 0 14px;
-  border: 1px solid #b9c3b8;
+  border: 1px solid #C4BFB4;
   border-radius: 12px;
   background: white;
   font-family: inherit;
@@ -62,7 +62,7 @@
   align-items: center;
   min-height: 48px;
   padding: 0 18px;
-  border: 2px solid #c9d1c8;
+  border: 2px solid #D3CEC4;
   border-radius: 999px;
   background: white;
   font-size: 16px;
@@ -91,7 +91,7 @@
 }
 
 .search-chip:has(input:focus-visible) {
-  outline: 3px solid var(--focus-color, #1f5fbf);
+  outline: 3px solid var(--focus-color, #B8860B);
   outline-offset: 2px;
 }
 
@@ -113,7 +113,7 @@
 .search-dates input {
   min-height: 48px;
   padding: 0 12px;
-  border: 1px solid #b9c3b8;
+  border: 1px solid #C4BFB4;
   border-radius: 12px;
   font-family: inherit;
   font-size: 16px;
@@ -133,7 +133,7 @@
   gap: 8px;
   min-height: 92px;
   padding: 12px 8px;
-  border: 2px solid #c9d1c8;
+  border: 2px solid #D3CEC4;
   border-radius: 16px;
   background: white;
   font-family: inherit;
@@ -181,7 +181,7 @@
 }
 
 .search-submit:hover {
-  background: #3f5c45;
+  background: #9E1B32;
 }
 
 .search-reset {
@@ -190,7 +190,7 @@
   gap: 8px;
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid #b9c3b8;
+  border: 1px solid #C4BFB4;
   border-radius: 12px;
   background: white;
   color: var(--text);
