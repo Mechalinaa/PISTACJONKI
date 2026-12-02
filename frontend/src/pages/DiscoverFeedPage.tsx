@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { CalendarDays, CircleAlert, RefreshCw, SearchX, SlidersHorizontal } from 'lucide-react'
 
 import EventGrid, { EventGridSkeleton } from '../features/discover/components/EventGrid'
@@ -17,9 +18,10 @@ import './search.css'
 import './discover-feed.css'
 
 // Odkrywaj (zalogowany):
-// - są zapisane zainteresowania → TYLKO wydarzenia do nich dopasowane (matchEvents, ten sam mechanizm co w planowaniu),
-// - brak zainteresowań → wszystkie wydarzenia, pokazywane partiami („Pokaż więcej”).
-// Pusta lista przy zapisanych zainteresowaniach to „brak rekomendacji”, a nie „brak preferencji”.
+// - „Wydarzenia dla Ciebie” – dopasowane do zapisanych zainteresowań (matchEvents, ten sam mechanizm co w planowaniu),
+// - pod nimi „Wszystkie wydarzenia” – reszta nadchodzących (bez tych, które już są wyżej).
+// Bez zapisanych zainteresowań: zachęta do ustawienia preferencji + wszystkie wydarzenia.
+// Każda sekcja pokazuje wydarzenia partiami („Pokaż więcej”).
 
 const DAYS_AHEAD = 14
 const PAGE_SIZE = 12
@@ -37,12 +39,63 @@ type DiscoverFeedPageProps = {
     onPlanDay: () => void
 }
 
+type FeedSectionProps = {
+    id: string
+    title: string
+    events: Event[]
+    visible: number
+    onMore: () => void
+    matches: Parameters<typeof EventGrid>[0]['matches']
+    saved: ReturnType<typeof useSavedEvents>
+    onOpenDetails: (event: Event) => void
+    empty: ReactNode
+}
+
+// Sekcja listy: nagłówek z liczbą, siatka kart i „Pokaż więcej”
+function FeedSection({ id, title, events, visible, onMore, matches, saved, onOpenDetails, empty }: FeedSectionProps) {
+    const shown = events.slice(0, visible)
+    return (
+        <section className="feed-section" aria-labelledby={id}>
+            <div className="feed-section-header">
+                <h2 id={id}>{title}</h2>
+                {events.length > 0 && (
+                    <span className="feed-count">
+                        {events.length} {pluralizeEvents(events.length)}
+                    </span>
+                )}
+            </div>
+            {events.length === 0 ? (
+                empty
+            ) : (
+                <>
+                    <EventGrid
+                        events={shown}
+                        matches={matches}
+                        isGroup={false}
+                        isSaved={saved.isSaved}
+                        onToggleSave={saved.toggleSaved}
+                        onOpenDetails={onOpenDetails}
+                    />
+                    {shown.length < events.length && (
+                        <div className="feed-more">
+                            <button type="button" className="feed-button primary" onClick={onMore}>
+                                Pokaż więcej ({events.length - shown.length})
+                            </button>
+                        </div>
+                    )}
+                </>
+            )}
+        </section>
+    )
+}
+
 function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProps) {
     const { me } = useAuth()
     const saved = useSavedEvents(me ? me.id : null)
     const recommendation = useRecommendationProfile(SELF_OPTION_ID)
     const profile = recommendation.profile
-    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+    const [forYouCount, setForYouCount] = useState(PAGE_SIZE)
+    const [allCount, setAllCount] = useState(PAGE_SIZE)
     const [details, setDetails] = useState<Event | null>(null)
 
     const today = getTodayDate()
@@ -55,8 +108,9 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
 
     const withInterests = profile !== null && hasInterests(profile)
     const match = withInterests ? matchEvents(events, profile) : null
-    const list = match ? match.events : events
-    const shown = list.slice(0, visibleCount)
+    const forYou = match ? match.events : []
+    const forYouIds = new Set(forYou.map((event) => event.id))
+    const rest = events.filter((event) => !forYouIds.has(event.id))
 
     const header = (
         <div className="feed-header">
@@ -64,8 +118,8 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
             {!recommendation.loading && profile && (
                 <p className="feed-subtitle">
                     {withInterests
-                        ? `Dla Ciebie: ${profile.interests.all.map((interest) => interest.name).join(', ')}`
-                        : 'Wszystkie wydarzenia'}
+                        ? `Twoje zainteresowania: ${profile.interests.all.map((interest) => interest.name).join(', ')}`
+                        : 'Ustaw zainteresowania w Preferencjach, a pokażemy wydarzenia dla Ciebie.'}
                 </p>
             )}
         </div>
@@ -107,54 +161,53 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
         <div className="dashboard feed-page">
             {header}
 
-            {withInterests && list.length === 0 ? (
-                // Preferencje są, ale nic do nich nie pasuje – NIE podmieniamy na przypadkowe wydarzenia
-                <div className="search-empty" role="status">
-                    <SearchX size={28} aria-hidden="true" />
-                    <h2>Brak wydarzeń dla Twoich zainteresowań</h2>
-                    <p>W najbliższych {DAYS_AHEAD} dniach nic nie pasuje.</p>
-                    <div className="feed-actions">
-                        <button type="button" className="feed-button" onClick={onEditPreferences}>
-                            <SlidersHorizontal size={18} aria-hidden="true" />
-                            Zmień preferencje
-                        </button>
-                        <button type="button" className="feed-button" onClick={onPlanDay}>
-                            <CalendarDays size={18} aria-hidden="true" />
-                            Zaplanuj swój dzień
-                        </button>
-                    </div>
-                </div>
-            ) : list.length === 0 ? (
-                <div className="search-empty" role="status">
-                    <SearchX size={28} aria-hidden="true" />
-                    <h2>Brak nadchodzących wydarzeń</h2>
-                </div>
-            ) : (
-                <>
-                    <p className="feed-count" aria-live="polite">
-                        {list.length} {pluralizeEvents(list.length)}
-                    </p>
-                    <EventGrid
-                        events={shown}
-                        matches={match?.matches ?? null}
-                        isGroup={false}
-                        isSaved={saved.isSaved}
-                        onToggleSave={saved.toggleSaved}
-                        onOpenDetails={setDetails}
-                    />
-                    {shown.length < list.length && (
-                        <div className="feed-more">
-                            <button
-                                type="button"
-                                className="feed-button primary"
-                                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                            >
-                                Pokaż więcej ({list.length - shown.length})
-                            </button>
+            {withInterests && (
+                <FeedSection
+                    id="feed-for-you"
+                    title="Wydarzenia dla Ciebie"
+                    events={forYou}
+                    visible={forYouCount}
+                    onMore={() => setForYouCount((count) => count + PAGE_SIZE)}
+                    matches={match?.matches ?? null}
+                    saved={saved}
+                    onOpenDetails={setDetails}
+                    empty={
+                        // Preferencje są, ale nic do nich nie pasuje – NIE podmieniamy na przypadkowe wydarzenia
+                        <div className="search-empty" role="status">
+                            <SearchX size={28} aria-hidden="true" />
+                            <h3>Brak wydarzeń dla Twoich zainteresowań</h3>
+                            <p>W najbliższych {DAYS_AHEAD} dniach nic nie pasuje.</p>
+                            <div className="feed-actions">
+                                <button type="button" className="feed-button" onClick={onEditPreferences}>
+                                    <SlidersHorizontal size={18} aria-hidden="true" />
+                                    Zmień preferencje
+                                </button>
+                                <button type="button" className="feed-button" onClick={onPlanDay}>
+                                    <CalendarDays size={18} aria-hidden="true" />
+                                    Zaplanuj
+                                </button>
+                            </div>
                         </div>
-                    )}
-                </>
+                    }
+                />
             )}
+
+            <FeedSection
+                id="feed-all"
+                title="Wszystkie wydarzenia"
+                events={rest}
+                visible={allCount}
+                onMore={() => setAllCount((count) => count + PAGE_SIZE)}
+                matches={null}
+                saved={saved}
+                onOpenDetails={setDetails}
+                empty={
+                    <div className="search-empty" role="status">
+                        <SearchX size={28} aria-hidden="true" />
+                        <h3>{withInterests ? 'Nie ma innych nadchodzących wydarzeń' : 'Brak nadchodzących wydarzeń'}</h3>
+                    </div>
+                }
+            />
 
             {details && (
                 <EventDetails

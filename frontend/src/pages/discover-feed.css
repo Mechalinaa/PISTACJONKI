@@ -71,3 +71,30 @@
     font-size: 28px;
   }
 }
+
+/* Sekcje: „Wydarzenia dla Ciebie” i „Wszystkie wydarzenia” */
+.feed-section + .feed-section {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.feed-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.feed-section-header h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.feed-section-header .feed-count {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
