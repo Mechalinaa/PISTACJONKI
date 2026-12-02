@@ -18,9 +18,7 @@ function GuestPlanPanel() {
             </header>
 
             {days.length === 0 ? (
-                <p className="muted">
-                    Plan jest pusty. Kliknij „Wybieram się” na karcie wydarzenia albo powiedz agentowi, na co chcesz iść.
-                </p>
+                <p className="guest-plan-empty">Plan dnia jest pusty</p>
             ) : (
                 days.map((day) => (
                     <section key={day.dateKey} className="guest-plan-day" aria-label={day.label}>
