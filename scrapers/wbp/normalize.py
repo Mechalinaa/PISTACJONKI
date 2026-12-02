@@ -24,7 +24,10 @@ from typing import Any
 from ..core.audience import detect_audience, merge_audience
 from ..core.event import GDANSK_BBOX, Accessibility, Audience, Event, Price, Raw, Source, Venue, iso
 from ..core.geocode import geocode_query
-from ..core.occurrences import Warn, apply_description_schedule, build_occurrences
+from ..core.hours import extract_opening_hours
+from ..core.occurrences import (
+    Warn, apply_description_rules, apply_description_schedule, apply_end_inference, build_occurrences,
+)
 from ..core.pl import match_district, normalize_space, parse_price_text, parse_time_text
 from ..core.text import booking_url, truncate
 
@@ -295,12 +298,18 @@ def normalize(
     tinfo.raw = detail.get("timeText") or None
     if tinfo.kind == "unknown" and tinfo.raw:
         warn("time-unparsed", f"nierozpoznana godzina {tinfo.raw!r} → timeKnown=false")
-    if shape == "range" and tinfo.kind == "slots":
-        warn("time-range-ambiguous",
-             f"zakres {dates[0]}–{dates[1]} z godziną {tinfo.raw!r} bez dni tygodnia → jedno wydarzenie, timeKnown=false")
     category = map_category(title, detail.get("audienceLabels") or [])
     occs = build_occurrences(shape, dates, tinfo, warn)
     occs = apply_description_schedule(occs, shape, dates, tinfo, detail.get("description"), category, warn)
+    occs = apply_description_rules(occs, shape, dates, tinfo, detail.get("description"), category, warn)
+    if shape == "range" and tinfo.kind == "slots" and len(occs) == 1 and not occs[0].time_known:
+        warn("time-range-ambiguous",
+             f"zakres {dates[0]}–{dates[1]} z godziną {tinfo.raw!r} bez dni tygodnia → jedno wydarzenie, timeKnown=false")
+    occs = apply_end_inference(occs, detail.get("description"), warn)
+    opening = None
+    if category == "wystawa" and any(not o.time_known and o.id_suffix is None for o in occs):
+        opening = extract_opening_hours(tinfo.slots if tinfo.kind == "slots" else None, tinfo.raw,
+                                        detail.get("description"))
     series_id = base_id if len(occs) > 1 else None
     if window is not None:
         occs = [o for o in occs if o.start.date() <= window[1] and (o.end or o.start).date() >= window[0]]
@@ -381,5 +390,6 @@ def normalize(
             imageUrl=detail.get("imageUrl"),
             isOnline=is_online,
             bookingUrl=booking_url(booking_links(detail.get("links") or []), extra_hosts=BOOKING_EXTRA_HOSTS),
+            openingHours=dict(opening) if opening and not occ.time_known and occ.id_suffix is None else None,
         ))
     return events, geo_query

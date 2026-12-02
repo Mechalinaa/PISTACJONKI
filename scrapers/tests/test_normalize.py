@@ -260,13 +260,19 @@ def test_pierniki_two_sessions():
 
 
 def test_mixed_price_and_booking():
-    events, _ = run("event_weekend-mikolajkowy.html")
-    (e,) = events
+    events, issues = run("event_weekend-mikolajkowy.html")
+    e = events[0]
     assert (e.price.min, e.price.max, e.price.isFree) == (0, 15, None)
     assert e.category == "film" and e.sourceCategory == "kino"
     assert e.bookingUrl and "bilety24.pl" in e.bookingUrl
     assert e.accessibility.raw.startswith("Na zewnątrz budynku")
-    assert e.raw.timeText is None and not e.timeKnown
+    # pole „godzina” puste, ale opis ma program dzień po dniu („4 grudnia (piątek) 16:15 – …”) → 8 wystąpień
+    assert e.raw.timeText is None and all(x.timeKnown for x in events)
+    assert [x.start[5:16] for x in events] == [
+        "12-04T16:15", "12-05T12:30", "12-05T15:00", "12-05T16:00",
+        "12-06T11:00", "12-06T13:00", "12-06T14:15", "12-06T15:50"]
+    assert events[1].id == "gak-33876-2026-12-05-1230" and {x.seriesId for x in events} == {"gak-33876"}
+    assert any(k == "time-from-description" for k, _ in issues)
 
 
 def test_unparsed_time_uses_schedule_from_description():
@@ -308,9 +314,21 @@ def test_exhibition_is_not_replaced_by_vernissage_from_description():
     assert not any(k == "time-from-description" for k, _ in issues)
 
 
-def test_range_without_schedule_stays_untimed():
+def test_weekly_rule_from_description_expands_range():
+    # „04 marzec - 16 grudzień”, godzina „18:00-20:00”, opis: „w każdą środę do 16 grudnia 2026 w godzinach
+    # 18:00-20:00” – reguła z opisu zgodna z nagłówkiem → środy w zakresie
+    events, issues = run("event_cyrk.html", (date(2026, 12, 1), date(2026, 12, 14)))
+    assert [(e.id, e.start, e.end) for e in events] == [
+        ("gak-30067-2026-12-02", "2026-12-02T18:00:00+01:00", "2026-12-02T20:00:00+01:00"),
+        ("gak-30067-2026-12-09", "2026-12-09T18:00:00+01:00", "2026-12-09T20:00:00+01:00")]
+    assert {e.seriesId for e in events} == {"gak-30067"}
+    assert any(k == "time-from-rule" for k, _ in issues)
+    assert not any(k == "time-range-ambiguous" for k, _ in issues)
+    # cały cykl: tylko środy, w czasie letnim offset +02:00
     events, _ = run("event_cyrk.html")
-    assert len(events) == 1 and not events[0].timeKnown
+    assert {date.fromisoformat(e.start[:10]).weekday() for e in events} == {2}
+    assert events[0].start == "2026-03-04T18:00:00+01:00"
+    assert any(e.start == "2026-06-03T18:00:00+02:00" for e in events)
 
 
 def test_paid_single_event():
@@ -337,11 +355,12 @@ def test_kino_per_date_times_from_october_list():
     assert not issues
 
 
-def test_partial_schedule_does_not_cut_series():
-    # Radio Stogi: zakres 28.09–07.12, opis podaje tylko „28 września 2026, godz. 17:00”
-    events, issues = run("event_radio-stogi.html")
-    assert len(events) == 1 and not events[0].timeKnown and events[0].end.startswith("2026-12-07")
-    assert any(k == "schedule-partial" for k, _ in issues)
+def test_labelled_weekly_rule_without_header_time():
+    # Radio Stogi: zakres 28.09–07.12, pole „godzina” puste, opis: „Kiedy: każdy poniedziałek od 28 września 2026,
+    # godz. 17:00” – „od 28 września” to granica cyklu (nie pojedynczy termin), reguła stoi przy „Kiedy:”
+    events, issues = run("event_radio-stogi.html", (date(2026, 12, 1), date(2026, 12, 9)))
+    assert [(e.id, e.start) for e in events] == [("gak-33169-2026-12-07", "2026-12-07T17:00:00+01:00")]
+    assert not any(k == "schedule-partial" for k, _ in issues)
 
 
 def test_header_times_missing_from_schedule_block_replacement():

@@ -25,6 +25,8 @@ GDANSK_BBOX = (54.2, 54.5, 18.4, 18.8)
 _ISO_OFFSET = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2})$")
 _URL = re.compile(r"^https?://[^\s/]+\.[^\s]+$")
 _LANG = re.compile(r"^[a-z]{2}$")
+_HHMM = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+WEEKDAY_CODES = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
 @dataclass
@@ -104,6 +106,9 @@ class Event:
     isOnline: bool | None = None
     # v3 (opcjonalne, patrz „Zmiany v3” w EVENT_SCHEMA.md)
     bookingUrl: str | None = None
+    # v4 (opcjonalne, patrz „Zmiany v4” w EVENT_SCHEMA.md): godziny otwarcia wystawy
+    # {"from": "HH:MM", "to": "HH:MM", "days": ["mon", …] | None, "text": "<oryginał>"}
+    openingHours: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -167,6 +172,21 @@ def validate_event_dict(e: dict[str, Any]) -> list[str]:
         errors.append("timeKnown: wymagane (bool)")
     elif e["timeKnown"] is False and start and (start.hour, start.minute) != (0, 0):
         errors.append("timeKnown=false wymaga godziny 00:00 w start")
+
+    oh = e.get("openingHours")
+    if oh is not None:
+        if not isinstance(oh, dict) or not all(isinstance(oh.get(k), str) and _HHMM.match(oh[k]) for k in ("from", "to")):
+            errors.append(f"openingHours: wymagane from/to HH:MM, jest {oh!r}")
+        elif oh["from"] >= oh["to"]:
+            errors.append("openingHours: from >= to")
+        if isinstance(oh, dict):
+            days = oh.get("days")
+            if days is not None and (not isinstance(days, list) or any(d not in WEEKDAY_CODES for d in days)):
+                errors.append(f"openingHours.days: lista z {WEEKDAY_CODES} albo null, jest {days!r}")
+            if not isinstance(oh.get("text"), str) or not oh["text"].strip():
+                errors.append("openingHours.text: wymagany oryginalny tekst ze źródła")
+        if e.get("timeKnown") is not False:
+            errors.append("openingHours: tylko przy timeKnown=false (godziny otwarcia to nie godzina startu)")
 
     if not isinstance(e.get("tags"), list) or not all(isinstance(t, str) for t in e.get("tags", [])):
         errors.append("tags: wymagana lista stringów")
