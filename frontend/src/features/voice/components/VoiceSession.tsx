@@ -5,6 +5,7 @@ import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, 
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 import VoiceMap from './VoiceMap'
+import { recommendationPosition } from '../utils/recommendationPosition'
 import GuestPlanPanel from '../../dayplans/components/GuestPlanPanel'
 import RecommendedEvents from './RecommendedEvents'
 import EventDetails from '../../discover/components/EventDetails'
@@ -236,9 +237,10 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
         if (box) box.scrollTop = box.scrollHeight
     }, [transcript, suggested, plan, error, recommendations])
 
+    // Karty pokazujemy PO wypowiedzi agenta, w której je poleca (agent wywołuje narzędzie, zanim zacznie mówić)
     const recommendationsAt = (position: number) =>
         recommendations
-            .filter((item) => item.afterIndex === position)
+            .filter((item) => recommendationPosition(transcript, item.afterIndex, isBusy) === position)
             .map((item) => (
                 <li key={item.id} className="voice-line recommendations">
                     <RecommendedEvents recommendation={item} onOpen={setDetails} onRetry={retryRecommendation} />
