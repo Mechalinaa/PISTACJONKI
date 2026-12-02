@@ -123,7 +123,8 @@ public class EventImportService {
     }
 
     /**
-     * Wydarzenia źródła zaczynające się w [from 00:00, (to + 1 dzień) 00:00) czasu lokalnego,
+     * Wydarzenia źródła trwające w [from 00:00, (to + 1 dzień) 00:00) czasu lokalnego (także wielodniowe
+     * zaczęte wcześniej),
      * których nie ma w paczce (ani wśród poprawnych, ani wśród odrzuconych).
      */
     private List<String> findStale(ImportBatch batch, Set<String> validIds, List<Rejected> rejected) {
@@ -133,7 +134,7 @@ public class EventImportService {
         Set<String> inBatch = new HashSet<>(validIds);
         rejected.stream().map(Rejected::id).filter(Objects::nonNull).forEach(inBatch::add);
 
-        return repository.findIdsBySourceStartingBetween(batch.source(), from, toExclusive).stream()
+        return repository.findIdsBySourceOverlapping(batch.source(), from, toExclusive).stream()
                 .filter(id -> !inBatch.contains(id))
                 .toList();
     }
