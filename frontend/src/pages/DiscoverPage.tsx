@@ -6,13 +6,12 @@ import {
     CloudOff,
     Database,
     Info,
-    Map as MapIcon,
     RefreshCw,
     Search,
     SearchX,
     SlidersHorizontal,
-    Sparkles,
     UserRound,
+    Users,
 } from 'lucide-react'
 
 import SearchForm from '../features/discover/components/SearchForm'
@@ -107,7 +106,12 @@ function DiscoverPage({
     onRegister = () => {},
 }: DiscoverPageProps) {
     // Wartości zatwierdzone przyciskiem „Znajdź pomysł na dziś”
-    const [search, setSearch] = useState<SearchFormValues>(INITIAL_FORM)
+    // ?dla=<id opcji> – np. „Znajdź wydarzenia dla grupy” w zakładce Grupy
+    const [initialForm] = useState<SearchFormValues>(() => ({
+        ...INITIAL_FORM,
+        profileId: new URLSearchParams(window.location.search).get('dla') ?? '',
+    }))
+    const [search, setSearch] = useState<SearchFormValues>(initialForm)
     const [mode, setMode] = useState<SearchMode>('match')
     const [filters, setFilters] = useState<ExtraFilters>(INITIAL_FILTERS)
     const [filtersOpen, setFiltersOpen] = useState(false)
@@ -185,10 +189,18 @@ function DiscoverPage({
     // 1. Kryteria trybu
     let matchResult: MatchResult | null = null
     let criteriaEvents: Event[]
+    // Wariant awaryjny: nic nie pasuje do zainteresowań, ale są wydarzenia spełniające pozostałe filtry
+    // (data, godziny, miejsce, budżet itd. – te nadal obowiązują niżej). Pokazujemy je z wyraźną informacją.
+    let interestFallback = false
     if (isMatchMode) {
-        // Tylko wydarzenia rzeczywiście dopasowane – bez zastępowania brakujących dopasowań wszystkimi
         matchResult = combined && hasInterests(combined) ? matchEvents(events, combined) : null
-        criteriaEvents = matchResult?.events ?? []
+        // Także profil bez zainteresowań: pokazujemy wydarzenia zgodne z filtrami zamiast pustej listy
+        if (combined && (matchResult?.events.length ?? 0) === 0 && events.length > 0) {
+            interestFallback = true
+            criteriaEvents = events
+        } else {
+            criteriaEvents = matchResult?.events ?? []
+        }
     } else {
         // Wyszukiwanie tekstowe na pełnym zbiorze z backendu dla wybranego czasu i filtrów
         criteriaEvents = searchEvents(events, textQuery)
@@ -227,7 +239,7 @@ function DiscoverPage({
 
     const profileLoading = isMatchMode && recommendation.loading
     const busy = loading || profileLoading
-    const noInterests = isMatchMode && combined !== null && !hasInterests(combined)
+    const noInterests = isMatchMode && combined !== null && !hasInterests(combined) && !interestFallback
     const hitLimit = !loading && events.length >= MAX_RESULTS
 
     // Wyniki zastępcze z backendu: w wybranym terminie nic nie było (docs/EVENTS_API.md §3)
@@ -410,56 +422,21 @@ function DiscoverPage({
     return (
         <div className="dashboard discover">
             {/* A. NAGŁÓWEK */}
-            <section className="welcome-section">
-                {view === 'map' ? (
-                    <div>
-                        <span className="eyebrow">
-                            <MapIcon size={15} />
-                            MAPA WYDARZEŃ
-                        </span>
-                        <h1>
-                            Co dzieje się
-                            <br />
-                            <span>w okolicy?</span>
-                        </h1>
-                        <p>
-                            Te same wyniki co w zakładce Odkrywaj, pokazane na mapie. Kliknij pinezkę, aby zobaczyć
-                            szczegóły wydarzenia.
-                        </p>
-                    </div>
-                ) : (
-                    <div>
-                        <span className="eyebrow">
-                            <Sparkles size={15} />
-                            TWÓJ CZAS, TWOJE MOŻLIWOŚCI
-                        </span>
-
-                        <h1>
-                            Cześć! Co dziś
-                            <br />
-                            <span>porobimy?</span>
-                        </h1>
-
-                        <p>
-                            Gdańsk ma Ci dziś wiele do zaoferowania. Znajdź coś ciekawego i wykorzystaj swój
-                            wolny czas!
-                        </p>
-                    </div>
-                )}
-
-                <div className="welcome-decoration">
-                    <div className="decoration-circle circle-one" />
-                    <div className="decoration-circle circle-two" />
-                    <Sparkles size={76} strokeWidth={1} />
-                </div>
-            </section>
+            {/* A. NAGŁÓWEK – krótki; przy wyszukiwaniu dla grupy wyraźnie pokazujemy, dla której */}
+            <h1 className="planner-title">Zaplanuj swój dzień</h1>
+            {isMatchMode && isGroup && profileLabel && (
+                <p className="planner-group" role="status">
+                    <Users size={20} aria-hidden="true" />
+                    Wydarzenia dla grupy: <strong>{profileLabel}</strong>
+                </p>
+            )}
 
             {/* B + C. FORMULARZ I ZAINTERESOWANIA */}
             <SearchForm
                 options={profileOptions.options}
                 optionsLoading={profileOptions.loading}
                 isGuest={!isLoggedIn}
-                initialValues={INITIAL_FORM}
+                initialValues={initialForm}
                 onSearch={handleSearch}
                 budget={budget === Infinity ? (budgetMax ?? 0) : budget}
                 budgetMax={budgetMax}
@@ -554,6 +531,8 @@ function DiscoverPage({
                                   ? 'Brak wyników'
                                   : isMatchMode && (noInterests || recommendation.error)
                                     ? 'Brak dopasowania'
+                                    : isMatchMode && interestFallback
+                                    ? `Zgodne z filtrami: ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`
                                     : isMatchMode
                                     ? `Dopasowane: ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`
                                     : `Znaleźliśmy ${visibleEvents.length} ${pluralizeEvents(visibleEvents.length)}`}
@@ -656,6 +635,22 @@ function DiscoverPage({
                         <span>
                             W tym czasie jest ponad {MAX_RESULTS} wydarzeń – przeszukujemy pierwsze {MAX_RESULTS}.
                             Zawęź godziny, aby objąć wszystkie.
+                        </span>
+                    </div>
+                )}
+
+                {interestFallback && !busy && !error && visibleEvents.length > 0 && (
+                    <div className="discover-notice fallback" role="status">
+                        <Info size={17} />
+                        <span>
+                            <strong>
+                                {combined && hasInterests(combined)
+                                    ? isGroup
+                                        ? 'Brak wydarzeń zgodnych z zainteresowaniami grupy.'
+                                        : 'Brak wydarzeń zgodnych z Twoimi zainteresowaniami.'
+                                    : 'Brak zapisanych zainteresowań.'}
+                            </strong>{' '}
+                            Pokazujemy wydarzenia, które spełniają pozostałe wybrane filtry.
                         </span>
                     </div>
                 )}

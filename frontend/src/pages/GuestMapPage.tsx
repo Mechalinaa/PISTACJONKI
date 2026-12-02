@@ -5,6 +5,8 @@ import MapView from '../features/discover/components/MapView'
 import EventDetails from '../features/discover/components/EventDetails'
 import AccountPrompt from '../features/auth/components/AccountPrompt'
 import { useEvents } from '../features/discover/hooks/useEvents'
+import { useSavedEvents } from '../features/discover/hooks/useSavedEvents'
+import { useAuth } from '../features/auth/useAuth'
 import { getTodayDate, pluralizeEvents, toIsoWithOffset } from '../features/discover/utils/eventUtils'
 import type { Event, EventQuery } from '../features/discover/types/event'
 
@@ -30,15 +32,19 @@ function addDays(dateKey: string, days: number): string {
 }
 
 type GuestMapPageProps = {
-    onHome: () => void
+    onHome?: () => void // gość: przycisk „Strona główna”; zalogowany ma menu boczne
     onLogin: () => void
     onRegister: () => void
 }
 
+// Używany też w zakładce „Mapa” zalogowanego użytkownika (bez przycisku powrotu, z zapisywaniem wydarzeń).
 function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
     const [range, setRange] = useState<Range>('today')
     const [details, setDetails] = useState<Event | null>(null)
     const [accountPrompt, setAccountPrompt] = useState(false)
+    const { status, me } = useAuth()
+    const isLoggedIn = status === 'authenticated'
+    const saved = useSavedEvents(isLoggedIn && me ? me.id : null)
 
     const today = getTodayDate()
     const [startDay, endDay] = (RANGES.find((item) => item.value === range) ?? RANGES[0]).days
@@ -53,10 +59,12 @@ function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
     return (
         <div className="dashboard guest-map-page">
             <div className="guest-map-top">
-                <button type="button" className="guest-map-back" onClick={onHome}>
-                    <ArrowLeft size={22} aria-hidden="true" />
-                    Strona główna
-                </button>
+                {onHome && (
+                    <button type="button" className="guest-map-back" onClick={onHome}>
+                        <ArrowLeft size={22} aria-hidden="true" />
+                        Strona główna
+                    </button>
+                )}
                 <h1>Mapa wydarzeń</h1>
             </div>
 
@@ -102,8 +110,8 @@ function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
                     event={details}
                     match={null}
                     isGroup={false}
-                    isSaved={false}
-                    onToggleSave={() => setAccountPrompt(true)}
+                    isSaved={isLoggedIn && saved.isSaved(details.id)}
+                    onToggleSave={(id) => (isLoggedIn ? saved.toggleSaved(id) : setAccountPrompt(true))}
                     onClose={() => setDetails(null)}
                 />
             )}

@@ -15,7 +15,6 @@ import type { GroupMember } from '../types/group'
 import AddDependentToGroup from './AddDependentToGroup'
 import GroupForm from './GroupForm'
 import GroupMembers from './GroupMembers'
-import InviteCode from './InviteCode'
 
 type GroupDetailsProps = {
     groupId: string
@@ -143,10 +142,9 @@ function GroupDetails({ groupId, onBack, onGroupsChanged, onGroupClosed }: Group
                 </div>
             )}
 
-            {/* ZAPROSZENIA I PODOPIECZNI */}
-            {(isOwner || availableDependents.length > 0) && (
+            {/* DODAWANIE OSÓB (kody zaproszeń wyłączone – nie ma dołączania do grup) */}
+            {availableDependents.length > 0 && (
                 <div className="group-tools">
-                    {isOwner && <InviteCode groupId={details.id} invite={details.invite} onGenerated={group.reload} />}
                     {availableDependents.length > 0 && (
                         <AddDependentToGroup
                             groupId={details.id}

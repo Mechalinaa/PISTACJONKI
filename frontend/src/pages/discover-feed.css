@@ -1,0 +1,73 @@
+/* Odkrywaj (zalogowany): prosta lista wydarzeń dopasowanych do zainteresowań */
+
+.feed-header {
+  margin: 8px 0 20px;
+}
+
+.feed-header h1 {
+  margin: 0;
+  font-size: 34px;
+  color: var(--text);
+}
+
+.feed-subtitle {
+  margin: 8px 0 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.feed-count {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.feed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.feed-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 2px solid var(--green-dark);
+  border-radius: 14px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.feed-button:hover {
+  background: var(--green-light);
+}
+
+.feed-button.primary {
+  background: var(--green-dark);
+  color: white;
+}
+
+.feed-button.primary:hover {
+  background: #3f5c45;
+}
+
+.feed-more {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 8px;
+}
+
+@media (max-width: 700px) {
+  .feed-header h1 {
+    font-size: 28px;
+  }
+}
