@@ -1,4 +1,4 @@
-import { CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
 
 import type { PageName } from '../routes'
 import './layout.css'

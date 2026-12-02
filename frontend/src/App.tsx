@@ -24,6 +24,7 @@ import { ErrorBox, LoadingBox } from './components/LoadState'
 import { ApiError, NETWORK_ERROR } from './services/apiClient'
 import { getInitialRoute, isProtected, parseRoute, pathOf } from './routes'
 import PlanPage from './pages/PlanPage'
+import DiscoverPage from './pages/DiscoverPage'
 import MyDayPage from './pages/MyDayPage'
 import type { AuthMode, PageName, Route } from './routes'
 
