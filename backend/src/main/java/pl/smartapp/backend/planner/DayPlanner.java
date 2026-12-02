@@ -50,6 +50,12 @@ public final class DayPlanner {
     static final int FLEXIBLE_STEP_MIN = 30;
     static final double TRAVEL_PENALTY_PER_MIN = 0.08;
     /**
+     * Wolniejsze tempo (laska, wózek, małe dzieci): każda minuta drogi kosztuje prawie dwa razy więcej, a każdy odcinek
+     * komunikacją (dojście do przystanku, czekanie, wsiadanie) ma stały koszt - plan woli bliższe punkty i mniej przesiadek.
+     */
+    static final double TRAVEL_PENALTY_PER_MIN_SLOW = 0.15;
+    static final double TRANSIT_LEG_SLOW = 1.5;
+    /**
      * Stały plus za każde wydarzenie w planie: dalekie, słabo dopasowane wydarzenie i tak jest lepsze niż pusty plan
      * (bez tego np. 9 km dojazdu "zjadało" całą ocenę i wygrywał plan bez niczego).
      */
@@ -241,9 +247,21 @@ public final class DayPlanner {
             }
         }
 
-        double score = state.score() + c.score() + EVENT_BONUS - TRAVEL_PENALTY_PER_MIN * travelMin;
+        double score = state.score() + c.score() + EVENT_BONUS - travelCost(travel, params);
         String key = state.key() + slot.start().toOffsetDateTime() + "|" + c.id() + ";";
         return new State(state, slot, travel, score, state.count() + 1, cost, busyStart, crossedLunch, lunchOk, key);
+    }
+
+    /** Koszt dojazdu w punktach (null = brak startu, bez kosztu). */
+    static double travelCost(Travel travel, PlanParams params) {
+        if (travel == null) {
+            return 0;
+        }
+        if (!params.slowWalking()) {
+            return TRAVEL_PENALTY_PER_MIN * travel.minutes();
+        }
+        return TRAVEL_PENALTY_PER_MIN_SLOW * travel.minutes()
+                + (travel.mode() == TravelEstimator.Mode.TRANSIT ? TRANSIT_LEG_SLOW : 0);
     }
 
     /** Dojazd z poprzedniego wydarzenia albo z punktu startu; null = brak startu (pierwsze wydarzenie). */

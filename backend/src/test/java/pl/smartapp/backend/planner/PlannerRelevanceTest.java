@@ -157,4 +157,72 @@ class PlannerRelevanceTest {
         assertThat(Need.parse("PJM")).contains(Need.SIGN_LANGUAGE);
         assertThat(Need.parse("język migowy")).contains(Need.SIGN_LANGUAGE);
     }
+
+    // ---------------------------------------------------------------- 2c: seniorzy i wolne tempo
+
+    private static PlanRequest senior(String from, String to) {
+        PlanRequest r = window(from, to).withNeeds(List.of("slowWalk"));
+        return new PlanRequest(r.start(), r.from(), r.to(), null, null, r.needs(), null, null, null, "seniorzy", null, null);
+    }
+
+    @Test
+    void seniorGroupClearlyBeatsEventForEveryone() {
+        Candidate forSeniors = score(senior("10:00", "20:00"), ev("s", "12:00", "13:00").audience(groups(60, "seniorzy")));
+        Candidate general = score(senior("10:00", "20:00"), ev("g", "12:00", "13:00"));
+        assertThat(forSeniors.score()).isEqualTo(general.score() + EventScorer.AUDIENCE_MATCH);
+        assertThat(forSeniors.why()).contains("dla: seniorzy");
+        assertThat(forSeniors.warnings()).noneMatch(w -> w.contains("seniorów"));
+    }
+
+    @Test
+    void adultOnlyLateAndClubEventsArePenalisedInSeniorPlan() {
+        PlanRequest krystyna = senior("10:00", "23:59");
+        double plain = score(krystyna, ev("plain", "17:00", "18:00")).score();
+
+        Candidate eighteen = score(krystyna, ev("18", "17:00", "18:00").audience(groups(18, "dorosli")));
+        assertThat(eighteen.score()).isEqualTo(plain + EventScorer.SENIOR_MISMATCH);
+        assertThat(eighteen.warnings()).contains("wg źródła od 18 lat – mniej pasuje do planu dla seniorów");
+
+        Candidate late = score(krystyna, ev("late", "21:00", "23:00"));
+        assertThat(late.warnings()).contains(EventScorer.WARN_SENIOR_LATE);
+        Candidate lateEnd = score(krystyna, ev("lateEnd", "20:00", null).category("muzyka")); // ok. 22:00 - jeszcze nie
+        assertThat(lateEnd.warnings()).doesNotContain(EventScorer.WARN_SENIOR_LATE);
+        Candidate pastMidnight = score(krystyna, ev("night", "20:30", "23:30")); // koniec po 23:00
+        assertThat(pastMidnight.warnings()).contains(EventScorer.WARN_SENIOR_LATE);
+
+        Candidate club = score(krystyna, ev("dj", "19:00", "21:00").category("taniec"));
+        assertThat(club.warnings()).contains(EventScorer.WARN_SENIOR_CLUB);
+        assertThat(club.score()).isEqualTo(plain + EventScorer.SENIOR_MISMATCH); // jedna kara, nawet przy dwóch powodach
+        assertThat(score(krystyna, ev("dance", "11:00", "12:30").category("taniec")).warnings())
+                .doesNotContain(EventScorer.WARN_SENIOR_CLUB); // przedpołudniowe zajęcia taneczne pasują
+    }
+
+    @Test
+    void seniorRulesApplyOnlyToSeniorPlanAndNeverToSeniorEvents() {
+        Ev party = ev("party", "21:00", "23:30").category("taniec").audience(groups(18, "dorosli"));
+        assertThat(score(adult().withTo(PlannerFixtures.at("23:59")), party).warnings()).noneMatch(w -> w.contains("seniorów"));
+        // grupa seniorzy wygrywa z wiekiem i godziną (np. "Darmowy bilet dla seniorów", ageMin 60)
+        assertThat(EventScorer.seniorMismatch(ev("60", "21:00", null).audience(groups(60, "seniorzy")).build(),
+                PlannerFixtures.at("21:00").atZoneSameInstant(PlannerFixtures.WARSAW),
+                PlannerFixtures.at("22:00").atZoneSameInstant(PlannerFixtures.WARSAW), false)).isEmpty();
+    }
+
+    @Test
+    void slowWalkPlanPrefersCloserEventsAndFewerTransitLegs() {
+        // Dwa podobne wydarzenia: blisko (pieszo) i daleko (komunikacją). Przy szybkim tempie oba się mieszczą i mają
+        // prawie tyle samo punktów; przy lasce dojazd i przesiadka kosztują więcej.
+        PlanParams slow = params(window("10:00", "20:00").withNeeds(List.of("slowWalk")));
+        PlanParams fast = params(window("10:00", "20:00"));
+        TravelEstimator.Travel transit = TravelEstimator.estimate(PlannerFixtures.START.lat(), PlannerFixtures.START.lng(),
+                PlannerFixtures.FAR[0], PlannerFixtures.FAR[1], true);
+        assertThat(transit.mode()).isEqualTo(TravelEstimator.Mode.TRANSIT);
+        assertThat(DayPlanner.travelCost(transit, slow)).isEqualTo(
+                DayPlanner.TRAVEL_PENALTY_PER_MIN_SLOW * transit.minutes() + DayPlanner.TRANSIT_LEG_SLOW);
+        assertThat(DayPlanner.travelCost(transit, slow)).isGreaterThan(DayPlanner.travelCost(transit, fast) + 2);
+
+        DayPlan plan = new DayPlanner().plan(PlannerFixtures.build(
+                ev("near", "12:00", "13:00").at(PlannerFixtures.NEAR),
+                ev("far", "12:00", "13:00").at(PlannerFixtures.FAR)), slow, null);
+        assertThat(plan.scheduled()).extracting(DayPlan.ScheduledEvent::eventId).containsExactly("near");
+    }
 }

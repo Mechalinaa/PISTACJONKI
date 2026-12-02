@@ -9,6 +9,7 @@ import pl.smartapp.backend.planner.PlanParams.Interest;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,8 @@ final class EventScorer {
     static final double PER_KM_SLOW = -0.8;
     static final double NEED_CONFIRMED = 2;
     static final double NEED_UNKNOWN = -1;
-    static final double AUDIENCE_MATCH = 3;
+    /** Grupa, o którą prosi osoba (audience), wymieniona w źródle - ma wyraźnie wygrywać z wydarzeniami "dla każdego". */
+    static final double AUDIENCE_MATCH = 5;
     /** Język, który osoba rozumie, waży więcej niż słowo z tytułu (INTEREST_KEYWORD) - bez niego udział nie ma sensu. */
     static final double LANGUAGE_MATCH = 6;
     static final double LANGUAGE_MISMATCH = -3;
@@ -79,6 +81,17 @@ final class EventScorer {
      * ani pętli indukcyjnej - kara jak przy CHILDREN_ONLY, bez wykluczenia.
      */
     static final double DEAF_ONLY = -6;
+    /**
+     * Plan dla seniorów (audience seniorzy), a wydarzenie wg danych pasuje do innej grupy: minimalny wiek 16-49 lat
+     * ("18+", bez grupy seniorzy), zaczyna się po 21:00 albo kończy po 23:00, albo to impreza taneczna od 19:00.
+     * Kara (jedna, niezależnie od liczby powodów), bez wykluczenia - gdy nie ma nic innego, takie wydarzenie zostaje.
+     */
+    static final double SENIOR_MISMATCH = -6;
+    static final int SENIOR_AGE_MIN_FROM = 16;
+    static final int SENIOR_AGE_MIN_TO = 50;
+    static final LocalTime LATE_START = LocalTime.of(21, 0);
+    static final LocalTime LATE_END = LocalTime.of(23, 0);
+    static final LocalTime CLUB_FROM = LocalTime.of(19, 0);
     static final double RAIN_INDOOR = 3;
     static final double RAIN_UNKNOWN = -1;
     static final double RAIN_OUTDOOR = -5;
@@ -278,6 +291,13 @@ final class EventScorer {
             score += CHILDREN_ONLY;
             warnings.add(WARN_CHILDREN_ONLY);
         }
+        if (params.audienceGroups().contains("seniorzy")) {
+            List<String> mismatch = seniorMismatch(event, start, end, flexible);
+            if (!mismatch.isEmpty()) {
+                score += SENIOR_MISMATCH;
+                warnings.addAll(mismatch);
+            }
+        }
         if (deafOnly(event) && !planForDeaf()) {
             score += DEAF_ONLY;
             warnings.add(WARN_DEAF_ONLY);
@@ -439,6 +459,41 @@ final class EventScorer {
         AudienceDto audience = event.audience();
         return audience != null && audience.groups() != null && !audience.groups().isEmpty()
                 && audience.groups().stream().allMatch("gluchi"::equals);
+    }
+
+    static final String WARN_SENIOR_AGE = "wg źródła od %d lat – mniej pasuje do planu dla seniorów";
+    static final String WARN_SENIOR_LATE = "późnym wieczorem (wg godzin ze źródła) – mniej pasuje do planu dla seniorów";
+    static final String WARN_SENIOR_CLUB = "wieczorna impreza taneczna (wg źródła) – mniej pasuje do planu dla seniorów";
+
+    /**
+     * Powody, dla których wydarzenie wg danych nie pasuje do planu seniora (pusta lista = pasuje). Tylko pola z bazy:
+     * audience.ageMin i grupy, godziny (end także szacowany wg kategorii), kategoria. Wydarzenia dla młodzieży
+     * łapie CHILDREN_ONLY, a wydarzenia z grupą seniorzy nigdy nie są "niepasujące".
+     *
+     * @param start/end godziny wydarzenia w strefie planu (end szacowany, gdy źródło go nie podaje)
+     * @param flexible  wydarzenie trwające wiele godzin/dni (wizyta w dowolnej luce) - liczy się tylko późne otwarcie,
+     *                  bo koniec kilkudniowego wydarzenia nie mówi nic o wieczorze
+     */
+    static List<String> seniorMismatch(EventDto event, ZonedDateTime start, ZonedDateTime end, boolean flexible) {
+        AudienceDto audience = event.audience();
+        if (audience != null && (Boolean.TRUE.equals(audience.seniorFriendly())
+                || (audience.groups() != null && audience.groups().contains("seniorzy")))) {
+            return List.of();
+        }
+        List<String> reasons = new ArrayList<>();
+        Integer ageMin = audience == null ? null : audience.ageMin();
+        if (ageMin != null && ageMin >= SENIOR_AGE_MIN_FROM && ageMin < SENIOR_AGE_MIN_TO) {
+            reasons.add(WARN_SENIOR_AGE.formatted(ageMin));
+        }
+        boolean lateStart = !start.toLocalTime().isBefore(LATE_START);
+        boolean lateEnd = !flexible
+                && (end.toLocalDate().isAfter(start.toLocalDate()) || end.toLocalTime().isAfter(LATE_END));
+        if (isCategory(event, EventCategory.TANIEC) && !start.toLocalTime().isBefore(CLUB_FROM)) {
+            reasons.add(WARN_SENIOR_CLUB);
+        } else if (lateStart || lateEnd) {
+            reasons.add(WARN_SENIOR_LATE);
+        }
+        return reasons;
     }
 
     /** Osoba zgłosiła PJM, pętlę indukcyjną albo audience gluchi - wydarzenia dla g/Głuchych bez kary. */

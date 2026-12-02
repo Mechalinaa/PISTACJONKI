@@ -199,7 +199,15 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 
 **Dojazd (szacunek, `TravelEstimator`):** droga = odległość w linii prostej × 1,3. Do 1,2 km drogi – pieszo 4,5 km/h (3 km/h przy `slowWalk`, `wheelchair`, `stroller`, `family`). Dalej – komunikacją: 18 km/h + 8 min na dojście i czekanie. Ten sam punkt (< 50 m) – bez odcinka.
 
-**Ocena (punkty)** – im więcej, tym chętniej planujemy: dopasowanie do `interests` (kategoria +6, słowo w tytule/tagach +3, a przy trafionej kategorii słowo już tylko +1; brak dopasowania przy podanych zainteresowaniach −2, chyba że pasuje język), darmowe +3, tanie względem budżetu do +2, nieznana cena −1, odległość −0,5/km (−0,8/km przy wolnym tempie), potrzeba potwierdzona +2 / brak danych −1, `audience` +3, język z `lang` +6 / brak danych −1 / inny −3, wydarzenie wg źródła tylko dla dzieci/młodzieży/rodzin (`audience.groups`), gdy plan nie jest dla rodziny (brak `family`/`stroller` i `audience` dzieci/rodziny/mlodziez) −6 i ostrzeżenie, przy deszczu: pod dachem +3 / brak danych −1 / plener −5, szacowany koniec −0,5, slot elastyczny −1. Każde wydarzenie w planie dostaje +5 (dalekie wydarzenie jest lepsze niż pusty plan), każda minuta dojazdu −0,08.
+**Ocena (punkty)** – im więcej, tym chętniej planujemy: dopasowanie do `interests` (kategoria +6, słowo w tytule/tagach +3, a przy trafionej kategorii słowo już tylko +1; brak dopasowania przy podanych zainteresowaniach −2, chyba że pasuje język), darmowe +3, tanie względem budżetu do +2, nieznana cena −1, odległość −0,5/km (−0,8/km przy wolnym tempie), potrzeba potwierdzona +2 / brak danych −1, `audience` +5, język z `lang` +6 / brak danych −1 / inny −3, przy deszczu: pod dachem +3 / brak danych −1 / plener −5, szacowany koniec −0,5, slot elastyczny −1. Każde wydarzenie w planie dostaje +5 (dalekie wydarzenie jest lepsze niż pusty plan), każda minuta dojazdu −0,08 (przy `slowWalk`, `wheelchair`, `stroller`, `family`: −0,15 i dodatkowo −1,5 za każdy odcinek komunikacją – mniej przesiadek).
+
+**Kary za niedopasowanie do osoby** (zawsze z ostrzeżeniem w `warnings`, nigdy wykluczenie – gdy nie ma nic innego, wydarzenie zostaje):
+
+| Kara | Kiedy | Nie dotyczy |
+|---|---|---|
+| −6 „dla dzieci/młodzieży” | wydarzenie **skierowane** do młodych: `audience.groups` tylko z `dzieci`/`mlodziez`/`rodziny` **i** jeden ze śladów: grupa `mlodziez` lub `rodziny`, tag `audience:<grupa>:text` (fraza w opisie), tag `wiek:X-Y` z Y < 18, `audience.ageMin` podany przez źródło, `sourceCategory` „dla dzieci/młodzieży”. Samo `dzieci` bez śladów (np. ikona Trojmiasto.pl przy wystawie muzealnej) = „można z dziećmi” – bez kary | plan z `family`/`stroller` albo `audience` dzieci/rodziny/mlodziez (tam takie wydarzenia mają premię) |
+| −6 „dla osób g/Głuchych” | `audience.groups` = `[gluchi]` (np. oprowadzanie w PJM). Wydarzenie z tłumaczeniem PJM, ale z innymi grupami odbiorców, nie jest karane | `needs` z `signLanguage` lub `inductionLoop`, `audience: gluchi` |
+| −6 „mniej pasuje do planu dla seniorów” | tylko przy `audience: seniorzy`: `ageMin` 16–49 („18+”), start od 21:00 lub koniec po 23:00 (także szacowany), impreza taneczna (`taniec`) od 19:00. Jedna kara niezależnie od liczby powodów | wydarzenia z grupą `seniorzy` / `seniorFriendly: true` |
 
 ---
 
