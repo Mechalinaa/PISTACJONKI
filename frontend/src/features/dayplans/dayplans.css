@@ -42,3 +42,6 @@
   .voice-with-plan { grid-template-columns: 1fr; }
   .voice-with-plan .guest-plan-panel { position: static; height: auto; border-width: 1px 0 0; order: 2; }
 }
+/* Tytuły-linki w osi czasu w kolorze aplikacji (czerwień), nie domyślny niebieski */
+.plan-item-main a { color: var(--green-dark); text-decoration-color: var(--green); }
+.plan-item-main a:hover { color: var(--green); }
