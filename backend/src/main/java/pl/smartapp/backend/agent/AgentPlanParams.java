@@ -8,7 +8,10 @@ import tools.jackson.databind.JsonNode;
  *  - listy (interests, needs, excludeEventIds, lang) jako tekst po przecinku ALBO tablica JSON.
  * Wszystko opcjonalne. Opis parametrów: docs/ELEVENLABS_AGENT.md §2.4.
  *
- * @param command polecenie zmiany ("bliżej", "bez wieczoru", ...) stosowane do pozostałych parametrów
+ * @param lang      preferowane języki WYDARZEŃ (wpływa na ocenę wydarzeń w plannerze, np. ["uk"])
+ * @param command   polecenie zmiany ("bliżej", "bez wieczoru", "closer", "ближче", ...) stosowane do pozostałych parametrów
+ * @param replyLang język NASZYCH tekstów w odpowiedzi: pl (domyślnie) | en | uk (+ warianty, patrz ReplyLang).
+ *                  Nie zmienia doboru wydarzeń - tytuły i nazwy miejsc zawsze w oryginale.
  */
 record AgentPlanParams(
         String district,
@@ -26,11 +29,12 @@ record AgentPlanParams(
         String maxDistanceKm,
         String maxEvents,
         String indoor,
-        String command
+        String command,
+        String replyLang
 ) {
 
     static AgentPlanParams empty() {
         return new AgentPlanParams(null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null);
+                null, null, null);
     }
 }

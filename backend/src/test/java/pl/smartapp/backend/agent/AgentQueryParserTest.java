@@ -129,13 +129,13 @@ class AgentQueryParserTest {
     @Test
     void coordinatesMustComeTogether() {
         AgentSearchParams onlyLat = new AgentSearchParams(null, null, null, null, "54.39", null,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
         assertThatThrownBy(() -> parser.parse(onlyLat)).isInstanceOf(ApiException.class);
     }
 
     private static AgentSearchParams params(String date, String fromHour, String toHour, String district) {
         return new AgentSearchParams(date, fromHour, toHour, district, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 
     @Test

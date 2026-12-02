@@ -140,7 +140,7 @@ class AgentQueryParser {
         String district = blankToNull(p.district());
         if (lat != null) {
             // Współrzędne są dokładniejsze niż środek dzielnicy - mają pierwszeństwo.
-            start = new Start(district != null ? district : "podany punkt", lat, lng);
+            start = new Start(district != null ? district : AgentText.GIVEN_POINT.get(ReplyLang.parse(p.replyLang())), lat, lng);
         } else if (district != null) {
             DistrictResolver.Resolution resolution = districtResolver.resolve(district);
             if (resolution instanceof DistrictResolver.Match match) {

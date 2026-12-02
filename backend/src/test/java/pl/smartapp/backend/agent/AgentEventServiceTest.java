@@ -92,7 +92,7 @@ class AgentEventServiceTest {
             data.add(TestEvents.event("e" + h, "2026-12-01T" + h + ":00:00+01:00", null, true));
         }
         AgentSearchParams p = new AgentSearchParams(null, null, null, null, null, null, null, null, null, null,
-                null, null, null, "3");
+                null, null, null, "3", null);
 
         SearchResponse response = service(data).search(p);
 
@@ -183,6 +183,6 @@ class AgentEventServiceTest {
 
     private static AgentSearchParams params(String date, String district, String free) {
         return new AgentSearchParams(date, null, null, district, null, null, null, null, free, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 }
