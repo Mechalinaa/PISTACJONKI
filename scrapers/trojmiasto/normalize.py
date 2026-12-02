@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from ..core.audience import detect_audience, merge_audience
 from ..core.event import Accessibility, Audience, Event, Price, Raw, Source, Venue, iso
 from ..core.geocode import geocode_query
 from ..core.occurrences import Occurrence, Warn, apply_description_schedule, build_occurrences
@@ -415,7 +416,9 @@ def normalize(
     if not url:
         raise ValueError("brak URL wydarzenia")
     title = detail.get("title") or (card or {}).get("title")
-    tags = _tags([category_main or ""], types, groups, ["plener"] if outdoor else [])
+    aud = merge_audience(groups, None, None, None, None, detect_audience(title, detail.get("description")))
+    groups = aud.groups
+    tags = _tags([category_main or ""], types, groups, ["plener"] if outdoor else []) + aud.tags
     occs = [o for o in occs if _occ_in_window(o, window)]
     series_id = base_id if len(occs) > 1 or shape.kind == "weekly" else None
 
@@ -426,15 +429,16 @@ def normalize(
             title=f"{title}{occ.title_suffix}",
             description=truncate(detail.get("description")),
             category=category,
-            tags=tags,
+            tags=list(tags),
             start=iso(occ.start),
             end=iso(occ.end) if occ.end else None,
             venue=Venue(**vars(venue)),
             price=Price(min=p.min, max=p.max, isFree=p.isFree, raw=p.raw),
             indoor=False if outdoor else None,
-            audience=Audience(groups=list(groups)),
+            audience=Audience(ageMin=aud.ageMin, familyFriendly=aud.familyFriendly, seniorFriendly=aud.seniorFriendly,
+                              groups=list(groups)),
             languages=[],
-            accessibility=Accessibility(),
+            accessibility=Accessibility(signLanguage=aud.signLanguage),
             registrationRequired=registration,
             source=Source(SOURCE_NAME, SOURCE_URL),
             url=url,

@@ -10,6 +10,8 @@ from datetime import date, datetime
 from typing import Any
 from urllib.parse import urlsplit
 
+from ..core.access_text import detect_accessibility
+from ..core.audience import detect_audience, merge_audience
 from ..core.event import (
     Accessibility, Audience, Event, Price, Raw, Source, Venue, iso,
 )
@@ -277,11 +279,21 @@ def normalize(
 
     groups, unknown_groups = parse_audience(detail.get("audienceText"), warn)
     acc_raw = accessibility_text(detail.get("extraInfo") or {}, detail.get("extraText"))
-    tags = [t for t in [src_cat] if t] + groups + [u.lower() for u in unknown_groups]
+    title = detail.get("title") or (card or {}).get("title")
+    aud = merge_audience(groups, None, True if "rodziny" in groups else None, True if "seniorzy" in groups else None,
+                         True if "gluchi" in groups else None, detect_audience(title, detail.get("description")))
+    groups = aud.groups
+    # sekcja „Dostępność” (pole strony albo akapit opisu) → pola bool tylko z jednoznacznych zdań o całym miejscu
+    acc_text = acc_raw
+    if acc_text is None:
+        m = re.search(r"(?m)^\s*Dostępność\s*:?\s*$\n?(.*)", detail.get("description") or "", re.S)
+        acc_text = m.group(1) if m else None
+    acc = detect_accessibility(acc_text)
+    acc_tags = [f"accessibility:{k}:text" for k in acc]
+    tags = [t for t in [src_cat] if t] + groups + [u.lower() for u in unknown_groups] + aud.tags + acc_tags
 
     total = len(occs)
     series_id = base_id if total > 1 or shape == "list" or (shape == "range" and tinfo.kind == "weekly") else None
-    title = detail.get("title") or (card or {}).get("title")
     date_text = ((card or {}).get("date") or {}).get("text") or detail.get("dateText")
 
     events: list[Event] = []
@@ -296,19 +308,20 @@ def normalize(
             title=f"{title}{occ.title_suffix}",
             description=truncate(detail.get("description")),
             category=category,
-            tags=tags,
+            tags=list(tags),
             start=iso(occ.start),
             end=iso(occ.end) if occ.end else None,
             venue=Venue(**vars(venue)),
             price=Price(min=p.min, max=p.max, isFree=p.isFree, raw=p.raw),
             indoor=None,
             audience=Audience(
-                familyFriendly=True if "rodziny" in groups else None,
-                seniorFriendly=True if "seniorzy" in groups else None,
-                groups=groups,
+                ageMin=aud.ageMin,
+                familyFriendly=aud.familyFriendly,
+                seniorFriendly=aud.seniorFriendly,
+                groups=list(groups),
             ),
             languages=[],
-            accessibility=Accessibility(signLanguage=True if "gluchi" in groups else None, raw=acc_raw),
+            accessibility=Accessibility(signLanguage=aud.signLanguage, raw=acc_raw, **acc),
             registrationRequired=p.registration,
             source=Source(SOURCE_NAME, SOURCE_URL),
             url=url,

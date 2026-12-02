@@ -1,6 +1,6 @@
 {
   "source": "gak",
-  "fetchedAt": "2026-12-02T02:07:48+01:00",
+  "fetchedAt": "2026-12-02T04:40:51+01:00",
   "range": {
     "from": "2026-12-02",
     "to": "2026-12-09"
@@ -23,7 +23,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/otwarte-spotkania-cyrkowe-2026/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Przyjdź i zobacz!\nJak oni to robią, że piłki same wpadają im do rąk? Dlaczego tańczą z piłkami w skarpetkach? Czy te ażurowe krążki, które wyglądają jak czakramy księżnej Xeny, naprawdę są rekwizytami cyrkowymi? Jak klauni potrafią tak błyskawicznie zmieniać mimikę? Czy da się jeździć na pojeździe, który wygląda jak 1/3 roweru? I jak to możliwe, że nie poparzą się podczas tańca z ogniem?\nOtwarte spotkania cyrkowe\nTo bezpłatne treningi dla wszystkich, którzy chcą spróbować swoich sił w sztukach cyrkowych – bez względu na wiek i doświadczenie. To przestrzeń do nauki, eksperymentowania i rozwijania umiejętności w swobodnej, wspierającej atmosferze.\nCzego możesz spróbować?\nPodczas spotkań…",
       "tags": [
@@ -90,7 +90,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/radio-stogi-wlacza-radio-stogi-connects-%D1%80%D0%B0%D0%B4%D1%96%D0%BE-%D1%81%D1%82%D0%BE%D0%B3%D0%B8-%D0%BE%D0%B1%D1%94%D0%B4%D0%BD%D1%83%D1%94/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Kiedy: każdy poniedziałek od 28 września 2026, godz. 17:00 Gdzie: Studio GAK na Stogach, ul. Szpaki 1 Dla kogo: osoby, które od niedawna mieszkają na Stogach i chcą opowiedzieć swoją historię Zgłoszenia: do 27 listopada 2026 Formularze zgłoszeniowe online: PL | ENG | UKR\nPL\nMieszkasz na Stogach od niedawna? Chcesz podzielić się swoją historią i opowiedzieć o tym, jak zaczęło się Twoje życie w tej dzielnicy Gdańska?\nZgłoś się do nowego projektu „Radio Stogi Włącza” i włącz się do radiowej przygody.\nWspólnie stworzymy podcast, a Twoja opowieść stanie się krótkim odcinkiem nagranym w Studio GAK. Podczas nagrań wesprą Cię profesjonaliści i osoby, które mieszkają na Stogach od lat.\nPorozmawiamy…",
       "tags": [
@@ -153,7 +153,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/zgielk-wystawa-obrazow-filipa-rzodkiewicza/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Wernisaż: 5 listopada 2026, godz. 18:00 Wystawa czynna: do 3 stycznia 2027 w dni powszednie do godz. 16:00 Gdzie: Dom Sztuki GAK\nHandel jako przestrzeń codziennych spotkań\nWystawa „Zgiełk” Filipa Rzodkiewicza opowiada o handlu jako przestrzeni spotkania, wymiany i codziennych relacji. Artystę szczególnie interesują miejsca, które stopniowo znikają z miejskiego krajobrazu lub zmieniają się pod wpływem zakupów online i coraz bardziej ujednoliconych modeli sprzedaży, takich jak supermarkety.\nHale targowe, bazary, jarmarki i giełdy stają się dla niego punktem obserwacji codziennych zachowań – tego, jak wybieramy spośród wielu przedmiotów, podejmujemy decyzje i wchodzimy w bezpośredni kontakt z…",
       "tags": [
@@ -222,11 +222,12 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/obecnosc-miejsca-orunia-miedzy-wspomnieniem-a-przyszloscia-wystawa-fotografii-wojciecha-szulca/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Orunia oczami jej mieszkanek i mieszkańców\nWernisaż: 24 listopada 2026, godz. 17:00 Wystawa czynna: od 24 listopada 2026 do 29 stycznia 2027, od poniedziałku do piątku, godz. 12:00–20:00 Gdzie: GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk Orunia, galeria „Na piętrze” Dla kogo: bez ograniczeń wiekowych Wstęp: bezpłatny, bez zapisów\nJak wygląda Orunia oczami osób, które mieszkają tu od lat? Co zmienia się w dzielnicy? Jakie historie warto zachować, zanim znikną miejsca, z którymi są związane?\n24 listopada w Stacji Orunia GAK otworzymy wystawę fotografii „Obecność miejsca: Orunia. Między wspomnieniem a przyszłością” . To efekt projektu fotografa Wojciecha Szulca , który dokumentował codzienne…",
       "tags": [
-        "wystawa"
+        "wystawa",
+        "accessibility:accessibleToilet:text"
       ],
       "end": "2027-01-29T23:59:00+01:00",
       "price": {
@@ -247,7 +248,7 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
         "signLanguage": null,
@@ -282,7 +283,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/laka-siedmiu-kolorow-50-lat-haftem-malowane/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Siedem kolorów i pięćdziesiąt lat tradycji\nWernisaż: 26 listopada 2026, godz. 18:00 Wystawa czynna: od 26 listopada 2026 do 28 lutego 2027 Gdzie: GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk Orunia Dla kogo: bez ograniczeń wiekowych Wstęp: bezpłatny\nSiedem kolorów, bogactwo wzorów i pięćdziesiąt lat wspólnej pasji do haftowania. Wystawa „Łąka siedmiu kolorów” przybliża różnorodność haftu kaszubskiego i kociewskiego oraz twórczość kobiet, które od pół wieku pielęgnują i rozwijają tradycję regionalnego rękodzieła.\nNa wystawie zobaczymy prace z różnych szkół haftu kaszubskiego, między innymi żukowskiej, wdzydzkiej, puckiej, wejherowskiej, słupskiej, borowiackiej, tucholskiej i gdańskiej. Każda z…",
       "tags": [
@@ -351,7 +352,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/dolacz-do-zdolnej-oruni/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "ZDolna Orunia Spotkania z pasją, rękodziełem i rozmową\nO projekcie\nZDolna Orunia to otwarte, międzypokoleniowe spotkania dla osób, które lubią tworzyć, rozmawiać i spędzać czas w serdecznej, kameralnej atmosferze. To przestrzeń dla rękodzieła, dziergania na drutach, szydełkowania, ale także dla zwykłego bycia razem przy kawie lub herbacie.\nProjekt „ZDolna Orunia” powstał, aby stworzyć okazję do spotkań, wymiany doświadczeń i wzajemnych inspiracji dla mieszkańców Oruni. Celem projektu jest także promocja Oruniaków z pasją oraz samej dzielnicy poprzez pokazywanie ciekawych osób i ich działań.\nPasje bez ograniczeń\nInteresują nas wszelkie zainteresowania. Nie ograniczamy się do zdolności…",
       "tags": [
@@ -418,7 +419,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/gwiazda-betlejemska-z-krepiny-warsztaty-rekodziela/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Świąteczne dekoracje z krepiny\nKiedy: 2 grudnia 2026, godz. 17:00 Gdzie: GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk Orunia Dla kogo: bez ograniczeń wiekowych Wstęp: bezpłatny, bez zapisów\nGwiazda betlejemska z krepiny? Czemu nie! Tym razem zamiast kupować świąteczne dekoracje, zrobimy je sami. Podczas warsztatów rękodzieła w Scenie Muzycznej GAK stworzymy kolorowe kwiaty, które mogą ozdobić dom lub stać się prezentem dla bliskiej osoby.\nPoznamy różne techniki tworzenia kwiatów z krepiny, a każda osoba będzie mogła przygotować swoją dekorację i zabrać ją do domu.\nWarsztaty są otwarte dla osób w każdym wieku. Nie trzeba się wcześniej zapisywać.",
       "tags": [
@@ -427,6 +428,7 @@
         "dzieci",
         "mlodziez",
         "seniorzy",
+        "accessibility:accessibleToilet:text",
         "venue:indoor:osm",
         "osm:node/13867678018"
       ],
@@ -454,7 +456,7 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
         "signLanguage": null,
@@ -481,22 +483,25 @@
         "name": "GAK Gama",
         "address": "Gama GAK, ul. Starowiejska 15/16",
         "district": "Letnica",
-        "lat": 54.398168,
-        "lng": 18.647886
+        "lat": null,
+        "lng": null
       },
       "source": {
         "name": "Gdański Archipelag Kultury",
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/spotkania-komiksowe-w-gamie/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Komiks: rozrywka, sztuka i opowieść obrazem\nKiedy: 3 września, 2 października, 6 listopada i 4 grudnia 2026, godz. 18:00–20:00 Gdzie: Gama GAK, ul. Starowiejska 15/16, Gdańsk Letnica Dla kogo: osoby w wieku 10+ Wstęp: bezpłatny, obowiązują zapisy\nCzy komiks to tylko prosta rozrywka, czy może pełnoprawna sztuka łącząca literaturę z obrazem?\nZapraszamy na cykl spotkań, podczas których wspólnie odkryjemy bogactwo tego medium – od amerykańskich superbohaterek, przez artystyczny komiks europejski i polski, aż po dynamiczną japońską mangę.\nCo miesiąc wybieramy konkretny tytuł, klasykę lub nowość, który omówimy na kolejnym spotkaniu. Spotkania komiksowe w Gamie to połączenie krótkiego wykładu ze…",
       "tags": [
         "spotkanie",
         "dorosli",
         "dzieci",
-        "mlodziez"
+        "mlodziez",
+        "audience:ageMin:text",
+        "accessibility:wheelchair:text",
+        "accessibility:accessibleToilet:text"
       ],
       "end": null,
       "price": {
@@ -508,7 +513,7 @@
       },
       "indoor": null,
       "audience": {
-        "ageMin": null,
+        "ageMin": 10,
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
@@ -519,9 +524,9 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": true,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
         "signLanguage": null,
@@ -556,7 +561,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/weekend-mikolajkowy-w-windzie/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": false,
       "description": "Filmowo, teatralnie i piernikowo!\nKiedy: 4–6 grudnia 2026 Gdzie: GAK. Winda, ul. Racławicka 17, Gdańsk Wrzeszcz Dolny (wejście od ul. Klonowicza) Dla kogo: dzieci i rodziny Wstęp: warsztaty dekorowania pierników – bezpłatne, bez zapisów; pokazy filmowe i spektakl – bilety 10–15 zł Bilety: kup bilety na Bilety24.pl\nW Mikołajki zapraszamy dzieci i ich bliskich do GAK Windy! Od 4 do 6 grudnia przygotowaliśmy trzy dni pełne filmowych przygód, teatru i świątecznej zabawy.\nW programie znajdą się pokazy filmów dla najmłodszych, familijny spektakl „Danka złodziejka świąt” Teatru Barnaby oraz wspólne dekorowanie pierników.\nTo okazja, żeby spędzić grudniowy weekend z rodziną, wybrać się razem do kina…",
       "tags": [
@@ -564,6 +569,7 @@
         "dzieci",
         "rodziny",
         "mlodziez",
+        "accessibility:wheelchair:text",
         "venue:indoor:osm",
         "osm:node/12696645573"
       ],
@@ -588,7 +594,7 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": true,
         "elevator": null,
         "accessibleToilet": null,
         "inductionLoop": null,
@@ -625,13 +631,15 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/piatki-z-klasyka-cykl-koncertow/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: od 4 września do 4 grudnia 2026, wybrane piątki, godz. 18:00 Gdzie: Scena Muzyczna GAK Dla kogo: bez ograniczeń wiekowych Wstęp: wolny, obowiązują zapisy przez formularz: link do zapisów,\nMożna się również zapisać bezpośrednio w Scenie Muzycznej GAK (w godz. 11:00–20:00) oraz telefonicznie pod numerem 515 394 696.\nKlasyka może mieć różne odcienie\nKlasyka może mieć najróżniejsze odcienie: operetkowe, musicalowe, filmowe, świąteczne albo bardzo polskie.\nDo projektu „Muzyka niejedno ma imię” dołącza nowy cykl koncertów – „Piątki z Klasyką”.\nOd września do grudnia w Scenie Muzycznej GAK posłuchamy młodych artystek i artystów polskiej sceny operowej i operetkowej. Opiekę artystyczną nad…",
       "tags": [
         "muzyka",
         "dorosli",
         "seniorzy",
+        "accessibility:accessibleToilet:text",
+        "accessibility:inductionLoop:text",
         "venue:indoor:osm",
         "osm:node/13867678018"
       ],
@@ -657,8 +665,8 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
-        "inductionLoop": null,
+        "accessibleToilet": true,
+        "inductionLoop": true,
         "stepFree": null,
         "signLanguage": null,
         "raw": "W budynku znajduje się toaleta dla OzN, a przed budynkiem miejsce parkingowe dla OzN. Sala na piętrze jest niedostępna dla osób poruszających się na wózkach. W budynku jest pętla indukcyjna."
@@ -692,12 +700,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/kultura-laczy-warsztaty-i-spotkania-dla-osob-z-doswiadczeniem-migracji/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kultura Łączy – osoby z różnych krajów mieszkające w Gdańsku\nKiedy: 3 października – 6 grudnia 2026 Gdzie: domy kultury GAK na Zaspie, w Letnicy i we Wrzeszczu Dolnym Dla kogo: młodzież i osoby dorosłe z doświadczeniem migracji mieszkające w Gdańsku Wstęp: bezpłatny, obowiązują zapisy Zapisy: formularz zgłoszeniowy\nSpotkania, warsztaty i język polski przez sztukę\nKultura Łączy to cykl bezpłatnych warsztatów i spotkań dla osób z doświadczeniem migracji, które mieszkają w Gdańsku i chcą lepiej poznać miasto, język polski oraz innych mieszkańców i mieszkanki. Program kierujemy zarówno do osób dorosłych, jak i do młodzieży.\nPodczas spotkań będziemy poznawać język polski poprzez sztukę, wspólne…",
       "tags": [
         "spotkanie",
-        "dorosli"
+        "dorosli",
+        "mlodziez",
+        "audience:mlodziez:text"
       ],
       "end": "2026-12-05T13:00:00+01:00",
       "price": {
@@ -713,7 +723,8 @@
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
-          "dorosli"
+          "dorosli",
+          "mlodziez"
         ]
       },
       "languages": [],
@@ -755,7 +766,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/antropologia-pilota-bezplatne-warsztaty-medioznawcze-online/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Jak media wpływają na nasze postrzeganie świata?\nKiedy: 5 i 10 grudnia 2026, godz. 16:00–19:00 Gdzie: online, Microsoft Teams Dla kogo: osoby dorosłe Wstęp: bezpłatny, obowiązują osobne zapisy na każde spotkanie\nMedia wpływają na to, jak postrzegamy innych ludzi, rozumiemy wydarzenia i zapamiętujemy historię. Podczas dwóch grudniowych webinariów z cyklu „Antropologia pilota” przyjrzymy się sposobom przedstawiania rzeczywistości w mediach oraz temu, jak telewizja kształtuje naszą pamięć o przeszłości.\nSpotkania poprowadzą badacze mediów związani z Uniwersytetem Gdańskim. Oba webinaria odbędą się online, w aplikacji Microsoft Teams. Udział jest bezpłatny, ale na każde spotkanie obowiązują…",
       "tags": [
@@ -810,20 +821,22 @@
         "name": "GAK Gama",
         "address": "ul. Starowiejska 15/16 [wejście od Uczniowskiej 10], Letnica",
         "district": "Letnica",
-        "lat": 54.398168,
-        "lng": 18.647886
+        "lat": null,
+        "lng": null
       },
       "source": {
         "name": "Gdański Archipelag Kultury",
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/warsztaty-mikolajkowe/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 5 grudnia 2026, godz. 17:00 Gdzie: GAK. Gama, ul. Starowiejska 15/16, Gdańsk Letnica (wejście od ul. Uczniowskiej 10) Dla kogo: familijne Wstęp: bezpłatny, obowiązują zapisy przez FORMULARZ/ brak miejsc\nŚwiąteczne girlandy z origami\nKolorowy papier, świąteczne wzory i trochę wyobraźni! Podczas warsztatów mikołajkowych wspólnie przygotujemy świąteczne girlandy. Połączymy technikę origami z różnymi materiałami. Będziemy składać papier, dobierać kolory i tworzyć własne kompozycje. Gotowe dekoracje zabierzemy do domu, które możemy powiesić na choince lub w oknie.\nZapraszamy całe rodziny do wspólnego tworzenia i spędzenia grudniowego popołudnia w świątecznej atmosferze.",
       "tags": [
         "warsztat",
-        "rodziny"
+        "rodziny",
+        "accessibility:wheelchair:text",
+        "accessibility:accessibleToilet:text"
       ],
       "end": null,
       "price": {
@@ -844,9 +857,9 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": true,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
         "signLanguage": null,
@@ -881,12 +894,15 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/slam-w-blokowisku-koniec/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Koniec roku, ale nie koniec poezji!\nKiedy: 5 grudnia 2026, godz. 19:00 Gdzie: GAK. Plama, ul. Pilotów 11, Gdańsk Zaspa Dla kogo: osoby od 18. roku życia Wstęp: bezpłatny Zgłoszenia do turnieju: formularz zgłoszeniowy lub na miejscu od godz. 18:40\nOstatni w tym roku Slam w Blokowisku odbędzie się pod hasłem „koniec” . Koniec czego? A może kogo? O tym zdecydują osoby, które staną do poetyckiego pojedynku. Do wygrania jest 500 zł !\nSlam to turniej poetycki, w którym liczą się autorskie teksty, sposób ich prezentacji i reakcje publiczności. Na scenie spotykają się osoby, które piszą poezję, improwizują i chcą sprawdzić swoje umiejętności przed publicznością.\nJak wygląda slam?\nKażda osoba ma 3…",
       "tags": [
         "literatura",
-        "dorosli"
+        "dorosli",
+        "audience:ageMin:text",
+        "accessibility:stepFree:text",
+        "accessibility:accessibleToilet:text"
       ],
       "end": null,
       "price": {
@@ -898,7 +914,7 @@
       },
       "indoor": null,
       "audience": {
-        "ageMin": null,
+        "ageMin": 18,
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
@@ -909,9 +925,9 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
-        "stepFree": null,
+        "stepFree": true,
         "signLanguage": null,
         "raw": "Budynek nie posiada barier architektonicznych w postaci schodów ani wysokich progów. Sala widowiskowa ma mobilną widownię i jest dostępna dla osób z alternatywną motoryką. Istnieje możliwość podłączenia mobilnej pętli indukcyjnej oraz udostępnienia słuchawek wyciszających. W budynku znajduje się toaleta dla osób z niepełnosprawnością ruchową oraz przewijak. Brak wyznaczonych miejsc parkingowych. Trawnik przy budynku ma niewielkie nierówności i dziury, które mogą utrudniać poruszanie się."
       },
@@ -944,12 +960,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/kultura-laczy-warsztaty-i-spotkania-dla-osob-z-doswiadczeniem-migracji/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kultura Łączy – osoby z różnych krajów mieszkające w Gdańsku\nKiedy: 3 października – 6 grudnia 2026 Gdzie: domy kultury GAK na Zaspie, w Letnicy i we Wrzeszczu Dolnym Dla kogo: młodzież i osoby dorosłe z doświadczeniem migracji mieszkające w Gdańsku Wstęp: bezpłatny, obowiązują zapisy Zapisy: formularz zgłoszeniowy\nSpotkania, warsztaty i język polski przez sztukę\nKultura Łączy to cykl bezpłatnych warsztatów i spotkań dla osób z doświadczeniem migracji, które mieszkają w Gdańsku i chcą lepiej poznać miasto, język polski oraz innych mieszkańców i mieszkanki. Program kierujemy zarówno do osób dorosłych, jak i do młodzieży.\nPodczas spotkań będziemy poznawać język polski poprzez sztukę, wspólne…",
       "tags": [
         "spotkanie",
-        "dorosli"
+        "dorosli",
+        "mlodziez",
+        "audience:mlodziez:text"
       ],
       "end": "2026-12-06T13:00:00+01:00",
       "price": {
@@ -965,7 +983,8 @@
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
-          "dorosli"
+          "dorosli",
+          "mlodziez"
         ]
       },
       "languages": [],
@@ -1007,12 +1026,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/danka-zlodziejka-swiat-teatr-barnaby-spektakl-familijny/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 6 grudnia 2026, godz. 11:00 Gdzie: Winda GAK, ul. Racławicka 17, Wrzeszcz Dolny (wejście od ul. Klonowicza) Dla kogo: dzieci w wieku przedszkolnym i wczesnoszkolnym Czas trwania: około 60 minut Bilety: 10 zł, do kupienia na Bilety24.pl\nKto próbuje ukraść święta?\nKto odpowiada za brak śniegu zimą albo za pochmurne i deszczowe lato? Odpowiedź poznacie podczas spektaklu „Danka złodziejka świąt” Teatru Barnaby!\nTo pełen humoru spektakl pacynkowy, którego główną bohaterką jest Wiedźma Grażyna Danka . Wraz ze swoim wiernym przyjacielem Ciapciakiem próbuje zepsuć wszystkie dni wolne od szkoły.\nCzy uda jej się zrealizować ten plan? Wszystko zależy od dzieci i dzielnego policjanta Andelka…",
       "tags": [
         "teatr",
         "rodziny",
+        "dzieci",
+        "audience:dzieci:text",
         "venue:indoor:osm",
         "osm:node/12696645573"
       ],
@@ -1030,7 +1051,8 @@
         "familyFriendly": true,
         "seniorFriendly": null,
         "groups": [
-          "rodziny"
+          "rodziny",
+          "dzieci"
         ]
       },
       "languages": [],
@@ -1072,12 +1094,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/dekorowanie-piernikow-w-mikolajki-rodzinne-warsztaty-swiateczne/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 6 grudnia 2026, godz. 12:00 Gdzie: GAK. Dom Sztuki, ul. Stryjewskiego 25, Gdańsk Stogi Dla kogo: rodziny z dziećmi, osoby w każdym wieku Wstęp: bezpłatny, obowiązują zapisy przez FORMULARZ / brak miejsc\nMikołajki przy dźwiękach saksofonu\nZapraszamy na rodzinne warsztaty świąteczne pełne muzyki, zapachu korzennych przypraw i wspólnej zabawy. W Mikołajki będziemy dekorować pierniki przy dźwiękach saksofonu. W otoczeniu świątecznych dekoracji każdy będzie mógł ozdobić pierniki według własnego pomysłu. Nie zabraknie również zabaw, konkursów i wspólnych aktywności dla dzieci, rodziców, seniorów.\nSpotkanie będzie okazją do spędzenia czasu z bliskimi, poznania sąsiadów i wspólnego…",
       "tags": [
         "warsztat",
         "rodziny",
+        "dzieci",
+        "audience:dzieci:text",
         "venue:indoor:osm",
         "osm:node/7003712652"
       ],
@@ -1095,7 +1119,8 @@
         "familyFriendly": true,
         "seniorFriendly": null,
         "groups": [
-          "rodziny"
+          "rodziny",
+          "dzieci"
         ]
       },
       "languages": [],
@@ -1137,12 +1162,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/kultura-laczy-warsztaty-i-spotkania-dla-osob-z-doswiadczeniem-migracji/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kultura Łączy – osoby z różnych krajów mieszkające w Gdańsku\nKiedy: 3 października – 6 grudnia 2026 Gdzie: domy kultury GAK na Zaspie, w Letnicy i we Wrzeszczu Dolnym Dla kogo: młodzież i osoby dorosłe z doświadczeniem migracji mieszkające w Gdańsku Wstęp: bezpłatny, obowiązują zapisy Zapisy: formularz zgłoszeniowy\nSpotkania, warsztaty i język polski przez sztukę\nKultura Łączy to cykl bezpłatnych warsztatów i spotkań dla osób z doświadczeniem migracji, które mieszkają w Gdańsku i chcą lepiej poznać miasto, język polski oraz innych mieszkańców i mieszkanki. Program kierujemy zarówno do osób dorosłych, jak i do młodzieży.\nPodczas spotkań będziemy poznawać język polski poprzez sztukę, wspólne…",
       "tags": [
         "spotkanie",
-        "dorosli"
+        "dorosli",
+        "mlodziez",
+        "audience:mlodziez:text"
       ],
       "end": "2026-12-06T15:00:00+01:00",
       "price": {
@@ -1158,7 +1185,8 @@
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
-          "dorosli"
+          "dorosli",
+          "mlodziez"
         ]
       },
       "languages": [],
@@ -1200,12 +1228,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/danka-zlodziejka-swiat-teatr-barnaby-spektakl-familijny-2/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 6 grudnia 2026, godz. 15:00 Gdzie: GAK. Dom Sztuki, ul. Stryjewskiego 25, Stogi Dla kogo: dzieci w wieku przedszkolnym i wczesnoszkolnym Czas trwania: około 60 minut Bilety: 10 zł, do kupienia na Bilety24.pl\nKto próbuje ukraść święta?\nKto odpowiada za brak śniegu zimą albo za pochmurne i deszczowe lato? Odpowiedź poznacie podczas spektaklu „Danka złodziejka świąt” Teatru Barnaby!\nTo pełen humoru spektakl pacynkowy, którego główną bohaterką jest Wiedźma Grażyna Danka . Wraz ze swoim wiernym przyjacielem Ciapciakiem próbuje zepsuć wszystkie dni wolne od szkoły.\nCzy uda jej się zrealizować ten plan? Wszystko zależy od dzieci i dzielnego policjanta Andelka, którzy spróbują powstrzymać…",
       "tags": [
         "teatr",
         "rodziny",
+        "dzieci",
+        "audience:dzieci:text",
         "venue:indoor:osm",
         "osm:node/7003712652"
       ],
@@ -1223,7 +1253,8 @@
         "familyFriendly": true,
         "seniorFriendly": null,
         "groups": [
-          "rodziny"
+          "rodziny",
+          "dzieci"
         ]
       },
       "languages": [],
@@ -1265,12 +1296,15 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/tworczy-stol-spotkania-dla-dzieci-z-ukrainy-i-bialorusi/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Twórcze spotkania przy wspólnym stole\nKiedy: 5 i 19 października, 9 i 23 listopada oraz 7 i 14 grudnia 2026 (poniedziałki), godz. 15:00–17:00 Gdzie: Winda GAK, ul. Racławicka 17, wejście od ul. Klonowicza Dla kogo: dzieci i młodzież w wieku 7–12 lat Wstęp: obowiązują zapisy przez formularz link do zapisów\nTwórczy stół to sąsiedzkie spotkania dla dzieci z Ukrainy i Białorusi, które mieszkają we Wrzeszczu Dolnym.\nSpotykamy się przy stole, żeby rysować, wykonywać niewielkie prace plastyczne i po prostu spędzać razem czas. To nie są lekcje ani zajęcia z oceną. Można przyjść bez przygotowania, usiąść obok innych dzieci i tworzyć w swoim tempie.\nSpotkania prowadzi Kateryna Timofeeva – ukraińska…",
       "tags": [
         "spotkanie",
         "dzieci",
+        "audience:ageMin:text",
+        "wiek:7-12",
+        "accessibility:wheelchair:text",
         "venue:indoor:osm",
         "osm:node/12696645573"
       ],
@@ -1284,7 +1318,7 @@
       },
       "indoor": true,
       "audience": {
-        "ageMin": null,
+        "ageMin": 7,
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
@@ -1293,7 +1327,7 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": true,
         "elevator": null,
         "accessibleToilet": null,
         "inductionLoop": null,
@@ -1330,12 +1364,13 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/malowanie-bombek-warsztaty-familijne/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Stwórz własną bombkę na choinkę!\nKiedy: 7 grudnia 2026, godz. 17:30 Gdzie: GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk Orunia Dla kogo: bez ograniczeń wiekowych Wstęp: bezpłatny, obowiązują zapisy przez formularz\nZapraszamy na rodzinne warsztaty świąteczne w GAK Scenie Muzycznej. Podczas spotkania wspólnie pomalujemy bombki, które ozdobią choinkę lub staną się wyjątkowym prezentem.\nKażdy będzie mógł wybrać kolory, wymyślić własny wzór i stworzyć dekorację według swojego pomysłu. Jest więc okazja do spędzenia czasu z bliskimi i przygotowania oryginalnych ozdób na święta. Gotowe bombki zabierzecie ze sobą do domu.",
       "tags": [
         "warsztat",
         "rodziny",
+        "accessibility:accessibleToilet:text",
         "venue:indoor:osm",
         "osm:node/13867678018"
       ],
@@ -1360,7 +1395,7 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
         "signLanguage": null,
@@ -1395,14 +1430,17 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/teatr-w-blokowisku-wspolnotowe-czytanie-harryego-pottera-w-grudniu/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Czytajmy razem. W świecie magii.\nKiedy: 7 i 21 grudnia 2026, godz. 18:00 Gdzie: GAK. Plama, ul. Pilotów 11, Gdańsk Zaspa Dla kogo: osoby w wieku 8–99 lat, dzieci pod opieką osób dorosłych Wstęp: bezpłatny, obowiązują zapisy Zapisy: link do formularza zapisów\nW grudniu wracamy do Hogwartu! Kontynuujemy wspólne czytanie pierwszego tomu przygód Harry’ego Pottera autorstwa J.K. Rowling. Podczas spotkań w Plamie GAK wspólnie czytamy książkę „Harry Potter i Kamień Filozoficzny”. Nie trzeba znać tej historii ani brać udziału w poprzednich spotkaniach. Można dołączyć do czytania lub po prostu przyjść i posłuchać.\nWspólne czytanie Harry’ego Pottera\nNa kilkanaście wieczorów Plama zamienia się w…",
       "tags": [
         "literatura",
         "dorosli",
         "dzieci",
-        "mlodziez"
+        "mlodziez",
+        "audience:ageMin:text",
+        "accessibility:stepFree:text",
+        "accessibility:accessibleToilet:text"
       ],
       "end": null,
       "price": {
@@ -1414,7 +1452,7 @@
       },
       "indoor": null,
       "audience": {
-        "ageMin": null,
+        "ageMin": 8,
         "familyFriendly": null,
         "seniorFriendly": null,
         "groups": [
@@ -1427,9 +1465,9 @@
       "accessibility": {
         "wheelchair": null,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
-        "stepFree": null,
+        "stepFree": true,
         "signLanguage": null,
         "raw": "Budynek nie posiada barier architektonicznych w postaci schodów ani wysokich progów. Sala widowiskowa ma mobilną widownię i jest dostępna dla osób z alternatywną motoryką. Istnieje możliwość podłączenia mobilnej pętli indukcyjnej oraz udostępnienia słuchawek wyciszających. W budynku znajduje się toaleta dla osób z niepełnosprawnością ruchową oraz przewijak. Brak wyznaczonych miejsc parkingowych."
       },
@@ -1454,20 +1492,23 @@
         "name": "GAK Gama",
         "address": "Starowiejska 15/16, Letnica",
         "district": "Letnica",
-        "lat": 54.398168,
-        "lng": 18.647886
+        "lat": null,
+        "lng": null
       },
       "source": {
         "name": "Gdański Archipelag Kultury",
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/grupa-tworzymy-grudniowe-spotkania/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 1, 8 i 15 grudnia 2026 (wtorki), godz. 12:30 Gdzie: GAK. Gama ul. Starowiejska 15/16, Gdańsk Letnica Dla kogo: seniorki Wstęp: wolny\nRękodzieło i sąsiedzkie spotkania\nLubisz rękodzieło i wspólne tworzenie? Dołącz do grupy TworzyMY , która spotyka się we wtorki w Gamie GAK.\nPrzy herbacie wspólnie tworzymy rękodzieło, rozmawiamy i dzielimy się doświadczeniami. Makramy, robótki na szydełku czy pająki ludowe to tylko niektóre z naszych pomysłów.\nSpotkania są okazją do rozwijania swoich pasji, poznawania nowych osób i spędzania czasu w sąsiedzkim gronie.\nMateriały do rękodzieła należy przynieść we własnym zakresie.\nDostępność\nPodjazd dla wózków znajduje się od strony ul. Starowiejskiej. W…",
       "tags": [
         "spotkanie",
-        "seniorzy"
+        "seniorzy",
+        "accessibility:signLanguage:text",
+        "accessibility:wheelchair:text",
+        "accessibility:accessibleToilet:text"
       ],
       "end": null,
       "price": {
@@ -1488,12 +1529,12 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": true,
         "elevator": null,
-        "accessibleToilet": null,
+        "accessibleToilet": true,
         "inductionLoop": null,
         "stepFree": null,
-        "signLanguage": null,
+        "signLanguage": false,
         "raw": null
       },
       "registrationRequired": null,
@@ -1525,13 +1566,14 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/spotkania-wilenskie-rozmowa-z-akvilina-cicenaite/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "Kiedy: 8 grudnia 2026, godz. 18:00 Gdzie: Dom Literatury, ul. Długa 35, Gdańsk Dla kogo: młodzież, dorośli Wstęp: bezpłatny\nO powieści\nEmigracja, tęsknota za domem i życie między dwiema kulturami to główne tematy powieści „Słownik języka angielskiego” Akviliny Cicėnaitė. Rozmową o książce litewskiej pisarki w Domu Literatury rozpoczynamy nowy cykl „Spotkania Wileńskie” . Spotkanie poprowadzi Aneta Lehmann.\nBohaterką powieści Akviliny Cicėnaitė jest Litwinka, która wraz z mężem Kanadyjczykiem przemierza samochodem Australię. W czasie podróży tworzy własny słownik, w którym zapisuje wspomnienia, doświadczenia i emocje. Wraca myślami do rodzinnego Wilna, zastanawia się nad tym, jak język…",
       "tags": [
         "spotkanie",
         "dorosli",
-        "mlodziez"
+        "mlodziez",
+        "accessibility:wheelchair:text"
       ],
       "end": null,
       "price": {
@@ -1553,7 +1595,7 @@
       },
       "languages": [],
       "accessibility": {
-        "wheelchair": null,
+        "wheelchair": false,
         "elevator": null,
         "accessibleToilet": null,
         "inductionLoop": null,
@@ -1590,7 +1632,7 @@
         "url": "https://gak.gda.pl/kalendarz-wydarzen/"
       },
       "url": "https://gak.gda.pl/dolacz-do-zdolnej-oruni/",
-      "fetchedAt": "2026-12-02T02:07:48+01:00",
+      "fetchedAt": "2026-12-02T04:40:51+01:00",
       "timeKnown": true,
       "description": "ZDolna Orunia Spotkania z pasją, rękodziełem i rozmową\nO projekcie\nZDolna Orunia to otwarte, międzypokoleniowe spotkania dla osób, które lubią tworzyć, rozmawiać i spędzać czas w serdecznej, kameralnej atmosferze. To przestrzeń dla rękodzieła, dziergania na drutach, szydełkowania, ale także dla zwykłego bycia razem przy kawie lub herbacie.\nProjekt „ZDolna Orunia” powstał, aby stworzyć okazję do spotkań, wymiany doświadczeń i wzajemnych inspiracji dla mieszkańców Oruni. Celem projektu jest także promocja Oruniaków z pasją oraz samej dzielnicy poprzez pokazywanie ciekawych osób i ich działań.\nPasje bez ograniczeń\nInteresują nas wszelkie zainteresowania. Nie ograniczamy się do zdolności…",
       "tags": [
