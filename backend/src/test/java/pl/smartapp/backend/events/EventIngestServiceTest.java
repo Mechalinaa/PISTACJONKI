@@ -52,8 +52,6 @@ class EventIngestServiceTest {
     EventRepository repository;
     @Autowired
     JsonMapper jsonMapper;
-    @Autowired
-    jakarta.persistence.EntityManager entityManager;
 
     @Test
     void invalidEventsAreRejectedWithoutStoppingTheRest() {
@@ -102,45 +100,6 @@ class EventIngestServiceTest {
         IngestResult result = ingestService.ingest(List.of(modified(VALID, "end", "2026-12-10T17:00:00+01:00")));
         assertThat(result.savedIds()).isEmpty();
         assertThat(result.rejected().getFirst().errors()).anySatisfy(e -> assertThat(e).contains("end"));
-    }
-
-    @Test
-    void openingHoursAreStoredAndReadBackFromDatabase() {
-        var withDays = withOpeningHours(modified(VALID, "id", "test-oh1", "category", "wystawa"),
-                "{\"from\": \"12:00\", \"to\": \"20:00\", \"days\": [\"mon\", \"fri\"], \"text\": \"pon. i pt. 12:00–20:00\"}");
-        var nullDays = withOpeningHours(modified(VALID, "id", "test-oh2", "category", "wystawa"),
-                "{\"from\": \"10:00\", \"to\": \"17:00\", \"days\": null, \"text\": \"godz. 10:00 - 17:00\"}");
-        IngestResult result = ingestService.ingest(List.of(withDays, nullDays, json(VALID)));
-        assertThat(result.savedIds()).containsExactly("test-oh1", "test-oh2", "test-1");
-        repository.flush();
-        entityManager.clear(); // czytamy z bazy (jsonb), nie z pamięci Hibernate
-
-        var first = queryService.getById("test-oh1").openingHours();
-        assertThat(first.from()).isEqualTo("12:00");
-        assertThat(first.to()).isEqualTo("20:00");
-        assertThat(first.days()).containsExactly("mon", "fri");
-        assertThat(first.text()).isEqualTo("pon. i pt. 12:00–20:00");
-        assertThat(queryService.getById("test-oh2").openingHours().days()).isNull();
-        assertThat(queryService.getById("test-1").openingHours()).isNull(); // brak pola = źródło nie podaje
-    }
-
-    @Test
-    void invalidOpeningHoursRejectTheEvent() {
-        IngestResult result = ingestService.ingest(List.of(
-                withOpeningHours(modified(VALID, "id", "test-oh3"), "{\"from\": \"10\", \"to\": \"17:00\"}"),
-                withOpeningHours(modified(VALID, "id", "test-oh4"), "{\"from\": \"18:00\", \"to\": \"10:00\"}"),
-                withOpeningHours(modified(VALID, "id", "test-oh5"),
-                        "{\"from\": \"10:00\", \"to\": \"17:00\", \"days\": [\"poniedziałek\"]}")));
-        assertThat(result.savedIds()).isEmpty();
-        assertThat(result.rejected()).hasSize(3)
-                .allSatisfy(r -> assertThat(r.errors()).anySatisfy(e -> assertThat(e).contains("openingHours")));
-    }
-
-    private JsonNode withOpeningHours(JsonNode base, String openingHours) {
-        var node = (tools.jackson.databind.node.ObjectNode) base;
-        node.set("openingHours", json(openingHours));
-        node.put("timeKnown", false);
-        return node;
     }
 
     private JsonNode json(String text) {

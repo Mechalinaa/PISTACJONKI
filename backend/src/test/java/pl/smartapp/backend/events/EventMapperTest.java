@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventDto.AccessibilityDto;
 import pl.smartapp.backend.events.dto.EventDto.AudienceDto;
-import pl.smartapp.backend.events.dto.EventDto.OpeningHoursDto;
 import pl.smartapp.backend.events.dto.EventDto.PriceDto;
 import pl.smartapp.backend.events.dto.EventDto.RawDto;
 import pl.smartapp.backend.events.dto.EventDto.SourceDto;
@@ -98,29 +97,6 @@ class EventMapperTest {
     }
 
     @Test
-    void openingHoursSurviveRoundTripWithDaysOrNullDays() {
-        OpeningHoursDto weekdays = new OpeningHoursDto("12:00", "20:00", List.of("mon", "tue", "wed", "thu", "fri"),
-                "Wystawa czynna: od poniedziałku do piątku, godz. 12:00–20:00");
-        Event entity = mapper.toEntity(withOpeningHours(minimalEvent(START), weekdays));
-        assertThat(entity.getOpeningHours()).isEqualTo(new OpeningHours("12:00", "20:00",
-                List.of("mon", "tue", "wed", "thu", "fri"), "Wystawa czynna: od poniedziałku do piątku, godz. 12:00–20:00"));
-        assertThat(mapper.toDto(entity).openingHours()).isEqualTo(weekdays);
-
-        // days: null = "źródło nie mówi, w które dni" - nie może zamienić się w [] ani w "codziennie".
-        OpeningHoursDto unknownDays = new OpeningHoursDto("10:00", "17:00", null, "godz. 10:00 - 17:00");
-        EventDto output = mapper.toDto(mapper.toEntity(withOpeningHours(minimalEvent(START), unknownDays)));
-        assertThat(output.openingHours()).isEqualTo(unknownDays);
-        assertThat(output.openingHours().days()).isNull();
-    }
-
-    @Test
-    void missingOpeningHoursStayNull() {
-        Event entity = mapper.toEntity(minimalEvent(START));
-        assertThat(entity.getOpeningHours()).isNull();
-        assertThat(mapper.toDto(entity).openingHours()).isNull();
-    }
-
-    @Test
     void returnsDatesInWarsawTimeZone() {
         // Ten sam moment zapisany w UTC wraca z offsetem Polski: +01:00 zimą, +02:00 latem.
         EventDto winter = mapper.toDto(mapper.toEntity(minimalEvent(OffsetDateTime.parse("2026-12-01T17:00:00Z"))));
@@ -147,7 +123,7 @@ class EventMapperTest {
                 new SourceDto("Źródło testowe", "https://example.com"),
                 "https://example.com/event/1",
                 OffsetDateTime.parse("2026-12-01T08:00:00+01:00"),
-                null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 
     /** Kopia wydarzenia z wypełnionymi polami v2/v3. */
@@ -161,15 +137,6 @@ class EventMapperTest {
                 e.registrationRequired(), e.source(), e.url(), e.fetchedAt(),
                 false, "test-seria", new RawDto("04 marzec - 16 grudzień", "18:00-20:00"),
                 "warsztat", "GAK Projektornia", "https://example.com/img.jpg", false,
-                "https://example.com/zapisy", null);
-    }
-
-    /** Kopia wydarzenia z godzinami otwarcia (v4). */
-    private static EventDto withOpeningHours(EventDto e, OpeningHoursDto openingHours) {
-        return new EventDto(
-                e.id(), e.title(), e.description(), "wystawa", e.tags(), e.start(), e.end(),
-                e.venue(), e.price(), e.indoor(), e.audience(), e.languages(), e.accessibility(),
-                e.registrationRequired(), e.source(), e.url(), e.fetchedAt(),
-                false, null, null, null, null, null, null, null, openingHours);
+                "https://example.com/zapisy");
     }
 }

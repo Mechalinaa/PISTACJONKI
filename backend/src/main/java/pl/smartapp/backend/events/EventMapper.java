@@ -5,7 +5,6 @@ import org.springframework.stereotype.Component;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventDto.AccessibilityDto;
 import pl.smartapp.backend.events.dto.EventDto.AudienceDto;
-import pl.smartapp.backend.events.dto.EventDto.OpeningHoursDto;
 import pl.smartapp.backend.events.dto.EventDto.PriceDto;
 import pl.smartapp.backend.events.dto.EventDto.RawDto;
 import pl.smartapp.backend.events.dto.EventDto.SourceDto;
@@ -74,9 +73,6 @@ class EventMapper {
         event.setImageUrl(dto.imageUrl());
         event.setIsOnline(dto.isOnline());
         event.setBookingUrl(dto.bookingUrl());
-        OpeningHoursDto oh = dto.openingHours();
-        event.setOpeningHours(oh == null ? null
-                : new OpeningHours(oh.from(), oh.to(), oh.days() == null ? null : List.copyOf(oh.days()), oh.text()));
         return event;
     }
 
@@ -118,8 +114,7 @@ class EventMapper {
                 event.getOrganizer(),
                 event.getImageUrl(),
                 event.getIsOnline(),
-                event.getBookingUrl(),
-                toDto(event.getOpeningHours())
+                event.getBookingUrl()
         );
     }
 
@@ -133,12 +128,6 @@ class EventMapper {
         }
         String[] groups = a.groups() == null ? NO_GROUPS : a.groups().toArray(String[]::new);
         return new Audience(a.ageMin(), a.familyFriendly(), a.seniorFriendly(), groups);
-    }
-
-    /** days null zostaje null ("źródło nie mówi, w które dni"), nie []. */
-    private static OpeningHoursDto toDto(OpeningHours oh) {
-        return oh == null ? null
-                : new OpeningHoursDto(oh.from(), oh.to(), oh.days() == null ? null : List.copyOf(oh.days()), oh.text());
     }
 
     /** "gak-1234" -> "gak". */

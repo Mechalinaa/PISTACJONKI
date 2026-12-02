@@ -28,7 +28,6 @@ import java.util.List;
  *  - brak timeKnown = dane v1 z prawdziwymi godzinami -> mapper zapisuje true,
  *  - brak audience.groups -> [] (w schemacie [] znaczy "źródło nie podaje").
  * Na wyjściu (GET) te pola zawsze mają wartość: timeKnown true/false, groups tablica.
- * openingHours (v4) jest addytywne: brak pola = null = źródło nie podaje godzin otwarcia.
  */
 public record EventDto(
         @NotBlank String id,
@@ -56,9 +55,7 @@ public record EventDto(
         String organizer,
         String imageUrl,
         Boolean isOnline,
-        String bookingUrl,
-        // ---- v4 ----
-        @Valid OpeningHoursDto openingHours
+        String bookingUrl
 ) {
 
     public record VenueDto(
@@ -97,25 +94,6 @@ public record EventDto(
             String raw
     ) {
     }
-
-    /**
-     * Godziny otwarcia wystawy podane przez źródło (EVENT_SCHEMA.md v4). Tylko przy timeKnown=false - to NIE jest
-     * godzina startu. null (całe pole) = źródło nie podaje godzin otwarcia.
-     *
-     * @param from/to "HH:mm" (to może być "24:00")
-     * @param days    kody mon..sun albo null = źródło nie mówi, w które dni (nie "codziennie")
-     * @param text    oryginalny fragment strony
-     */
-    public record OpeningHoursDto(
-            @NotNull @Pattern(regexp = OPENING_TIME, message = "musi mieć postać HH:mm") String from,
-            @NotNull @Pattern(regexp = OPENING_TIME, message = "musi mieć postać HH:mm") String to,
-            List<@NotNull @Pattern(regexp = "mon|tue|wed|thu|fri|sat|sun", message = "musi być kodem dnia: mon..sun") String> days,
-            String text
-    ) {
-    }
-
-    /** Godzina otwarcia: 00:00-23:59 albo 24:00 (koniec dnia). */
-    static final String OPENING_TIME = "([01]\\d|2[0-3]):[0-5]\\d|24:00";
 
     /** Oryginalny tekst daty i godziny ze źródła. */
     public record RawDto(

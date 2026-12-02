@@ -109,12 +109,6 @@ public class Event {
     @JdbcTypeCode(SqlTypes.JSON) // jsonb <-> record RawText (oryginalny tekst daty/godziny ze źródła)
     private RawText raw;
 
-    // ---- Godziny otwarcia wystawy (EVENT_SCHEMA.md v4, migracja V7) ----
-
-    /** null = źródło nie podaje godzin otwarcia. Tylko przy timeKnown = false (wystawa trwająca wiele dni). */
-    @JdbcTypeCode(SqlTypes.JSON)
-    private OpeningHours openingHours;
-
     // ---- Duplikaty (migracja V6) ----
 
     /**

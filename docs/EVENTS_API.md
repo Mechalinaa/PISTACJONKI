@@ -22,7 +22,6 @@ Wszystkie endpointy wydarzeń są publiczne (bez logowania).
   `price.isFree: null` to „nie wiadomo, czy darmowe”, a nie „płatne”. `indoor: null` to „nie wiadomo”, a nie „na zewnątrz”.
   UI pokazuje „brak danych”, agent mówi „źródło tego nie podaje”.
 - **`timeKnown: false`** = źródło podaje tylko datę. Godzina w `start` (00:00) **nie jest** godziną rozpoczęcia – nie pokazuj jej i nie planuj wg niej. Oryginalny tekst jest w `raw.dateText` / `raw.timeText`.
-- **`openingHours`** (od EVENT_SCHEMA v4, pole addytywne) = godziny otwarcia wystawy ze źródła: `{"from": "10:00", "to": "17:00", "days": ["tue", …] | null, "text": "<oryginał>"}`. Występuje przy `timeKnown: false` (wystawa trwająca wiele dni) i **nie jest** godziną startu. `days: null` = źródło nie mówi, w które dni jest otwarte (nie „codziennie”) – pokaż „godziny wg źródła, sprawdź, czy tego dnia otwarte”. `openingHours: null` = źródło nie podaje godzin otwarcia. Planner używa go do wizyty o elastycznej porze ([PLANS_API.md §4](PLANS_API.md#4-jak-układamy-plan)).
 - **`languages: []`** = źródło nie podaje języka (nie „bez języka”).
 - **Każdy wynik ma pole `fallback`.** Jeśli `true`, to **nie** są wydarzenia z dat, o które pytano – patrz [§3](#3-zastępstwo-fallback--gdy-w-podanych-datach-nic-nie-ma).
 - **Wyszukiwanie zwraca każde wydarzenie raz.** To samo wydarzenie bywa opublikowane kilka razy (GAK na swojej stronie i trojmiasto.pl, albo trojmiasto pod dwoma ogłoszeniami). Backend po każdym imporcie oznacza kopie i `GET /api/events` pokazuje tylko wydarzenie główne – ze źródła pierwotnego (GAK przed trojmiasto.pl), a przy remisie z pełniejszymi danymi. Kopie dalej działają pod `GET /api/events/{id}` (patrz [§5](#5-get-apieventsid)). Ten sam tytuł w innym miejscu albo o innej godzinie to **osobne** wydarzenie (np. ten sam film w dwóch kinach).
@@ -70,7 +69,6 @@ Tablica. Każdy element to **wydarzenie dokładnie wg EVENT_SCHEMA.md** plus dwa
     "start": "2026-12-01T20:00:00+01:00",
     "end": "2026-12-01T23:00:00+01:00",
     "timeKnown": true,
-    "openingHours": null,
     "venue": { "name": "Klub studencki we Wrzeszczu", "address": "Wrzeszcz, Gdańsk", "district": "Wrzeszcz", "lat": 54.38, "lng": 18.606 },
     "price": { "min": 0, "max": 0, "currency": "PLN", "isFree": true, "raw": "wejście bezpłatne" },
     "...": "pozostałe pola z EVENT_SCHEMA.md",
