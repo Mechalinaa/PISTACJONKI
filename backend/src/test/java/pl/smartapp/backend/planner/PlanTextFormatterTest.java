@@ -41,7 +41,7 @@ class PlanTextFormatterTest {
                 new VenueInfo("Biblioteka Oruńska", "ul. Gościnna 7, Gdańsk", "Orunia", 54.33, 18.62),
                 new PriceInfo(price, null, null, price.equals("bezpłatne") ? true : null, null),
                 true, null, "https://example.com/" + id, null, "bezpłatne; 1,2 km od startu (w linii prostej)",
-                List.of("dostęp dla wózków: brak danych w źródle, warto zadzwonić do organizatora"));
+                List.of("dostęp dla wózków: brak danych w źródle, warto zadzwonić do organizatora"), null);
     }
 
     private static TravelItem travel(String from, String to, Mode mode, int minutes) {
@@ -150,7 +150,7 @@ class PlanTextFormatterTest {
     void timesAreShownInWarsawEvenForUtcOffsets() {
         EventItem utc = new EventItem(OffsetDateTime.parse("2026-12-01T13:00:00Z"), OffsetDateTime.parse("2026-12-01T14:00:00Z"),
                 "e1", "Koncert", "muzyka", false, false, null, null, null, new PriceInfo("30 zł", BigDecimal.TEN, null, false, null),
-                null, null, "https://example.com/e1", null, null, List.of());
+                null, null, "https://example.com/e1", null, null, List.of(), null);
         String sms = formatter.sms(plan(List.of(utc), NO_PLAN_B, null));
 
         assertThat(sms).contains("14:00–15:00 Koncert (30 zł)");

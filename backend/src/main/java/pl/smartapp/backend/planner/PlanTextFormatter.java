@@ -204,7 +204,9 @@ final class PlanTextFormatter {
 
     private void printEvent(List<String> out, int number, EventItem e, AccessibilityDto accessibility) {
         out.add(number + ". " + timeRange(e) + "  " + e.title());
-        if (e.flexible()) {
+        if (e.openingHours() != null) {
+            out.add("   (proponowana wizyta w godzinach otwarcia wg źródła – czas wizyty to szacunek)");
+        } else if (e.flexible()) {
             out.add("   (proponowana wizyta – wydarzenie trwa dłużej, czas wizyty to szacunek)");
         } else if (e.endEstimated()) {
             out.add("   (źródło nie podaje godziny zakończenia – koniec to szacunek)");

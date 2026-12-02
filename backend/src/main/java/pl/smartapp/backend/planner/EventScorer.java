@@ -119,6 +119,7 @@ final class EventScorer {
      *                                   przy family) - albo osoba o nic nie prosiła; DayPlanner daje wtedy pełną premię
      * @param keyMatch                   trafia w wyraźną preferencję osoby: język z lang albo grupę z audience -
      *                                   DayPlanner woli plan, który ma choć jedno takie wydarzenie
+     * @param opening                    godziny otwarcia wystawy w dniu planu (openingHours) albo null - zwykłe wydarzenie
      * @param mismatch                   wg źródła skierowane do innej grupy (dzieci w planie dorosłego, dorośli w planie
      *                                   z dziećmi, g/Głusi bez potrzeby PJM, 18+/noc/klub w planie seniora) - DayPlanner
      *                                   bierze je tylko wtedy, gdy bez nich plan byłby pusty
@@ -141,7 +142,8 @@ final class EventScorer {
             boolean mismatch,
             List<String> why,
             List<String> warnings,
-            Set<String> titleWords
+            Set<String> titleWords,
+            OpeningWindow opening
     ) implements Evaluation {
 
         String id() {
@@ -169,8 +171,11 @@ final class EventScorer {
         if (params.excludedIds().contains(event.id())) {
             return new Rejected(event, "excluded");
         }
-        if (Boolean.FALSE.equals(event.timeKnown())) {
-            return new Rejected(event, "unknownTime"); // godzina 00:00 jest sztuczna - nigdy do harmonogramu
+        // Godzina 00:00 przy timeKnown=false jest sztuczna - nigdy do harmonogramu. Wyjątek: wystawa z godzinami
+        // otwarcia ze źródła (openingHours) - wizyta o elastycznej porze w tych godzinach.
+        boolean dateOnly = Boolean.FALSE.equals(event.timeKnown());
+        if (dateOnly && OpeningWindow.hours(event) == null) {
+            return new Rejected(event, "unknownTime");
         }
         if (Boolean.TRUE.equals(event.isOnline())) {
             return new Rejected(event, "online");
@@ -182,12 +187,20 @@ final class EventScorer {
         double lng = event.venue().lng();
 
         // ---- czas ----
-        ZonedDateTime start = event.start().atZoneSameInstant(params.zone());
+        OpeningWindow opening = null;
+        if (dateOnly) {
+            opening = OpeningWindow.find(event, params);
+            if (opening == null) {
+                return new Rejected(event, "outsideWindow"); // nieczynne w dniu planu albo w godzinach okna
+            }
+        }
+        ZonedDateTime start = opening != null ? opening.open() : event.start().atZoneSameInstant(params.zone());
         // Koniec nie po starcie (błąd w źródle) traktujemy jak brak końca - nie układamy slotów o ujemnej długości.
-        boolean endEstimated = event.end() == null || !event.end().isAfter(event.start());
-        ZonedDateTime end = endEstimated ? start.plusMinutes(defaultDuration(event)) : event.end().atZoneSameInstant(params.zone());
-        boolean flexible = !endEstimated && (Duration.between(start, end).compareTo(FLEXIBLE_FROM) >= 0
-                || (!start.isAfter(params.from()) && !end.isBefore(params.to())));
+        boolean endEstimated = opening == null && (event.end() == null || !event.end().isAfter(event.start()));
+        ZonedDateTime end = opening != null ? opening.close()
+                : endEstimated ? start.plusMinutes(defaultDuration(event)) : event.end().atZoneSameInstant(params.zone());
+        boolean flexible = opening != null || (!endEstimated && (Duration.between(start, end).compareTo(FLEXIBLE_FROM) >= 0
+                || (!start.isAfter(params.from()) && !end.isBefore(params.to()))));
         ZonedDateTime availableFrom = start;
         ZonedDateTime availableTo = end;
         int duration = (int) Duration.between(start, end).toMinutes();
@@ -373,7 +386,14 @@ final class EventScorer {
             score += END_ESTIMATED;
             warnings.add("źródło nie podaje godziny zakończenia – przyjęto ok. " + duration + " min (szacunek)");
         }
-        if (flexible) {
+        if (opening != null) {
+            score += FLEXIBLE;
+            warnings.add("godziny otwarcia wg źródła: " + opening.hoursText() + "; czas wizyty przyjęto ok. "
+                    + duration + " min (szacunek)");
+            if (!opening.daysKnown()) {
+                warnings.add(WARN_OPENING_DAYS_UNKNOWN);
+            }
+        } else if (flexible) {
             score += FLEXIBLE;
             warnings.add("trwa " + PlanTexts.hour(start) + "–" + PlanTexts.hour(end)
                     + (start.toLocalDate().equals(end.toLocalDate()) ? "" : " (kilka dni)")
@@ -383,7 +403,7 @@ final class EventScorer {
         String seriesKey = event.seriesId() == null || event.seriesId().isBlank() ? "id:" + event.id() : "series:" + event.seriesId();
         return new Candidate(event, Math.max(MIN_SCORE, score), availableFrom, availableTo, duration, flexible,
                 endEstimated, lat, lng, distanceKm, cost, seriesKey, matched && !mismatch, audienceMatch || languageMatch, mismatch,
-                List.copyOf(why), List.copyOf(warnings), SameEvent.titleWords(event.title()));
+                List.copyOf(why), List.copyOf(warnings), SameEvent.titleWords(event.title()), opening);
     }
 
     // ---------------------------------------------------------------- pomocnicze
@@ -484,6 +504,7 @@ final class EventScorer {
     }
 
     static final int ADULT_AGE = 18;
+    static final String WARN_OPENING_DAYS_UNKNOWN = "godziny wg źródła – sprawdź, czy tego dnia otwarte";
     static final String WARN_ADULTS_ONLY = "wg źródła dla dorosłych – mniej pasuje do planu z dziećmi";
 
     /**

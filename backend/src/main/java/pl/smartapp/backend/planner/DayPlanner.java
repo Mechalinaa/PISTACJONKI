@@ -22,6 +22,8 @@ import pl.smartapp.backend.weather.WeatherInfo;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -364,12 +366,17 @@ public final class DayPlanner {
                 p == null ? null : p.min(), p == null ? null : p.max(), p == null ? null : p.isFree(), p == null ? null : p.raw());
         VenueInfo venue = new VenueInfo(e.venue().name(), e.venue().address(), e.venue().district(),
                 e.venue().lat(), e.venue().lng());
+        // Wystawa z godzinami otwarcia: eventStart/eventEnd = godziny otwarcia tego dnia (ze źródła), a nie sztuczne
+        // 00:00 początku wystawy; pełne openingHours (z text i days) w osobnym polu.
+        ZoneId zone = slot.start().getZone();
+        OffsetDateTime eventStart = c.opening() != null ? c.opening().open().toOffsetDateTime()
+                : e.start().atZoneSameInstant(zone).toOffsetDateTime();
+        OffsetDateTime eventEnd = c.opening() != null ? c.opening().close().toOffsetDateTime()
+                : e.end() == null ? null : e.end().atZoneSameInstant(zone).toOffsetDateTime();
         return new EventItem(slot.start().toOffsetDateTime(), slot.end().toOffsetDateTime(), e.id(), e.title(),
-                e.category(), c.endEstimated(), c.flexible(),
-                e.start().atZoneSameInstant(slot.start().getZone()).toOffsetDateTime(),
-                e.end() == null ? null : e.end().atZoneSameInstant(slot.start().getZone()).toOffsetDateTime(),
+                e.category(), c.endEstimated(), c.flexible(), eventStart, eventEnd,
                 venue, price, e.indoor(), e.registrationRequired(), e.url(), e.bookingUrl(),
-                why(c), c.warnings());
+                why(c), c.warnings(), c.opening() == null ? null : e.openingHours());
     }
 
     static String why(Candidate c) {

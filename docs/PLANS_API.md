@@ -24,7 +24,7 @@ Planer odpowiada na pytanie „mam trochę czasu – co mogę dziś zrobić w Gd
 
 - **Tylko prawdziwe dane.** Każde wydarzenie w planie pochodzi z bazy i ma `url` (link do źródła). Planer nie wymyśla wydarzeń, cen, godzin, udogodnień ani lokali (przerwa na posiłek to tylko czas, bez wskazania miejsca).
 - **`null` = źródło nie podaje.** Pokazujemy „brak danych”, nigdy „nie” ani „0 zł”. Braki danych **obniżają ocenę i dodają ostrzeżenie** (`warnings`); wydarzenie odpada tylko wtedy, gdy dane **wprost** kłócą się z wymaganiem (np. `accessibility.wheelchair: false` przy `needs: ["wheelchair"]`).
-- **Szacunki są oznaczone.** Dojazd (`travel`, zawsze `estimated: true`), koniec wydarzenia, którego źródło nie podaje (`endEstimated: true`), i czas wizyty na wystawie trwającej cały dzień (`flexible: true`) to szacunki. Pole `note` w odpowiedzi o tym przypomina.
+- **Szacunki są oznaczone.** Dojazd (`travel`, zawsze `estimated: true`), koniec wydarzenia, którego źródło nie podaje (`endEstimated: true`), i czas wizyty na wystawie trwającej cały dzień albo w godzinach otwarcia (`flexible: true`, w `warnings` „czas wizyty przyjęto ok. 75 min (szacunek)”) to szacunki. Pole `note` w odpowiedzi o tym przypomina.
 - **Bezstanowo.** Nic nie zapisujemy. Odpowiedź zawiera znormalizowane żądanie (`request`); zmiana planu = wysłanie go ponownie ze zmianą (albo `POST /api/plans/adjust` z poleceniem).
 - **Bez logowania.** Oba endpointy są publiczne. Daty w strefie `Europe/Warsaw` z offsetem (`2026-12-01T14:00:00+01:00`).
 
@@ -85,9 +85,10 @@ Przykład (pani Krystyna, Orunia, chodzi o lasce, do 20 zł):
 |---|---|
 | `start`, `end` | Czas pobytu w planie. Dla zwykłego wydarzenia = godziny ze źródła (z szacowanym końcem, gdy `endEstimated`). |
 | `eventId`, `title`, `category` | Z bazy. Szczegóły: `GET /api/events/{eventId}`. |
-| `eventStart`, `eventEnd` | Godziny wydarzenia **ze źródła**; `eventEnd: null` = źródło nie podaje końca. |
+| `eventStart`, `eventEnd` | Godziny wydarzenia **ze źródła**; `eventEnd: null` = źródło nie podaje końca. Przy `openingHours` – godziny otwarcia w dniu planu. |
 | `endEstimated` | `true` = koniec przyjęty z tabeli długości ([§4](#4-jak-układamy-plan)) – pokaż „ok.”. |
-| `flexible` | `true` = wydarzenie trwa dłużej (np. wystawa 10–18); `start`/`end` to proponowana wizyta 60–75 min. |
+| `flexible` | `true` = wydarzenie trwa dłużej (np. wystawa 10–18) albo to wystawa z godzinami otwarcia; `start`/`end` to proponowana wizyta 60–75 min (szacunek). |
+| `openingHours` | **Pole addytywne.** Godziny otwarcia wystawy ze źródła `{from, to, days, text}` ([EVENTS_API.md](EVENTS_API.md#1-najważniejsze-zasady)), gdy wizyta jest w nich ułożona; wtedy `eventStart`/`eventEnd` = godziny otwarcia **tego dnia**. `null` = zwykłe wydarzenie. |
 | `venue` | `{name, address, district, lat, lng}` jak w źródle. |
 | `price` | `{text, min, max, isFree, raw}`; `text`: `bezpłatne` / `30 zł` / `20–30 zł` / `do 45 zł` / `płatne, brak danych o cenie` / `brak danych o cenie`. |
 | `indoor`, `registrationRequired` | Jak w źródle (`null` = brak danych). |
@@ -176,10 +177,10 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 | Powód | Kiedy |
 |---|---|
 | `excluded` | id jest w `excludeEventIds` |
-| `unknownTime` | `timeKnown: false` – źródło podaje tylko datę; takie wydarzenie **nigdy** nie trafia do harmonogramu |
+| `unknownTime` | `timeKnown: false` bez `openingHours` – źródło podaje tylko datę; takie wydarzenie **nigdy** nie trafia do harmonogramu |
 | `online` | `isOnline: true` |
 | `noCoordinates` | brak `venue.lat/lng` – nie da się policzyć dojazdu |
-| `outsideWindow` | zaczyna się przed `from` albo kończy (także szacunkowo) po `to`; nie dotyczy elastycznych |
+| `outsideWindow` | zaczyna się przed `from` albo kończy (także szacunkowo) po `to`; nie dotyczy elastycznych. Wystawa z `openingHours`: nieczynna w dniu planu (poza okresem wystawy albo dzień tygodnia spoza `days`) albo w oknie zostaje < 30 min jej godzin otwarcia |
 | `tooFar` | dalej niż `maxDistanceKm` od startu (linia prosta) |
 | `overBudget` | cena ponad budżet (przy `budget: 0` – wszystko, co nie jest potwierdzone jako darmowe, a jest płatne) |
 | `unknownPrice` | podano budżet, a źródło nie podaje ceny |
@@ -189,6 +190,8 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 **Długość wydarzenia bez `end`** (zawsze `endEstimated: true`): film, muzyka, teatr, taniec – 120 min; spotkanie, warsztaty, nauka, literatura, spacer, inne – 90 min; sport, wystawa – 60 min.
 
 **Elastyczne sloty:** wydarzenie ze znanym końcem, które trwa ≥ 4 h albo obejmuje całe okno (wystawa 10–18), to wizyta 75 min (wystawa) lub 60 min, wstawiana w dowolną lukę (`flexible: true`).
+
+**Wystawy z godzinami otwarcia (`openingHours`, EVENT_SCHEMA v4):** wystawa ma `timeKnown: false` (start/end = cały okres), ale gdy źródło podaje godziny otwarcia, planner układa **wizytę o elastycznej porze** w oknie `from`–`to` tego dnia (część wspólna z oknem planu). Warunki: dzień planu mieści się w okresie wystawy i – gdy źródło podaje `days` – jest na tej liście (`mon`…`sun`). Wizyta trwa 75 min (wystawa) albo 60 min – **szacunek**, w `warnings`: „godziny otwarcia wg źródła: 10:00–17:00; czas wizyty przyjęto ok. 75 min (szacunek)”. Przy `days: null` dodatkowo „godziny wg źródła – sprawdź, czy tego dnia otwarte”. Element ma `flexible: true`, `openingHours` ze źródła, a `eventStart`/`eventEnd` = godziny otwarcia tego dnia. Ocena jak dla slotu elastycznego (−1).
 
 **Harmonogram:**
 - bez nakładania się: koniec poprzedniego + dojazd + **bufor 10 min** (15 min przy `wheelchair`, `stroller`, `slowWalk`) ≤ start następnego; ten sam bufor przed pierwszym wydarzeniem, gdy jest start;
@@ -224,7 +227,8 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 - główny plan woli wydarzenia pod dachem (punkty wyżej), a plenerowe mają ostrzeżenie „na zewnątrz (wg źródła), a prognoza zapowiada opady”;
 - `planB.rainVariant` = pełny plan tylko z `indoor: true` (`indoorConfirmed: true`). Gdy takich nie ma – plan z wydarzeń **niepotwierdzonych jako plenerowe** (`indoor: null`), `indoorConfirmed: false` i ostrzeżenie „brak danych, czy pod dachem” przy każdym;
 - `rainVariant: null`, gdy plan już jest w całości pod dachem;
-- zamienniki pomijają wydarzenia potwierdzone jako plenerowe.
+- zamienniki pomijają wydarzenia potwierdzone jako plenerowe;
+- wystawy z `openingHours` i `indoor: true` są dobrymi zamiennikami i składnikami wariantu na deszcz: wizytę da się przesunąć w dowolne miejsce ich godzin otwarcia.
 
 **`indoorOnly: true`** (polecenie „pod dachem”) działa tak samo: najpierw tylko `indoor: true`; gdy nic się nie mieści – wydarzenia nie oznaczone jako plenerowe, a `message` mówi to wprost.
 

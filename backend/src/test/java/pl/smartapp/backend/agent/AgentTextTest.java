@@ -90,6 +90,8 @@ class AgentTextTest {
             "późnym wieczorem (wg godzin ze źródła) – mniej pasuje do planu dla seniorów|late in the evening (by the times given in the source) – less suitable for a plan for seniors",
             "wieczorna impreza taneczna (wg źródła) – mniej pasuje do planu dla seniorów|evening dance party (according to the source) – less suitable for a plan for seniors",
             "wg źródła dla dorosłych – mniej pasuje do planu z dziećmi|for adults according to the source – less suitable for a plan with children",
+            "godziny otwarcia wg źródła: 10:00–17:00; czas wizyty przyjęto ok. 75 min (szacunek)|opening hours according to the source: 10:00–17:00; visit time assumed about 75 min (estimate)",
+            "godziny wg źródła – sprawdź, czy tego dnia otwarte|hours according to the source – check whether it is open that day",
             "tłumaczenie PJM: brak danych w źródle, warto zadzwonić do organizatora|Polish Sign Language interpreting: no data in the source, worth calling the organiser"})
     void plannerWarningsAreTranslated(String pl, String en) {
         List<AgentText> warnings = java.util.Arrays.stream(AgentText.values()).filter(k -> k.name().startsWith("WARN_")).toList();

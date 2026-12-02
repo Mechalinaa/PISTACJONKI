@@ -2,6 +2,7 @@ package pl.smartapp.backend.planner;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.planner.TravelEstimator.Mode;
 
 import java.math.BigDecimal;
@@ -32,6 +33,8 @@ public sealed interface PlanItem {
      * @param flexible     true = wydarzenie trwa dłużej (np. wystawa 10-18); start/end to proponowana wizyta (szacunek)
      * @param why          jedno zdanie: dlaczego to wydarzenie
      * @param warnings     braki danych i rzeczy do sprawdzenia ("dostęp dla wózków: brak danych w źródle...")
+     * @param openingHours godziny otwarcia wystawy ze źródła, gdy wizyta jest w nich ułożona (flexible = true,
+     *                     eventStart/eventEnd = godziny otwarcia tego dnia); null = zwykłe wydarzenie
      */
     record EventItem(
             OffsetDateTime start,
@@ -50,7 +53,8 @@ public sealed interface PlanItem {
             String url,
             String bookingUrl,
             String why,
-            List<String> warnings
+            List<String> warnings,
+            EventDto.OpeningHoursDto openingHours
     ) implements PlanItem {
     }
 
