@@ -811,3 +811,25 @@
     gap: 5px;
   }
 }
+
+/* Logowanie / rejestracja: powitanie wyśrodkowane, nagłówek w jednej linii, opis tuż pod nim */
+.welcome-section.auth-welcome {
+  justify-content: center;
+  text-align: center;
+}
+
+.welcome-section.auth-welcome h1 {
+  white-space: nowrap;
+  margin-bottom: 6px;
+}
+
+.welcome-section.auth-welcome p {
+  max-width: none;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .welcome-section.auth-welcome h1 {
+    white-space: normal;
+  }
+}
