@@ -29,7 +29,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #b9c3b8;
+  border: 1px solid #C9B8A0;
   border-radius: 12px;
   background: white;
   color: var(--text);
@@ -62,7 +62,7 @@
   place-items: center;
   min-height: 48px;
   padding: 0 6px;
-  border: 2px solid #b9c3b8;
+  border: 2px solid #C9B8A0;
   border-radius: 12px;
   background: white;
   font-size: 15px;
@@ -92,7 +92,7 @@
 
 .a11y-segmented label:has(input:focus-visible),
 .a11y-toggle:has(input:focus-visible) {
-  outline: 3px solid var(--focus-color, #1f5fbf);
+  outline: 3px solid var(--focus-color, #861B12);
   outline-offset: 2px;
 }
 
@@ -113,7 +113,7 @@
   gap: 14px;
   min-height: 52px;
   padding: 6px 14px;
-  border: 1px solid #c9d1c8;
+  border: 1px solid #D8CCBA;
   border-radius: 12px;
   background: white;
   font-size: 16px;
@@ -136,7 +136,7 @@
   flex-shrink: 0;
   width: 50px;
   height: 28px;
-  border: 2px solid #5f6a60;
+  border: 2px solid #60666E;
   border-radius: 999px;
   background: white;
 }
@@ -149,7 +149,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #5f6a60;
+  background: #60666E;
   transition: transform 0.15s;
 }
 
@@ -169,7 +169,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  border: 1px solid #b9c3b8;
+  border: 1px solid #C9B8A0;
   border-radius: 12px;
   background: white;
   color: var(--text);
@@ -180,14 +180,14 @@
 }
 
 .a11y-reset:disabled {
-  color: #6b736c;
+  color: #60666E;
   cursor: default;
 }
 
 /* ---------- ZAWSZE WŁĄCZONE ---------- */
 
 :root {
-  --focus-color: #1f5fbf;
+  --focus-color: #861B12;
 }
 
 /* Tekst tylko dla czytników ekranu */
@@ -211,7 +211,7 @@
   z-index: 100;
   padding: 12px 18px;
   border-radius: 10px;
-  background: var(--green-dark, #2c4a31);
+  background: var(--green-dark, #6E140D);
   color: white;
   font-weight: 700;
   text-decoration: none;
@@ -247,11 +247,12 @@ html[data-text-size='largest'] #root {
 
 html[data-high-contrast] .app {
   --text: #000000;
-  --muted: #2b302c;
-  --border: #5c665d;
-  --green: #234228;
-  --green-dark: #1b3520;
-  --green-light: #e6eee5;
+  --muted: #292326;
+  --border: #60666E;
+  --green: #861B12;
+  --green-dark: #6E140D;
+  --green-light: #F6E6E4;
+  --gold: #861B12;
   --bg: #ffffff;
   color: #000;
   background: #fff;
@@ -261,7 +262,7 @@ html[data-high-contrast] .app input,
 html[data-high-contrast] .app select,
 html[data-high-contrast] .app textarea,
 html[data-high-contrast] .app button:not(:disabled) {
-  border-color: #3b443c;
+  border-color: #292326;
 }
 
 html[data-high-contrast] .app p,
@@ -312,7 +313,7 @@ html[data-underline-links] .app a {
 html[data-strong-focus] :focus-visible,
 html[data-strong-focus] .search-chip:has(input:focus-visible),
 html[data-strong-focus] .a11y-toggle:has(input:focus-visible) {
-  outline: 4px solid #0b3d91 !important;
+  outline: 4px solid #861B12 !important;
   outline-offset: 3px !important;
-  box-shadow: 0 0 0 8px #ffd23f !important;
+  box-shadow: 0 0 0 8px #D1AA32 !important;
 }

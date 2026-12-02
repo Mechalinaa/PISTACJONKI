@@ -22,7 +22,7 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(79, 112, 85, 0.3);
+  box-shadow: 0 10px 28px rgba(183, 1, 1, 0.3);
   transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
@@ -35,7 +35,7 @@
 .voice-icon-button:focus-visible,
 .voice-round-button:focus-visible,
 .voice-end-button:focus-visible {
-  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline: 3px solid rgba(209, 170, 50, 0.35);
   outline-offset: 2px;
 }
 
@@ -52,13 +52,13 @@
   z-index: 40;
   max-width: 280px;
   margin: 0;
-  background: #fbefee;
-  color: #9a4a45;
+  background: #F8E9E7;
+  color: #B70101;
   border-radius: 12px;
   padding: 10px 13px;
   font-size: 14px;
   line-height: 1.5;
-  box-shadow: 0 8px 24px rgba(20, 35, 22, 0.12);
+  box-shadow: 0 8px 24px rgba(41, 35, 38, 0.12);
 }
 
 .voice-fab.live {
@@ -66,8 +66,8 @@
 }
 
 @keyframes voice-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(102, 134, 108, 0.45), 0 10px 28px rgba(79, 112, 85, 0.3); }
-  100% { box-shadow: 0 0 0 16px rgba(102, 134, 108, 0), 0 10px 28px rgba(79, 112, 85, 0.3); }
+  0% { box-shadow: 0 0 0 0 rgba(209, 170, 50, 0.45), 0 10px 28px rgba(183, 1, 1, 0.3); }
+  100% { box-shadow: 0 0 0 16px rgba(209, 170, 50, 0), 0 10px 28px rgba(183, 1, 1, 0.3); }
 }
 
 /* ---------- PANEL ---------- */
@@ -107,7 +107,7 @@
 }
 
 .voice-status.error .voice-status-dot {
-  background: #c0605a;
+  background: #B70101;
 }
 
 .voice-status.disconnected .voice-status-dot {
@@ -145,7 +145,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #c9cfc9;
+  background: #D8CCBA;
 }
 
 .voice-status.listening .voice-status-dot,
@@ -156,7 +156,7 @@
 .voice-status.requesting-mic .voice-status-dot,
 .voice-status.preparing .voice-status-dot,
 .voice-status.connecting .voice-status-dot {
-  background: #d3a54a;
+  background: #D1AA32;
 }
 
 .voice-icon-button {
@@ -215,7 +215,7 @@
   background: white;
   color: var(--green-dark);
   border: 2px solid var(--green-light);
-  box-shadow: 0 8px 24px rgba(79, 112, 85, 0.15);
+  box-shadow: 0 8px 24px rgba(183, 1, 1, 0.15);
 }
 
 .voice-orb.listening .voice-orb-core,
@@ -274,7 +274,7 @@
 .voice-round-button:hover:not(:disabled),
 .voice-round-button.active {
   background: var(--green-light);
-  border-color: #c8d8c8;
+  border-color: #AA8F61;
 }
 
 .voice-round-button:disabled {
@@ -289,8 +289,8 @@
   border: none;
   border-radius: 999px;
   padding: 13px 20px;
-  background: #fbefee;
-  color: #9a4a45;
+  background: #F8E9E7;
+  color: #B70101;
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -299,7 +299,7 @@
 }
 
 .voice-end-button:hover {
-  background: #f6dfdd;
+  background: #F3D9D5;
 }
 
 /* ---------- KOMUNIKATY ---------- */
@@ -322,8 +322,8 @@
 }
 
 .voice-message.error {
-  background: #fbefee;
-  color: #9a4a45;
+  background: #F8E9E7;
+  color: #B70101;
 }
 
 /* ---------- TRANSKRYPCJA ---------- */
@@ -436,7 +436,7 @@
 }
 
 .voice-event-links em {
-  color: #8a6a2c;
+  color: #6E5412;
   font-style: normal;
 }
 
@@ -596,7 +596,7 @@
   max-width: 86%;
   padding: 10px 14px;
   border-radius: 16px;
-  background: #f1f3f0;
+  background: #EFE9E4;
   color: var(--text);
 }
 
@@ -638,14 +638,14 @@
   align-items: flex-end;
   gap: 8px;
   padding: 8px;
-  border: 1px solid #c9d1c8;
+  border: 1px solid #D8CCBA;
   border-radius: 16px;
   background: white;
 }
 
 .voice-composer:focus-within {
   border-color: var(--green-dark);
-  box-shadow: 0 0 0 3px rgba(79, 112, 85, 0.18);
+  box-shadow: 0 0 0 3px rgba(183, 1, 1, 0.18);
 }
 
 .voice-composer textarea {
@@ -679,12 +679,12 @@
 .voice-composer-mic {
   background: var(--green-light);
   color: var(--green-dark);
-  border-color: #c9d6c8;
+  border-color: #D8CCBA;
 }
 
 .voice-composer-mic.active {
-  background: #9a4a45;
-  border-color: #9a4a45;
+  background: #B70101;
+  border-color: #B70101;
   color: white;
 }
 
@@ -694,13 +694,13 @@
 }
 
 .voice-composer-send:disabled {
-  background: #c9d1c8;
+  background: #D8CCBA;
   cursor: not-allowed;
 }
 
 .voice-composer-mic:focus-visible,
 .voice-composer-send:focus-visible {
-  outline: 3px solid var(--focus-color, #1f5fbf);
+  outline: 3px solid var(--focus-color, #861B12);
   outline-offset: 2px;
 }
 
