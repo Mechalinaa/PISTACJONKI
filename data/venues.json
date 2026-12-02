@@ -1,10 +1,11 @@
 {
  "source": "OpenStreetMap (Nominatim)",
  "license": "ODbL – © OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
- "generatedAt": "2026-12-01T22:23:06+01:00",
+ "generatedAt": "2026-12-02T02:07:48+01:00",
  "inputs": [
   "data/events_gak.json",
-  "data/events_trojmiasto.json"
+  "data/events_trojmiasto.json",
+  "data/events_wbp.json"
  ],
  "rules": "scrapers/core/venues.py (INDOOR_TRUE / INDOOR_FALSE, wheelchair, toilets:wheelchair); opis: scrapers/README.md",
  "venues": [
@@ -19,9 +20,9 @@
     "name": "Filharmonia Bałtycka",
     "address": "Gdańsk, Ołowianka 1"
    },
-   "events": 19,
+   "events": 18,
    "sources": {
-    "trojmiasto": 19
+    "trojmiasto": 18
    },
    "osm": {
     "type": "way",
@@ -68,9 +69,9 @@
     "name": "Helios Forum Gdańsk",
     "address": "Gdańsk, Targ Sienny 7 (piętro 2)"
    },
-   "events": 12,
+   "events": 14,
    "sources": {
-    "trojmiasto": 12
+    "trojmiasto": 14
    },
    "osm": {
     "type": "way",
@@ -117,9 +118,9 @@
     "name": "Helios Metropolia",
     "address": "Gdańsk, Jana Kilińskiego 4"
    },
-   "events": 12,
+   "events": 13,
    "sources": {
-    "trojmiasto": 12
+    "trojmiasto": 13
    },
    "osm": {
     "type": "node",
@@ -152,6 +153,54 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:11:07+01:00"
+  },
+  {
+   "key": {
+    "name": "klub zak",
+    "address": "grunwaldzka 197",
+    "lat": 54.386996,
+    "lng": 18.592221
+   },
+   "venue": {
+    "name": "Klub ŻAK",
+    "address": "Gdańsk, al. Grunwaldzka 197"
+   },
+   "events": 11,
+   "sources": {
+    "trojmiasto": 11
+   },
+   "osm": {
+    "type": "way",
+    "id": 28073432,
+    "url": "https://www.openstreetmap.org/way/28073432",
+    "name": "Klub Żak",
+    "names": [
+     "klub zak"
+    ],
+    "lat": 54.3869957,
+    "lng": 18.5922208,
+    "distanceM": 0,
+    "tags": {
+     "amenity": "cinema",
+     "building": "yes"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=cinema"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:11:20+01:00"
   },
   {
    "key": {
@@ -202,54 +251,6 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:11:16+01:00"
-  },
-  {
-   "key": {
-    "name": "klub zak",
-    "address": "grunwaldzka 197",
-    "lat": 54.386996,
-    "lng": 18.592221
-   },
-   "venue": {
-    "name": "Klub ŻAK",
-    "address": "Gdańsk, al. Grunwaldzka 197"
-   },
-   "events": 10,
-   "sources": {
-    "trojmiasto": 10
-   },
-   "osm": {
-    "type": "way",
-    "id": 28073432,
-    "url": "https://www.openstreetmap.org/way/28073432",
-    "name": "Klub Żak",
-    "names": [
-     "klub zak"
-    ],
-    "lat": 54.3869957,
-    "lng": 18.5922208,
-    "distanceM": 0,
-    "tags": {
-     "amenity": "cinema",
-     "building": "yes"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 101,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=cinema"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:11:20+01:00"
   },
   {
    "key": {
@@ -409,6 +410,54 @@
   },
   {
    "key": {
+    "name": "biblioteka oliwska",
+    "address": "opata j rybinskiego 9 80 320 oliwa",
+    "lat": 54.409928,
+    "lng": 18.564213
+   },
+   "venue": {
+    "name": "Biblioteka Oliwska",
+    "address": "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa"
+   },
+   "events": 7,
+   "sources": {
+    "wbp": 7
+   },
+   "osm": {
+    "type": "node",
+    "id": 2669322593,
+    "url": "https://www.openstreetmap.org/node/2669322593",
+    "name": "Biblioteka Oliwska",
+    "names": [
+     "biblioteka oliwska",
+     "wojewodzka i miejska biblioteka publiczna w gdansku filia nr 2"
+    ],
+    "lat": 54.4098014,
+    "lng": 18.5641948,
+    "distanceM": 9,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:05:39+01:00"
+  },
+  {
+   "key": {
     "name": "gdanski teatr szekspirowski",
     "address": "wojciecha boguslawskiego 1",
     "lat": 54.347854,
@@ -507,6 +556,53 @@
   },
   {
    "key": {
+    "name": "oliwski ratusz kultury",
+    "address": "opata jacka rybinskiego 25",
+    "lat": 54.408889,
+    "lng": 18.559223
+   },
+   "venue": {
+    "name": "Oliwski Ratusz Kultury",
+    "address": "Gdańsk, Opata Jacka Rybińskiego 25 (Oliwa)"
+   },
+   "events": 6,
+   "sources": {
+    "trojmiasto": 6
+   },
+   "osm": {
+    "type": "node",
+    "id": 5907569344,
+    "url": "https://www.openstreetmap.org/node/5907569344",
+    "name": "Oliwski Ratusz Kultury",
+    "names": [
+     "oliwski ratusz kultury"
+    ],
+    "lat": 54.4089324,
+    "lng": 18.559318,
+    "distanceM": 3,
+    "tags": {
+     "amenity": "arts_centre"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=arts_centre"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:12:16+01:00"
+  },
+  {
+   "key": {
     "name": "kino kameralne cafe",
     "address": "lektykarska 4",
     "lat": 54.34945,
@@ -551,100 +647,6 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:12:13+01:00"
-  },
-  {
-   "key": {
-    "name": "oliwski ratusz kultury",
-    "address": "opata jacka rybinskiego 25",
-    "lat": 54.408889,
-    "lng": 18.559223
-   },
-   "venue": {
-    "name": "Oliwski Ratusz Kultury",
-    "address": "Gdańsk, Opata Jacka Rybińskiego 25 (Oliwa)"
-   },
-   "events": 5,
-   "sources": {
-    "trojmiasto": 5
-   },
-   "osm": {
-    "type": "node",
-    "id": 5907569344,
-    "url": "https://www.openstreetmap.org/node/5907569344",
-    "name": "Oliwski Ratusz Kultury",
-    "names": [
-     "oliwski ratusz kultury"
-    ],
-    "lat": 54.4089324,
-    "lng": 18.559318,
-    "distanceM": 3,
-    "tags": {
-     "amenity": "arts_centre"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 102,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=arts_centre"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:12:16+01:00"
-  },
-  {
-   "key": {
-    "name": "scena teatralna not",
-    "address": "rajska 6",
-    "lat": 54.355291,
-    "lng": 18.650688
-   },
-   "venue": {
-    "name": "Scena Teatralna NOT",
-    "address": "Gdańsk, Rajska 6 (I piętro)"
-   },
-   "events": 5,
-   "sources": {
-    "trojmiasto": 5
-   },
-   "osm": {
-    "type": "node",
-    "id": 10763141693,
-    "url": "https://www.openstreetmap.org/node/10763141693",
-    "name": "Scena Teatralna NOT",
-    "names": [
-     "scena teatralna not"
-    ],
-    "lat": 54.3553503,
-    "lng": 18.6506801,
-    "distanceM": 1,
-    "tags": {
-     "amenity": "theatre"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 102,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=theatre"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:12:21+01:00"
   },
   {
    "key": {
@@ -838,6 +840,71 @@
   },
   {
    "key": {
+    "name": "sztuka wyboru",
+    "address": "juliusza slowackiego 19",
+    "lat": 54.381259,
+    "lng": 18.590516
+   },
+   "venue": {
+    "name": "Sztuka Wyboru",
+    "address": "Gdańsk, Juliusza Słowackiego 19"
+   },
+   "events": 4,
+   "sources": {
+    "trojmiasto": 4
+   },
+   "osm": {
+    "type": "node",
+    "id": 3997800547,
+    "url": "https://www.openstreetmap.org/node/3997800547",
+    "name": "Sztuka Wyboru",
+    "names": [
+     "sztuka wyboru"
+    ],
+    "lat": 54.381255,
+    "lng": 18.5905834,
+    "distanceM": 1,
+    "tags": {
+     "amenity": "cafe",
+     "wheelchair": "yes"
+    }
+   },
+   "osmAlso": [
+    {
+     "type": "node",
+     "id": 11141950748,
+     "url": "https://www.openstreetmap.org/node/11141950748",
+     "name": "Sztuka Wyboru",
+     "names": [
+      "sztuka wyboru"
+     ],
+     "lat": 54.381134,
+     "lng": 18.5904664,
+     "distanceM": 8,
+     "tags": {
+      "shop": "books",
+      "wheelchair": "yes"
+     }
+    }
+   ],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 2,
+    "tied": 2
+   },
+   "result": {
+    "indoor": null,
+    "wheelchair": true,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=cafe"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:14:07+01:00"
+  },
+  {
+   "key": {
     "name": "107 ogarna",
     "address": "ogarna 107d",
     "lat": 54.348359,
@@ -885,31 +952,77 @@
   },
   {
    "key": {
-    "name": "biblioteka oliwska",
-    "address": "opata jacka rybinskiego 9",
-    "lat": 54.409735,
-    "lng": 18.564253
+    "name": "biblioteka manhattan",
+    "address": "grunwaldzka 82 80 244 wrzeszcz",
+    "lat": 54.377382,
+    "lng": 18.607968
    },
    "venue": {
-    "name": "Biblioteka Oliwska",
-    "address": "Gdańsk, Opata Jacka Rybińskiego 9"
+    "name": "Biblioteka Manhattan",
+    "address": "al. Grunwaldzka 82 80-244 Gdańsk Wrzeszcz"
    },
    "events": 3,
    "sources": {
-    "trojmiasto": 3
+    "wbp": 3
    },
    "osm": {
     "type": "node",
-    "id": 2669322593,
-    "url": "https://www.openstreetmap.org/node/2669322593",
-    "name": "Biblioteka Oliwska",
+    "id": 4353129102,
+    "url": "https://www.openstreetmap.org/node/4353129102",
+    "name": "Biblioteka Manhattan",
     "names": [
-     "biblioteka oliwska",
-     "wojewodzka i miejska biblioteka publiczna w gdansku filia nr 2"
+     "biblioteka manhattan"
     ],
-    "lat": 54.4098014,
-    "lng": 18.5641948,
-    "distanceM": 2,
+    "lat": 54.3773225,
+    "lng": 18.6071062,
+    "distanceM": 53,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 3,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:05:52+01:00"
+  },
+  {
+   "key": {
+    "name": "biblioteka na fali",
+    "address": "jagiellonska 8 80 371 przymorze",
+    "lat": 54.413634,
+    "lng": 18.597348
+   },
+   "venue": {
+    "name": "Biblioteka na Fali",
+    "address": "ul. Jagiellońska 8 80-371 Gdańsk Przymorze"
+   },
+   "events": 3,
+   "sources": {
+    "wbp": 3
+   },
+   "osm": {
+    "type": "node",
+    "id": 8612325706,
+    "url": "https://www.openstreetmap.org/node/8612325706",
+    "name": "Biblioteka na fali",
+    "names": [
+     "biblioteka na fali"
+    ],
+    "lat": 54.4136252,
+    "lng": 18.5971415,
+    "distanceM": 10,
     "tags": {
      "amenity": "library"
     }
@@ -929,7 +1042,7 @@
      "amenity=library"
     ]
    },
-   "fetchedAt": "2026-12-01T22:13:06+01:00"
+   "fetchedAt": "2026-12-02T02:05:55+01:00"
   },
   {
    "key": {
@@ -1023,6 +1136,54 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:13:25+01:00"
+  },
+  {
+   "key": {
+    "name": "gak projektornia",
+    "address": "dworska 29a",
+    "lat": 54.404123,
+    "lng": 18.630786
+   },
+   "venue": {
+    "name": "GAK. Projektornia",
+    "address": "Gdańsk, Dworska 29A"
+   },
+   "events": 3,
+   "sources": {
+    "trojmiasto": 3
+   },
+   "osm": {
+    "type": "way",
+    "id": 1309966161,
+    "url": "https://www.openstreetmap.org/way/1309966161",
+    "name": "Projektornia",
+    "names": [
+     "projektornia"
+    ],
+    "lat": 54.4041227,
+    "lng": 18.6307857,
+    "distanceM": 0,
+    "tags": {
+     "amenity": "arts_centre",
+     "building": "yes"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 1,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=arts_centre"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:14:47+01:00"
   },
   {
    "key": {
@@ -1217,6 +1378,54 @@
   },
   {
    "key": {
+    "name": "osrodek kultury morskiej",
+    "address": "tokarska 21 25",
+    "lat": 54.350852,
+    "lng": 18.657361
+   },
+   "venue": {
+    "name": "Ośrodek Kultury Morskiej",
+    "address": "Gdańsk, Tokarska 21-25 (wejście od strony Motławy i od ul. Tokarskiej)"
+   },
+   "events": 3,
+   "sources": {
+    "trojmiasto": 3
+   },
+   "osm": {
+    "type": "way",
+    "id": 61051818,
+    "url": "https://www.openstreetmap.org/way/61051818",
+    "name": "Ośrodek Kultury Morskiej",
+    "names": [
+     "osrodek kultury morskiej"
+    ],
+    "lat": 54.3508523,
+    "lng": 18.6573609,
+    "distanceM": 0,
+    "tags": {
+     "building": "yes",
+     "tourism": "museum"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "tourism=museum"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:15:23+01:00"
+  },
+  {
+   "key": {
     "name": "pub torpeda",
     "address": "zofii nalkowskiej 3",
     "lat": 54.360003,
@@ -1264,14 +1473,14 @@
   },
   {
    "key": {
-    "name": "sztuka wyboru",
-    "address": "juliusza slowackiego 19",
-    "lat": 54.381259,
-    "lng": 18.590516
+    "name": "scena monk",
+    "address": "garncarska 18 20",
+    "lat": 54.352333,
+    "lng": 18.647194
    },
    "venue": {
-    "name": "Sztuka Wyboru",
-    "address": "Gdańsk, Juliusza Słowackiego 19"
+    "name": "Scena Monk",
+    "address": "Gdańsk, Garncarska 18/20"
    },
    "events": 3,
    "sources": {
@@ -1279,53 +1488,35 @@
    },
    "osm": {
     "type": "node",
-    "id": 3997800547,
-    "url": "https://www.openstreetmap.org/node/3997800547",
-    "name": "Sztuka Wyboru",
+    "id": 12444472202,
+    "url": "https://www.openstreetmap.org/node/12444472202",
+    "name": "Monk",
     "names": [
-     "sztuka wyboru"
+     "monk"
     ],
-    "lat": 54.381255,
-    "lng": 18.5905834,
-    "distanceM": 1,
+    "lat": 54.3523537,
+    "lng": 18.6471528,
+    "distanceM": 0,
     "tags": {
-     "amenity": "cafe",
-     "wheelchair": "yes"
+     "amenity": "bar"
     }
    },
-   "osmAlso": [
-    {
-     "type": "node",
-     "id": 11141950748,
-     "url": "https://www.openstreetmap.org/node/11141950748",
-     "name": "Sztuka Wyboru",
-     "names": [
-      "sztuka wyboru"
-     ],
-     "lat": 54.381134,
-     "lng": 18.5904664,
-     "distanceM": 8,
-     "tags": {
-      "shop": "books",
-      "wheelchair": "yes"
-     }
-    }
-   ],
+   "osmAlso": [],
    "match": {
     "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 102,
-    "candidates": 2,
-    "tied": 2
+    "score": 1,
+    "candidates": 1,
+    "tied": 1
    },
    "result": {
-    "indoor": null,
-    "wheelchair": true,
+    "indoor": true,
+    "wheelchair": null,
     "accessibleToilet": null,
     "rules": [
-     "amenity=cafe"
+     "amenity=bar"
     ]
    },
-   "fetchedAt": "2026-12-01T22:14:07+01:00"
+   "fetchedAt": "2026-12-01T22:15:45+01:00"
   },
   {
    "key": {
@@ -1516,6 +1707,196 @@
   },
   {
    "key": {
+    "name": "biblioteka babie lato",
+    "address": "opolska 3 80 395 przymorze",
+    "lat": 54.403894,
+    "lng": 18.600282
+   },
+   "venue": {
+    "name": "Biblioteka Babie Lato",
+    "address": "ul. Opolska 3 80-395 Gdańsk Przymorze"
+   },
+   "events": 2,
+   "sources": {
+    "wbp": 2
+   },
+   "osm": {
+    "type": "node",
+    "id": 13123268133,
+    "url": "https://www.openstreetmap.org/node/13123268133",
+    "name": "Babie Lato",
+    "names": [
+     "babie lato"
+    ],
+    "lat": 54.4038526,
+    "lng": 18.6001144,
+    "distanceM": 8,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 2,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:06:07+01:00"
+  },
+  {
+   "key": {
+    "name": "biblioteka niedzwiednik",
+    "address": "podkarpacka 1 80 292 niedzwiednik",
+    "lat": 54.375812,
+    "lng": 18.5684
+   },
+   "venue": {
+    "name": "Biblioteka Niedźwiednik",
+    "address": "ul. Podkarpacka 1 80-292 Gdańsk Niedźwiednik"
+   },
+   "events": 2,
+   "sources": {
+    "wbp": 2
+   },
+   "osm": {
+    "type": "node",
+    "id": 8612325701,
+    "url": "https://www.openstreetmap.org/node/8612325701",
+    "name": "Biblioteka Niedźwiednik",
+    "names": [
+     "biblioteka niedzwiednik"
+    ],
+    "lat": 54.3756516,
+    "lng": 18.568349,
+    "distanceM": 12,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:07:17+01:00"
+  },
+  {
+   "key": {
+    "name": "biblioteka oliwska",
+    "address": "opata jacka rybinskiego 9",
+    "lat": 54.409735,
+    "lng": 18.564253
+   },
+   "venue": {
+    "name": "Biblioteka Oliwska",
+    "address": "Gdańsk, Opata Jacka Rybińskiego 9"
+   },
+   "events": 2,
+   "sources": {
+    "trojmiasto": 2
+   },
+   "osm": {
+    "type": "node",
+    "id": 2669322593,
+    "url": "https://www.openstreetmap.org/node/2669322593",
+    "name": "Biblioteka Oliwska",
+    "names": [
+     "biblioteka oliwska",
+     "wojewodzka i miejska biblioteka publiczna w gdansku filia nr 2"
+    ],
+    "lat": 54.4098014,
+    "lng": 18.5641948,
+    "distanceM": 2,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:13:06+01:00"
+  },
+  {
+   "key": {
+    "name": "biblioteka pod kotem i mysza",
+    "address": "lelewela 21 22 80 442 wrzeszcz",
+    "lat": 54.383429,
+    "lng": 18.613413
+   },
+   "venue": {
+    "name": "Biblioteka pod Kotem i Myszą",
+    "address": "ul. Lelewela 21/22 80-442 Gdańsk Wrzeszcz"
+   },
+   "events": 2,
+   "sources": {
+    "wbp": 2
+   },
+   "osm": {
+    "type": "node",
+    "id": 4312626708,
+    "url": "https://www.openstreetmap.org/node/4312626708",
+    "name": "Biblioteka Pod Kotem i Myszą",
+    "names": [
+     "biblioteka pod kotem i mysza"
+    ],
+    "lat": 54.383383,
+    "lng": 18.6132154,
+    "distanceM": 10,
+    "tags": {
+     "amenity": "library",
+     "wheelchair": "limited"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 103,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:07:20+01:00"
+  },
+  {
+   "key": {
     "name": "czulosfera",
     "address": "zeusa 37",
     "lat": 54.424836,
@@ -1658,54 +2039,6 @@
   },
   {
    "key": {
-    "name": "gak projektornia",
-    "address": "dworska 29a",
-    "lat": 54.404123,
-    "lng": 18.630786
-   },
-   "venue": {
-    "name": "GAK. Projektornia",
-    "address": "Gdańsk, Dworska 29A"
-   },
-   "events": 2,
-   "sources": {
-    "trojmiasto": 2
-   },
-   "osm": {
-    "type": "way",
-    "id": 1309966161,
-    "url": "https://www.openstreetmap.org/way/1309966161",
-    "name": "Projektornia",
-    "names": [
-     "projektornia"
-    ],
-    "lat": 54.4041227,
-    "lng": 18.6307857,
-    "distanceM": 0,
-    "tags": {
-     "amenity": "arts_centre",
-     "building": "yes"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 1,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=arts_centre"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:14:47+01:00"
-  },
-  {
-   "key": {
     "name": "gak scena muzyczna",
     "address": "gak scena muzyczna nowiny 2b orunia",
     "lat": 54.321792,
@@ -1753,6 +2086,102 @@
   },
   {
    "key": {
+    "name": "galeria metropolia",
+    "address": "jana kilinskiego 4",
+    "lat": 54.382337,
+    "lng": 18.606474
+   },
+   "venue": {
+    "name": "Galeria Metropolia",
+    "address": "Gdańsk, Jana Kilińskiego 4"
+   },
+   "events": 2,
+   "sources": {
+    "trojmiasto": 2
+   },
+   "osm": {
+    "type": "way",
+    "id": 405799076,
+    "url": "https://www.openstreetmap.org/way/405799076",
+    "name": "Galeria Metropolia",
+    "names": [
+     "galeria metropolia"
+    ],
+    "lat": 54.3828306,
+    "lng": 18.6052177,
+    "distanceM": 0,
+    "tags": {
+     "building": "yes",
+     "shop": "mall"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 101,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "shop=mall"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:11:10+01:00"
+  },
+  {
+   "key": {
+    "name": "grid arthub",
+    "address": "niterow 3",
+    "lat": 54.364421,
+    "lng": 18.645611
+   },
+   "venue": {
+    "name": "Grid Arthub",
+    "address": "Gdańsk, Niterów 3"
+   },
+   "events": 2,
+   "sources": {
+    "trojmiasto": 2
+   },
+   "osm": {
+    "type": "node",
+    "id": 8830000647,
+    "url": "https://www.openstreetmap.org/node/8830000647",
+    "name": "Grid Arthub",
+    "names": [
+     "grid arthub"
+    ],
+    "lat": 54.3642174,
+    "lng": 18.6455536,
+    "distanceM": 17,
+    "tags": {
+     "amenity": "arts_centre",
+     "wheelchair": "yes"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": true,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=arts_centre"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:18:30+01:00"
+  },
+  {
+   "key": {
     "name": "hala olivia",
     "address": "grunwaldzka 470",
     "lat": 54.400604,
@@ -1796,53 +2225,6 @@
     "rules": []
    },
    "fetchedAt": "2026-12-01T22:14:58+01:00"
-  },
-  {
-   "key": {
-    "name": "ministerstwo sledzia i wodki",
-    "address": "targ drzewny 3",
-    "lat": 54.352596,
-    "lng": 18.648758
-   },
-   "venue": {
-    "name": "Ministerstwo Śledzia i Wódki",
-    "address": "Gdańsk, Targ Drzewny 3"
-   },
-   "events": 2,
-   "sources": {
-    "trojmiasto": 2
-   },
-   "osm": {
-    "type": "node",
-    "id": 7128271939,
-    "url": "https://www.openstreetmap.org/node/7128271939",
-    "name": "Ministerstwo Śledzia i Wódki",
-    "names": [
-     "ministerstwo sledzia i wodki"
-    ],
-    "lat": 54.3525603,
-    "lng": 18.648265,
-    "distanceM": 29,
-    "tags": {
-     "amenity": "pub"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 103,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=pub"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:15:10+01:00"
   },
   {
    "key": {
@@ -1896,54 +2278,6 @@
   },
   {
    "key": {
-    "name": "osrodek kultury morskiej",
-    "address": "tokarska 21 25",
-    "lat": 54.350852,
-    "lng": 18.657361
-   },
-   "venue": {
-    "name": "Ośrodek Kultury Morskiej",
-    "address": "Gdańsk, Tokarska 21-25 (wejście od strony Motławy i od ul. Tokarskiej)"
-   },
-   "events": 2,
-   "sources": {
-    "trojmiasto": 2
-   },
-   "osm": {
-    "type": "way",
-    "id": 61051818,
-    "url": "https://www.openstreetmap.org/way/61051818",
-    "name": "Ośrodek Kultury Morskiej",
-    "names": [
-     "osrodek kultury morskiej"
-    ],
-    "lat": 54.3508523,
-    "lng": 18.6573609,
-    "distanceM": 0,
-    "tags": {
-     "building": "yes",
-     "tourism": "museum"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 102,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "tourism=museum"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:15:23+01:00"
-  },
-  {
-   "key": {
     "name": "sala bhp",
     "address": "ks jerzego popieluszki 6",
     "lat": 54.361461,
@@ -1989,53 +2323,6 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:15:43+01:00"
-  },
-  {
-   "key": {
-    "name": "scena monk",
-    "address": "garncarska 18 20",
-    "lat": 54.352333,
-    "lng": 18.647194
-   },
-   "venue": {
-    "name": "Scena Monk",
-    "address": "Gdańsk, Garncarska 18/20"
-   },
-   "events": 2,
-   "sources": {
-    "trojmiasto": 2
-   },
-   "osm": {
-    "type": "node",
-    "id": 12444472202,
-    "url": "https://www.openstreetmap.org/node/12444472202",
-    "name": "Monk",
-    "names": [
-     "monk"
-    ],
-    "lat": 54.3523537,
-    "lng": 18.6471528,
-    "distanceM": 0,
-    "tags": {
-     "amenity": "bar"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 1,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=bar"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:15:45+01:00"
   },
   {
    "key": {
@@ -2364,6 +2651,53 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:16:39+01:00"
+  },
+  {
+   "key": {
+    "name": "biblioteka dobry moment",
+    "address": "lodzka 64 81 80 180",
+    "lat": 54.32416,
+    "lng": 18.60283
+   },
+   "venue": {
+    "name": "Biblioteka Dobry Moment",
+    "address": "ul. Łódzka 64/81, 80-180 Gdańsk"
+   },
+   "events": 1,
+   "sources": {
+    "wbp": 1
+   },
+   "osm": {
+    "type": "node",
+    "id": 12593359213,
+    "url": "https://www.openstreetmap.org/node/12593359213",
+    "name": "Biblioteka Dobry Moment",
+    "names": [
+     "biblioteka dobry moment"
+    ],
+    "lat": 54.3236349,
+    "lng": 18.6030431,
+    "distanceM": 54,
+    "tags": {
+     "amenity": "library"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=library"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:07:29+01:00"
   },
   {
    "key": {
@@ -2802,55 +3136,6 @@
   },
   {
    "key": {
-    "name": "forum gdansk",
-    "address": "targ sienny 7",
-    "lat": 54.350588,
-    "lng": 18.644067
-   },
-   "venue": {
-    "name": "Forum Gdańsk",
-    "address": "Gdańsk, Targ Sienny 7"
-   },
-   "events": 1,
-   "sources": {
-    "trojmiasto": 1
-   },
-   "osm": {
-    "type": "way",
-    "id": 569238861,
-    "url": "https://www.openstreetmap.org/way/569238861",
-    "name": "Forum Gdańsk",
-    "names": [
-     "forum gdansk",
-     "galeria forum gdansk"
-    ],
-    "lat": 54.3488736,
-    "lng": 18.643381,
-    "distanceM": 58,
-    "tags": {
-     "building": "mall",
-     "shop": "mall"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 101,
-    "candidates": 2,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "shop=mall"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:11:05+01:00"
-  },
-  {
-   "key": {
     "name": "gak projektornia",
     "address": "dworska 29a brzezno",
     "lat": 54.404123,
@@ -3134,54 +3419,6 @@
   },
   {
    "key": {
-    "name": "galeria metropolia",
-    "address": "jana kilinskiego 4",
-    "lat": 54.382337,
-    "lng": 18.606474
-   },
-   "venue": {
-    "name": "Galeria Metropolia",
-    "address": "Gdańsk, Jana Kilińskiego 4"
-   },
-   "events": 1,
-   "sources": {
-    "trojmiasto": 1
-   },
-   "osm": {
-    "type": "way",
-    "id": 405799076,
-    "url": "https://www.openstreetmap.org/way/405799076",
-    "name": "Galeria Metropolia",
-    "names": [
-     "galeria metropolia"
-    ],
-    "lat": 54.3828306,
-    "lng": 18.6052177,
-    "distanceM": 0,
-    "tags": {
-     "building": "yes",
-     "shop": "mall"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 101,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": null,
-    "accessibleToilet": null,
-    "rules": [
-     "shop=mall"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:11:10+01:00"
-  },
-  {
-   "key": {
     "name": "galeria przymorze",
     "address": "obroncow wybrzeza 1",
     "lat": 54.409408,
@@ -3228,54 +3465,6 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:18:06+01:00"
-  },
-  {
-   "key": {
-    "name": "grid arthub",
-    "address": "niterow 3",
-    "lat": 54.364421,
-    "lng": 18.645611
-   },
-   "venue": {
-    "name": "Grid Arthub",
-    "address": "Gdańsk, Niterów 3"
-   },
-   "events": 1,
-   "sources": {
-    "trojmiasto": 1
-   },
-   "osm": {
-    "type": "node",
-    "id": 8830000647,
-    "url": "https://www.openstreetmap.org/node/8830000647",
-    "name": "Grid Arthub",
-    "names": [
-     "grid arthub"
-    ],
-    "lat": 54.3642174,
-    "lng": 18.6455536,
-    "distanceM": 17,
-    "tags": {
-     "amenity": "arts_centre",
-     "wheelchair": "yes"
-    }
-   },
-   "osmAlso": [],
-   "match": {
-    "method": "nominatim search+reverse, nazwa + ≤100 m",
-    "score": 102,
-    "candidates": 1,
-    "tied": 1
-   },
-   "result": {
-    "indoor": true,
-    "wheelchair": true,
-    "accessibleToilet": null,
-    "rules": [
-     "amenity=arts_centre"
-    ]
-   },
-   "fetchedAt": "2026-12-01T22:18:30+01:00"
   },
   {
    "key": {
@@ -3649,6 +3838,53 @@
   },
   {
    "key": {
+    "name": "ministerstwo sledzia i wodki",
+    "address": "targ drzewny 3",
+    "lat": 54.352596,
+    "lng": 18.648758
+   },
+   "venue": {
+    "name": "Ministerstwo Śledzia i Wódki",
+    "address": "Gdańsk, Targ Drzewny 3"
+   },
+   "events": 1,
+   "sources": {
+    "trojmiasto": 1
+   },
+   "osm": {
+    "type": "node",
+    "id": 7128271939,
+    "url": "https://www.openstreetmap.org/node/7128271939",
+    "name": "Ministerstwo Śledzia i Wódki",
+    "names": [
+     "ministerstwo sledzia i wodki"
+    ],
+    "lat": 54.3525603,
+    "lng": 18.648265,
+    "distanceM": 29,
+    "tags": {
+     "amenity": "pub"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 103,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=pub"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:15:10+01:00"
+  },
+  {
+   "key": {
     "name": "mostownia",
     "address": "ks leona miszewskiego 16",
     "lat": 54.376281,
@@ -3694,6 +3930,54 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:19:49+01:00"
+  },
+  {
+   "key": {
+    "name": "opera baltycka",
+    "address": "zwyciestwa 15",
+    "lat": 54.372638,
+    "lng": 18.625146
+   },
+   "venue": {
+    "name": "Opera Bałtycka",
+    "address": "Gdańsk, al. Zwycięstwa 15"
+   },
+   "events": 1,
+   "sources": {
+    "trojmiasto": 1
+   },
+   "osm": {
+    "type": "relation",
+    "id": 4602232,
+    "url": "https://www.openstreetmap.org/relation/4602232",
+    "name": "Opera Bałtycka",
+    "names": [
+     "opera baltycka"
+    ],
+    "lat": 54.3726379,
+    "lng": 18.6251465,
+    "distanceM": 0,
+    "tags": {
+     "amenity": "theatre",
+     "building": "public"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=theatre"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:07:40+01:00"
   },
   {
    "key": {
@@ -3836,6 +4120,53 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:20:41+01:00"
+  },
+  {
+   "key": {
+    "name": "scena teatralna not",
+    "address": "rajska 6",
+    "lat": 54.355291,
+    "lng": 18.650688
+   },
+   "venue": {
+    "name": "Scena Teatralna NOT",
+    "address": "Gdańsk, Rajska 6 (I piętro)"
+   },
+   "events": 1,
+   "sources": {
+    "trojmiasto": 1
+   },
+   "osm": {
+    "type": "node",
+    "id": 10763141693,
+    "url": "https://www.openstreetmap.org/node/10763141693",
+    "name": "Scena Teatralna NOT",
+    "names": [
+     "scena teatralna not"
+    ],
+    "lat": 54.3553503,
+    "lng": 18.6506801,
+    "distanceM": 1,
+    "tags": {
+     "amenity": "theatre"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": null,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=theatre"
+    ]
+   },
+   "fetchedAt": "2026-12-01T22:12:21+01:00"
   },
   {
    "key": {
@@ -4136,6 +4467,54 @@
     ]
    },
    "fetchedAt": "2026-12-01T22:22:10+01:00"
+  },
+  {
+   "key": {
+    "name": "z innej beczki",
+    "address": "wajdeloty 10 1",
+    "lat": 54.381759,
+    "lng": 18.610478
+   },
+   "venue": {
+    "name": "Z innej beczki",
+    "address": "Gdańsk, Wajdeloty 10/1"
+   },
+   "events": 1,
+   "sources": {
+    "trojmiasto": 1
+   },
+   "osm": {
+    "type": "node",
+    "id": 6216348261,
+    "url": "https://www.openstreetmap.org/node/6216348261",
+    "name": "Z innej beczki",
+    "names": [
+     "z innej beczki"
+    ],
+    "lat": 54.3817593,
+    "lng": 18.6104776,
+    "distanceM": 0,
+    "tags": {
+     "amenity": "pub",
+     "wheelchair": "no"
+    }
+   },
+   "osmAlso": [],
+   "match": {
+    "method": "nominatim search+reverse, nazwa + ≤100 m",
+    "score": 102,
+    "candidates": 1,
+    "tied": 1
+   },
+   "result": {
+    "indoor": true,
+    "wheelchair": false,
+    "accessibleToilet": null,
+    "rules": [
+     "amenity=pub"
+    ]
+   },
+   "fetchedAt": "2026-12-02T02:07:44+01:00"
   }
  ],
  "unmatched": [
@@ -4148,13 +4527,13 @@
   {
    "name": "Natura Sztuki",
    "address": "Gdańsk, Międzygwiezdna 2/2 (parter)",
-   "events": 11,
+   "events": 10,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
    "name": "Hala Targowa",
    "address": "Gdańsk, pl. Dominikański 1",
-   "events": 8,
+   "events": 9,
    "reason": "obiekt o zgodnej nazwie za daleko: node/5082102502 „Targowa” 172 m"
   },
   {
@@ -4170,16 +4549,28 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (11 kandydatów)"
   },
   {
+   "name": "Biblioteka Ratuszowa",
+   "address": "ul. Gościnna 1 80-032 Gdańsk Orunia",
+   "events": 7,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
    "name": "Sala Fajnie",
    "address": "Gdańsk, Antoniego Słonimskiego 6",
    "events": 7,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Kinguin Esports Lounge",
-   "address": "Gdańsk, Jana Kilińskiego 4 (II piętro)",
+   "name": "Fundacja Akademia Molki",
+   "address": "Gdańsk, Władysława Pniewskiego 1/5",
    "events": 6,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (3 kandydatów)"
+  },
+  {
+   "name": "Gdańsk",
+   "address": "Gdańsk",
+   "events": 6,
+   "reason": "brak współrzędnych"
   },
   {
    "name": "Pałac Opatów",
@@ -4188,16 +4579,28 @@
    "reason": "niejednoznaczne: 3 obiekty o równie dobrej nazwie, sprzeczne tagi (way/261941676 „Pałac Opatów”; node/7924536394 „Pałac Opatów”; node/11688218064 „Pałac Opatów”)"
   },
   {
+   "name": "Stara Apteka",
+   "address": null,
+   "events": 6,
+   "reason": "brak współrzędnych"
+  },
+  {
    "name": "Dom Literatury w Gdańsku",
    "address": "Gdańsk, Długa 35",
    "events": 5,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
   },
   {
-   "name": "Gdańsk",
-   "address": "Gdańsk",
+   "name": "Good Time",
+   "address": "Gdańsk, Franciszka Rakoczego 11/U3",
    "events": 5,
-   "reason": "brak współrzędnych"
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "Kinguin Esports Lounge",
+   "address": "Gdańsk, Jana Kilińskiego 4 (II piętro)",
+   "events": 5,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
   },
   {
    "name": "Opera Bałtycka",
@@ -4206,38 +4609,14 @@
    "reason": "brak współrzędnych"
   },
   {
-   "name": "Stara Apteka",
-   "address": null,
-   "events": 5,
-   "reason": "brak współrzędnych"
-  },
-  {
-   "name": "Wajdeloty 12A",
-   "address": "Gdańsk, Wajdeloty 12A",
-   "events": 5,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (7 kandydatów)"
-  },
-  {
-   "name": "Fundacja Akademia Molki",
-   "address": "Gdańsk, Władysława Pniewskiego 1/5",
-   "events": 4,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (3 kandydatów)"
-  },
-  {
-   "name": "GAK Gama",
-   "address": "Starowiejska 15/16, Letnica",
-   "events": 4,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
-   "name": "Good Time",
-   "address": "Gdańsk, Franciszka Rakoczego 11/U3",
-   "events": 4,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
    "name": "I Like Chopin",
    "address": "Gdańsk, Rajska 4C",
+   "events": 4,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "Imprezy malarskie",
+   "address": "Gdańsk, Obrońców Wybrzeża 8B",
    "events": 4,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
@@ -4260,6 +4639,30 @@
    "reason": "brak współrzędnych"
   },
   {
+   "name": "Biblioteka Chełm",
+   "address": "ul. Dragana 26 80-807 Gdańsk Chełm",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (5 kandydatów)"
+  },
+  {
+   "name": "Biblioteka Kokoszki",
+   "address": "ul. Azaliowa 18 80-177 Gdańsk Kokoszki",
+   "events": 3,
+   "reason": "obiekt o zgodnej nazwie za daleko: node/3101772958 „Biblioteka Kokoszki” 316 m"
+  },
+  {
+   "name": "Biblioteka Suchanino",
+   "address": "ul. Paderewskiego 11 80-169 Gdańsk Suchanino",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "Biblioteka Żabianka",
+   "address": "ul. Gospody 3b 80-344 Gdańsk Żabianka",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (3 kandydatów)"
+  },
+  {
    "name": "CH Osowa",
    "address": "Gdańsk, Spacerowa 48",
    "events": 3,
@@ -4278,8 +4681,20 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Dom sąsiedzki",
-   "address": "Gdańsk, Stefana Batorego 18",
+   "name": "Filia Gdańska",
+   "address": "ul. Mariacka 42 80-833 Gdańsk Śródmieście",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "Fundacja Palma",
+   "address": "Gdańsk, Jaśkowa Dolina 4/11",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "GAK Gama",
+   "address": "ul. Starowiejska 15/16 [wejście od Uczniowskiej 10], Letnica",
    "events": 3,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
@@ -4290,40 +4705,10 @@
    "reason": "brak współrzędnych"
   },
   {
-   "name": "GAK Stacja Orunia",
-   "address": "GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk-Orunia",
-   "events": 3,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
-  },
-  {
-   "name": "GAK. Plama",
-   "address": "Gdańsk, Pilotów 11",
-   "events": 3,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
-   "name": "Imprezy malarskie",
-   "address": "Gdańsk, Obrońców Wybrzeża 8B",
-   "events": 3,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
    "name": "Jägspot",
    "address": "Gdańsk, Świętego Ducha 14B",
    "events": 3,
    "reason": "obiekt o zgodnej nazwie za daleko: node/9595316609 „Jägspot” 232 m"
-  },
-  {
-   "name": "Kino IKM",
-   "address": "Gdańsk, Targ Rakowy 11",
-   "events": 3,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
-   "name": "Malarnia",
-   "address": null,
-   "events": 3,
-   "reason": "brak współrzędnych"
   },
   {
    "name": "Muzeum Narodowe",
@@ -4338,20 +4723,38 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Studio1",
-   "address": "Gdańsk, Stągiewna 1",
-   "events": 3,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
    "name": "Teatr Miniatura",
    "address": null,
    "events": 3,
    "reason": "brak współrzędnych"
   },
   {
+   "name": "Wajdeloty 12A",
+   "address": "Gdańsk, Wajdeloty 12A",
+   "events": 3,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (7 kandydatów)"
+  },
+  {
+   "name": "Absinthe",
+   "address": "Gdańsk, Korzenna 33/35 (poziom -1)",
+   "events": 2,
+   "reason": "obiekt o zgodnej nazwie za daleko: node/4381855148 „Café Absinthe” 282 m"
+  },
+  {
    "name": "B90",
    "address": "Gdańsk, Elektryków",
+   "events": 2,
+   "reason": "brak współrzędnych"
+  },
+  {
+   "name": "Biblioteka Kolonia",
+   "address": "ul. Manifestu Połanieckiego 32-34 80-406 Gdańsk Wrzeszcz",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "Centrum Dolna Brama, ul. Dolna Brama 8 sala nr 32",
+   "address": "Gdańsk, Centrum Dolna Brama, ul. Dolna Brama 8 sala nr 32",
    "events": 2,
    "reason": "brak współrzędnych"
   },
@@ -4362,16 +4765,10 @@
    "reason": "obiekt o zgodnej nazwie za daleko: node/4450623606 „Cinema1” 101 m"
   },
   {
-   "name": "Fundacja Palma",
-   "address": "Gdańsk, Jaśkowa Dolina 4/11",
+   "name": "Dom sąsiedzki",
+   "address": "Gdańsk, Stefana Batorego 18",
    "events": 2,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
-   "name": "GAK",
-   "address": "Gdańsk, Dworcowa 9",
-   "events": 2,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
   },
   {
    "name": "GAK Plama",
@@ -4381,9 +4778,21 @@
   },
   {
    "name": "GAK Stacja Orunia",
+   "address": "GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk-Orunia",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "GAK Stacja Orunia",
    "address": "Orunia, Dworcowa 9",
    "events": 2,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "GAK. Plama",
+   "address": "Gdańsk, Pilotów 11",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
    "name": "GAK. Stacja Orunia",
@@ -4404,10 +4813,28 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (3 kandydatów)"
   },
   {
+   "name": "Kino IKM",
+   "address": "Gdańsk, Targ Rakowy 11",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
    "name": "Książka i Wino",
    "address": "Gdańsk, Stary Rynek Oliwski 19",
    "events": 2,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "Leona Droszyńskiego 28A",
+   "address": "Gdańsk, Leona Droszyńskiego 28A",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (7 kandydatów)"
+  },
+  {
+   "name": "Malarnia",
+   "address": null,
+   "events": 2,
+   "reason": "brak współrzędnych"
   },
   {
    "name": "Oddział Etnografii MNG",
@@ -4422,22 +4849,22 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Peron 5",
-   "address": "Gdańsk, Jana Kilińskiego 4 (Stacja Food Hall)",
-   "events": 2,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (5 kandydatów)"
-  },
-  {
-   "name": "Polsat Plus Arena Gdańsk",
-   "address": "Gdańsk, Pokoleń Lechii Gdańsk 1 (Letnica)",
-   "events": 2,
-   "reason": "obiekt o zgodnej nazwie za daleko: way/121394325 „Polsat Plus Arena Gdańsk” 105 m"
-  },
-  {
    "name": "Pomorski Klub Orientacji Harpagan",
    "address": "Gdańsk, al. Zwycięstwa 51 (boczne wejście od strony szlabanu)",
    "events": 2,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
+  },
+  {
+   "name": "Rock Yoga",
+   "address": "Gdańsk, Floriańska 3 (Gdańsk: Chełm, Oliwa, Nowy Port, Gdynia, Pruszcz Gdański)",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "Studio1",
+   "address": "Gdańsk, Stągiewna 1",
+   "events": 2,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
    "name": "TuszTusz",
@@ -4452,12 +4879,6 @@
    "reason": "niejednoznaczne: 2 obiekty o równie dobrej nazwie, sprzeczne tagi (way/238077544 „Międzynarodowe Targi Gdańskie \"AmberExpo\"”; way/238231800 „AmberExpo”)"
   },
   {
-   "name": "Absinthe",
-   "address": "Gdańsk, Korzenna 33/35 (poziom -1)",
-   "events": 1,
-   "reason": "obiekt o zgodnej nazwie za daleko: node/4381855148 „Café Absinthe” 282 m"
-  },
-  {
    "name": "Al. Grunwaldzka 103",
    "address": "Gdańsk, Al. Grunwaldzka 103",
    "events": 1,
@@ -4470,14 +4891,20 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (11 kandydatów)"
   },
   {
-   "name": "Aleja Zwycięstwa 43/43a",
-   "address": "Gdańsk, Aleja Zwycięstwa 43/43a",
+   "name": "American Corner Gdańsk",
+   "address": "Targ Rakowy 5/6 80-806 Gdańsk Śródmieście",
    "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (8 kandydatów)"
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
    "name": "Baptyści - Drugi Zbór",
    "address": "Gdańsk, Konrada Leczkowa 27",
+   "events": 1,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
+  },
+  {
+   "name": "Biblioteka Główna",
+   "address": "Targ Rakowy 5/6 80-806 Gdańsk Śródmieście",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
@@ -4498,12 +4925,6 @@
    "address": "Gdańsk, Cedrowa 27",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (6 kandydatów)"
-  },
-  {
-   "name": "Centrum Dolna Brama, ul. Dolna Brama 8 sala nr 32",
-   "address": "Gdańsk, Centrum Dolna Brama, ul. Dolna Brama 8 sala nr 32",
-   "events": 1,
-   "reason": "brak współrzędnych"
   },
   {
    "name": "Centrum Szkolenia PZTS",
@@ -4590,26 +5011,14 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Fundacja Starter",
-   "address": "Gdańsk, Lęborska 3B",
+   "name": "GAK",
+   "address": "Gdańsk, Dworcowa 9",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
   },
   {
-   "name": "Fundacja Wspólnota Gdańska",
-   "address": "Gdańsk, Opata Jacka Rybińskiego 25 (I piętro)",
-   "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
    "name": "GAK Gama",
    "address": "Gama GAK, ul. Starowiejska 15/16",
-   "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
-  },
-  {
-   "name": "GAK Plama",
-   "address": "Zaspa Młyniec, ul. Pilotów 11",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
@@ -4648,6 +5057,12 @@
    "address": "Gdańsk, Franciszka Hynka 69 (przy SKM Zaspa)",
    "events": 1,
    "reason": "obiekt o zgodnej nazwie za daleko: node/2458973713 „Green Club” 123 m"
+  },
+  {
+   "name": "Guderskiego 1",
+   "address": "Gdańsk, Guderskiego 1",
+   "events": 1,
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (4 kandydatów)"
   },
   {
    "name": "Góra Gradowa",
@@ -4692,12 +5107,6 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Leona Droszyńskiego 28A",
-   "address": "Gdańsk, Leona Droszyńskiego 28A",
-   "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (7 kandydatów)"
-  },
-  {
    "name": "Liceum Sztuk Plastycznych",
    "address": "Gdańsk, Polanki 123",
    "events": 1,
@@ -4714,12 +5123,6 @@
    "address": "Gdańsk, Jelitkowska 20 (Jelitkowo)",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
-  },
-  {
-   "name": "Miałki Szlak 74a",
-   "address": "Gdańsk, Miałki Szlak 74a",
-   "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (5 kandydatów)"
   },
   {
    "name": "Mostownia",
@@ -4770,10 +5173,10 @@
    "reason": "brak współrzędnych"
   },
   {
-   "name": "Patio ASP",
-   "address": "Gdańsk, Akademia Sztuk Pięlnych",
+   "name": "Peron 5",
+   "address": "Gdańsk, Jana Kilińskiego 4 (Stacja Food Hall)",
    "events": 1,
-   "reason": "brak współrzędnych"
+   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (5 kandydatów)"
   },
   {
    "name": "Piaskownica",
@@ -4794,6 +5197,12 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (10 kandydatów)"
   },
   {
+   "name": "Polsat Plus Arena Gdańsk",
+   "address": "Gdańsk, Pokoleń Lechii Gdańsk 1 (Letnica)",
+   "events": 1,
+   "reason": "obiekt o zgodnej nazwie za daleko: way/121394325 „Polsat Plus Arena Gdańsk” 105 m"
+  },
+  {
    "name": "Pomorska Regionalna Organizacja Turystyczna",
    "address": "Gdańsk, Wały Jagiellońskie 2A (Brama Wyżynna)",
    "events": 1,
@@ -4810,12 +5219,6 @@
    "address": "Gdańsk, Korzenna 33/35",
    "events": 1,
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (2 kandydatów)"
-  },
-  {
-   "name": "Rock Yoga",
-   "address": "Gdańsk, Floriańska 3 (Gdańsk: Chełm, Oliwa, Nowy Port, Gdynia, Pruszcz Gdański)",
-   "events": 1,
-   "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
    "name": "SP 12",
@@ -4920,12 +5323,6 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (1 kandydatów)"
   },
   {
-   "name": "Viva Kolor",
-   "address": "Gdańsk, Viva Kolor, ul. Partyzantów 8/112, 80-254 Gdańsk",
-   "events": 1,
-   "reason": "brak współrzędnych"
-  },
-  {
    "name": "Wojewódzka Biblioteka Publiczna - Biblioteka Manhattan",
    "address": "Gdańsk, Targ Rakowy 5/6 (poziom +2)",
    "events": 1,
@@ -4962,8 +5359,8 @@
    "reason": "brak obiektu OSM o zgodnej nazwie ≤ 100 m (5 kandydatów)"
   },
   {
-   "name": "domy kultury GAK: Zaspa, Orunia, Wrzeszcz, Brzeźno, Letnica, Stogi",
-   "address": "domy kultury GAK: Zaspa, Orunia, Wrzeszcz, Brzeźno, Letnica, Stogi",
+   "name": "online",
+   "address": "online",
    "events": 1,
    "reason": "brak współrzędnych"
   },
