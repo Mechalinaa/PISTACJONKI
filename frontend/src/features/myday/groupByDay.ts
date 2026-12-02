@@ -6,6 +6,7 @@
 // - wydarzenia, które już się skończyły, pomijamy.
 
 import type { Event } from '../discover/types/event'
+import { localeTag, t } from '../../i18n'
 
 const TIME_ZONE = 'Europe/Warsaw'
 
@@ -32,10 +33,10 @@ function addDays(key: string, days: number): string {
 
 export function dayLabel(key: string, todayKey: string): string {
     const noon = new Date(`${key}T12:00:00Z`)
-    const dayAndMonth = new Intl.DateTimeFormat('pl-PL', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(noon)
-    if (key === todayKey) return `Dzisiaj – ${dayAndMonth}`
-    if (key === addDays(todayKey, 1)) return `Jutro – ${dayAndMonth}`
-    const weekday = new Intl.DateTimeFormat('pl-PL', { timeZone: 'UTC', weekday: 'long' }).format(noon)
+    const dayAndMonth = new Intl.DateTimeFormat(localeTag(), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(noon)
+    if (key === todayKey) return t('myDay.today', { date: dayAndMonth })
+    if (key === addDays(todayKey, 1)) return t('myDay.tomorrow', { date: dayAndMonth })
+    const weekday = new Intl.DateTimeFormat(localeTag(), { timeZone: 'UTC', weekday: 'long' }).format(noon)
     return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} – ${dayAndMonth}`
 }
 
@@ -65,7 +66,7 @@ export function groupByDay(events: Event[], now: Date = new Date()): DayGroup[] 
         .map(([key, list]) => ({
             dateKey: key,
             label: dayLabel(key, todayKey),
-            events: [...list].sort((a, b) => sortKey(a, key) - sortKey(b, key) || a.title.localeCompare(b.title, 'pl')),
+            events: [...list].sort((a, b) => sortKey(a, key) - sortKey(b, key) || a.title.localeCompare(b.title, localeTag())),
         }))
 }
 

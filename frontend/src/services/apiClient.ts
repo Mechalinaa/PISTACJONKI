@@ -2,12 +2,14 @@
 //
 // - dokleja nagłówek Authorization: Bearer <token> do endpointów wymagających logowania,
 // - zamienia odpowiedź błędu (ProblemDetail, RFC 9457) na ApiError z polem `code`,
-// - przy 401 na endpoincie z tokenem: woła handler, który usuwa token i wylogowuje.
+// - przy 401 na endpoincie z tokenem: woła handler, który usuwa token i wylogowuje,
+// - dokleja Accept-Language (pl/en) – backend zwraca treści w języku interfejsu.
 //
 // Endpointy publiczne (wydarzenia, słownik etykiet, logowanie) wołamy BEZ tokenu,
 // dlatego nieważny token nigdy nie blokuje ich działania.
 
 import { apiUrl } from './apiConfig'
+import { languageHeaders } from '../i18n'
 
 // Format błędu z backendu
 export interface ProblemDetail {
@@ -79,7 +81,7 @@ interface RequestOptions {
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const { method = 'GET', body, auth = false } = options
 
-    const headers: Record<string, string> = { Accept: 'application/json' }
+    const headers: Record<string, string> = { Accept: 'application/json', ...languageHeaders() }
     if (body !== undefined) headers['Content-Type'] = 'application/json'
 
     if (auth) {

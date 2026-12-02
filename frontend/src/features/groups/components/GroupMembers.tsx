@@ -2,8 +2,9 @@ import { Crown, EyeOff, Languages, Pencil, UserMinus } from 'lucide-react'
 
 import LabelList from '../../profiles/components/LabelList'
 import type { Label } from '../../profiles/types/profile'
-import { RELATION_LABELS, describeAge, getLanguageName } from '../../profiles/utils/profileUtils'
+import { relationLabel, describeAge, getLanguageName } from '../../profiles/utils/profileUtils'
 import type { GroupMember, GroupRole } from '../types/group'
+import { useTranslation } from 'react-i18next'
 
 type GroupMembersProps = {
     members: GroupMember[]
@@ -55,12 +56,15 @@ type MemberCardProps = {
 }
 
 function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove }: MemberCardProps) {
+    const { t } = useTranslation()
     const isMyself = member.mine && member.kind === 'SELF'
     const isLimited = member.visibility === 'LIMITED'
 
-    let kindLabel = 'Użytkownik'
+    let kindLabel = t('groups.members.user')
     if (member.kind === 'DEPENDENT') {
-        kindLabel = member.relation ? `Osoba bliska · ${RELATION_LABELS[member.relation]}` : 'Osoba bliska'
+        kindLabel = member.relation
+            ? t('groups.members.closePersonWithRelation', { relation: relationLabel(member.relation) })
+            : t('groups.members.closePerson')
     }
 
     return (
@@ -73,18 +77,18 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                 <div className="member-title">
                     <h4>
                         {member.displayName}
-                        {isMyself && <span className="member-you">(Ty)</span>}
+                        {isMyself && <span className="member-you">{t('groups.members.you')}</span>}
                     </h4>
                     <div className="member-badges">
                         {member.role === 'OWNER' && (
                             <span className="ui-badge solid">
                                 <Crown size={11} />
-                                Właściciel
+                                {t('groups.owner')}
                             </span>
                         )}
                         <span className="ui-badge">{kindLabel}</span>
                         {member.mine && member.kind === 'DEPENDENT' && (
-                            <span className="ui-badge green">Twoja osoba</span>
+                            <span className="ui-badge green">{t('groups.members.yourPerson')}</span>
                         )}
                     </div>
                 </div>
@@ -95,8 +99,8 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                             type="button"
                             className="ui-icon-button"
                             onClick={onEdit}
-                            aria-label={`Edytuj profil ${member.displayName}`}
-                            title="Edytuj profil"
+                            aria-label={t('profiles.editAria', { name: member.displayName })}
+                            title={t('interests.editProfile')}
                         >
                             <Pencil size={16} />
                         </button>
@@ -106,8 +110,8 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                             type="button"
                             className="ui-icon-button danger"
                             onClick={onRemove}
-                            aria-label={`Usuń ${member.displayName} z grupy`}
-                            title="Usuń z grupy"
+                            aria-label={t('groups.members.removeAria', { name: member.displayName })}
+                            title={t('groups.members.remove')}
                         >
                             <UserMinus size={16} />
                         </button>
@@ -117,37 +121,36 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
 
             <ul className="profile-facts">
                 <li>{describeAge(member.age)}</li>
-                {member.kind === 'DEPENDENT' && guardianName && <li>Opiekun: {guardianName}</li>}
+                {member.kind === 'DEPENDENT' && guardianName && <li>{t('groups.members.guardian', { name: guardianName })}</li>}
                 <li>
                     <Languages size={14} />
                     {member.languages.length > 0
                         ? member.languages.map(getLanguageName).join(', ')
-                        : 'Języki: nie podano'}
+                        : t('profiles.languagesUnknown')}
                 </li>
             </ul>
 
             <div className="profile-card-labels">
-                <span className="profile-card-label-title">Zainteresowania</span>
-                <LabelList codes={member.interests} byCode={byCode} emptyText="Brak udostępnionych zainteresowań." />
+                <span className="profile-card-label-title">{t('interests.title')}</span>
+                <LabelList codes={member.interests} byCode={byCode} emptyText={t('groups.members.noInterests')} />
             </div>
 
             {member.preferences.length > 0 && (
                 <div className="profile-card-labels">
-                    <span className="profile-card-label-title">Preferencje</span>
+                    <span className="profile-card-label-title">{t('pages.preferences')}</span>
                     <LabelList codes={member.preferences} byCode={byCode} />
                 </div>
             )}
 
             <div className="profile-card-labels">
-                <span className="profile-card-label-title">Potrzeby i ograniczenia</span>
+                <span className="profile-card-label-title">{t('groups.members.needs')}</span>
                 {member.needsHidden || member.needs === null ? (
                     <p className="member-hidden">
                         <EyeOff size={14} />
-                        Brak udostępnionych informacji. To nie znaczy, że ta osoba nie ma potrzeb – przy
-                        planowaniu i tak je uwzględnimy.
+                        {t('groups.members.needsHidden')}
                     </p>
                 ) : (
-                    <LabelList codes={member.needs} byCode={byCode} emptyText="Brak zgłoszonych potrzeb." />
+                    <LabelList codes={member.needs} byCode={byCode} emptyText={t('groups.members.noNeeds')} />
                 )}
             </div>
 

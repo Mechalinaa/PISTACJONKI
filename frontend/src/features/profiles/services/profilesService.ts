@@ -2,6 +2,7 @@
 // Ścieżki i body dokładnie wg PROFILES_API.md.
 // Konto i zgoda zdrowotna (/api/me, /api/me/consents) są w features/auth/accountService.ts.
 
+import { getLanguage } from '../../../i18n'
 import { apiRequest } from '../../../services/apiClient'
 import type {
     CombinedProfile,
@@ -55,7 +56,7 @@ export function deleteDependent(id: string): Promise<void> {
 
 // ---------- Słownik etykiet (publiczny – bez tokenu) ----------
 
-export function fetchLabels(lang: LabelLanguage = 'pl'): Promise<Label[]> {
+export function fetchLabels(lang: LabelLanguage = getLanguage()): Promise<Label[]> {
     return apiRequest<Label[]>(`/api/labels?lang=${lang}`)
 }
 
@@ -65,7 +66,7 @@ export function fetchLabels(lang: LabelLanguage = 'pl'): Promise<Label[]> {
 
 export function fetchCombinedProfile(
     request: CombinedProfileRequest,
-    lang: LabelLanguage = 'pl'
+    lang: LabelLanguage = getLanguage()
 ): Promise<CombinedProfile> {
     return apiRequest<CombinedProfile>(`/api/profiles/combined?lang=${lang}`, {
         method: 'POST',

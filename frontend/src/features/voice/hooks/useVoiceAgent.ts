@@ -31,11 +31,32 @@ import { notifyAgentDataChanged } from '../agentSync'
 import { currentPlanDate } from '../voiceEvents'
 import { getApiToken } from '../../../services/apiClient'
 import { addToGuestPlan, describeEntry, getGuestPlan, removeFromGuestPlan, toGuestEntry } from '../../dayplans/guestPlan'
+import { getLanguage, t, useLanguage } from '../../../i18n'
+import type { AppLanguage } from '../../../i18n'
 
-const CONNECTION_ERROR: VoiceError = {
-    kind: 'connection',
-    message: 'Nie udało się połączyć z asystentem głosowym. Spróbuj ponownie za chwilę.',
+// Funkcja, nie stała – komunikat w języku wybranym w chwili błędu
+// ---------- Język rozmowy ----------
+// Agent mówi w języku interfejsu. Przekazujemy go:
+//  1. zawsze – jako zmienną dynamiczną ui_language (prompt agenta: docs/ELEVENLABS_AGENT.md §12),
+//     z której agent bierze też replyLang dla narzędzi (nasze teksty z backendu po angielsku),
+//  2. opcjonalnie – jako override języka i pierwszej wiadomości (VITE_ELEVENLABS_LANGUAGE_OVERRIDE=true).
+//     Override działa tylko, gdy agent ma go włączonego w ustawieniach (Security → Overrides); inaczej
+//     ElevenLabs odrzuca połączenie, dlatego domyślnie jest wyłączony.
+//  3. zmiana języka w trakcie rozmowy – sendContextualUpdate (agent nie odpowiada na nią od razu,
+//     ale od następnej wypowiedzi używa nowego języka).
+const LANGUAGE_OVERRIDE = import.meta.env.VITE_ELEVENLABS_LANGUAGE_OVERRIDE === 'true'
+
+const LANGUAGE_NAMES: Record<AppLanguage, string> = { pl: 'Polish', en: 'English' }
+
+function languageSwitchNote(language: AppLanguage): string {
+    return (
+        `The user switched the app interface language to ${LANGUAGE_NAMES[language]} (ui_language=${language}). ` +
+        `From now on speak ${LANGUAGE_NAMES[language]} and pass replyLang="${language}" to tools. ` +
+        'Keep names of events, venues, streets and districts in their original form.'
+    )
 }
+
+const connectionError = (): VoiceError => ({ kind: 'connection', message: t('voice.errors.connection') })
 
 // Zgoda na mikrofon PRZED pobraniem signed URL (adres jest jednorazowy i krótko ważny).
 // Strumień od razu zamykamy – SDK otwiera własny, a zgoda przeglądarki zostaje.
@@ -43,7 +64,7 @@ async function requestMicrophone(): Promise<VoiceError | null> {
     if (!navigator.mediaDevices?.getUserMedia) {
         return {
             kind: 'mic-unavailable',
-            message: 'Ta przeglądarka nie udostępnia mikrofonu. Otwórz aplikację w aktualnej przeglądarce (https).',
+            message: t('voice.errors.micUnsupported'),
         }
     }
     try {
@@ -55,16 +76,15 @@ async function requestMicrophone(): Promise<VoiceError | null> {
         if (name === 'NotAllowedError' || name === 'SecurityError') {
             return {
                 kind: 'mic-denied',
-                message:
-                    'Brak zgody na mikrofon. Zezwól na dostęp w ustawieniach strony (ikona kłódki obok adresu) i spróbuj ponownie.',
+                message: t('voice.errors.micDenied'),
             }
         }
         if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-            return { kind: 'mic-unavailable', message: 'Nie znaleźliśmy mikrofonu. Podłącz go i spróbuj ponownie.' }
+            return { kind: 'mic-unavailable', message: t('voice.errors.micNotFound') }
         }
         return {
             kind: 'mic-unavailable',
-            message: 'Mikrofon jest niedostępny (może używa go inna aplikacja). Spróbuj ponownie.',
+            message: t('voice.errors.micBusy'),
         }
     }
 }
@@ -332,7 +352,7 @@ export function useVoiceAgent() {
         // Treść błędu z SDK nie trafia do UI ani do konsoli (może zawierać adres połączenia)
         onError: () => {
             setPreparing(null)
-            setError(CONNECTION_ERROR)
+            setError(connectionError())
         },
         onDisconnect: (details: DisconnectionDetails) => {
             notifyAgentDataChanged() // agent mógł zapisać plan lub „Wybieram się”
@@ -342,16 +362,35 @@ export function useVoiceAgent() {
             if (details.reason === 'error') {
                 setError({
                     kind: 'interrupted',
-                    message: 'Rozmowa została nieoczekiwanie przerwana. Możesz rozpocząć nową.',
+                    message: t('voice.errors.interrupted'),
                 })
             } else if (details.reason === 'agent') {
-                setNotice('Asystent zakończył rozmowę.')
+                setNotice(t('voice.agentEnded'))
             }
         },
     })
 
     const { status, isSpeaking, isMuted, setMuted, startSession, endSession, sendUserMessage } = conversation
     const isActive = status === 'connected'
+
+    // Język interfejsu zmieniony w trakcie rozmowy → informujemy agenta (bez restartu sesji i bez utraty historii)
+    const language = useLanguage()
+    const sessionLanguageRef = useRef<AppLanguage | null>(null)
+    const { sendContextualUpdate } = conversation
+    useEffect(() => {
+        if (!isActive) {
+            sessionLanguageRef.current = null
+            return
+        }
+        if (sessionLanguageRef.current === null) {
+            sessionLanguageRef.current = language
+            return
+        }
+        if (sessionLanguageRef.current !== language) {
+            sessionLanguageRef.current = language
+            sendContextualUpdate(languageSwitchNote(language))
+        }
+    }, [isActive, language, sendContextualUpdate])
     // W trakcie rozmowy co kilka sekund odświeżamy „Mój dzień” i plan (zmiany robione przez agenta)
     useEffect(() => {
         if (!isActive) return
@@ -406,7 +445,7 @@ export function useVoiceAgent() {
         } catch (caught) {
             if (cancelled()) return
             setPreparing(null)
-            setError(caught instanceof VoiceServiceError ? caught.voiceError : CONNECTION_ERROR)
+            setError(caught instanceof VoiceServiceError ? caught.voiceError : connectionError())
             return
         }
 
@@ -416,6 +455,7 @@ export function useVoiceAgent() {
         setMode(kind)
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date())
         const planDate = currentPlanDate()
+        const uiLanguage = getLanguage()
         startSession({
             signedUrl: signed.signedUrl,
             textOnly: kind === 'text',
@@ -426,7 +466,12 @@ export function useVoiceAgent() {
                 plan_date: planDate ?? today,
                 conversation_mode: planDate ? 'plan_day' : 'general',
                 user_status: signed.userToken ? 'logged_in' : 'guest',
+                ui_language: uiLanguage,
+                ui_language_name: LANGUAGE_NAMES[uiLanguage],
             },
+            ...(LANGUAGE_OVERRIDE
+                ? { overrides: { agent: { language: uiLanguage, firstMessage: t('voice.firstMessage') } } }
+                : {}),
         })
     }, [preparing, status, mode, startSession, endSession, resetConversation])
 

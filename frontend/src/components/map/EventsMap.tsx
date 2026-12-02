@@ -4,15 +4,14 @@ import { MapPin, MapPinOff } from 'lucide-react'
 
 import type { Event } from '../../features/discover/types/event'
 import { formatEventDate, formatEventTime } from '../../features/discover/utils/eventUtils'
-import { pluralize } from '../../utils/format'
 import BaseMap from './BaseMap'
 import { EventsLayer, StartMarker } from './EventsLayer'
 import type { MapPoint, MapStartPoint } from './types'
 import { groupEventsByPlace, placeLabel } from './mapUtils'
 import type { PlaceLabels } from './mapUtils'
 import { useLargeMarkers } from './useLargeMarkers'
+import { useTranslation } from 'react-i18next'
 
-const eventsWord = (count: number) => pluralize(count, 'wydarzenie', 'wydarzenia', 'wydarzeń')
 
 export type EventsMapProps = {
     events: Event[]
@@ -43,6 +42,7 @@ function EventsMap({
     largeMarkers,
     className,
 }: EventsMapProps) {
+    const { t } = useTranslation()
     const large = useLargeMarkers(largeMarkers)
     const mapRef = useRef<LeafletMap>(null)
     const markers = useRef(new Map<string, LeafletMarker>())
@@ -74,8 +74,8 @@ function EventsMap({
 
     const label =
         ariaLabel ??
-        `Mapa wydarzeń: ${located} ${eventsWord(located)} w ${places.length} ${pluralize(places.length, 'miejscu', 'miejscach', 'miejscach')}` +
-            (withoutLocation.length > 0 ? `, ${withoutLocation.length} bez lokalizacji (są na liście)` : '')
+        t('map.eventsAria', { events: t('events.count', { count: located }), places: t('map.places', { count: places.length }) }) +
+            (withoutLocation.length > 0 ? t('map.eventsAriaMissing', { count: withoutLocation.length }) : '')
 
     return (
         <div className={`gm-layout ${showList ? '' : 'gm-layout--single'} ${className ?? ''}`}>
@@ -91,16 +91,16 @@ function EventsMap({
                     />
                 </BaseMap>
                 <p className="gm-caption">
-                    Na mapie: {located} z {events.length} {eventsWord(events.length)}
-                    {withoutLocation.length > 0 && ` · bez lokalizacji: ${withoutLocation.length}`}
-                    {origin && ' · S = punkt startu'}
+                    {t('map.onMapOf', { located, total: t('events.count', { count: events.length }) })}
+                    {withoutLocation.length > 0 && ` · ${t('map.withoutLocationShort', { count: withoutLocation.length })}`}
+                    {origin && ` · ${t('map.startLegend')}`}
                 </p>
             </div>
 
             {showList && (
                 <div className="gm-side">
                     {places.length > 0 && (
-                        <ol className="gm-list" aria-label="Wydarzenia na mapie">
+                        <ol className="gm-list" aria-label={t('nav.hints.map')}>
                             {places.map((place) => {
                                 const placeText = placeLabel(place, labels)
                                 return (
@@ -137,8 +137,8 @@ function EventsMap({
                                             type="button"
                                             className="gm-list-locate"
                                             onClick={() => focusPlace(place.key)}
-                                            aria-label={`Pokaż na mapie: punkt ${placeText}, ${place.venueName}`}
-                                            title="Pokaż na mapie"
+                                            aria-label={t('map.showOnMapAria', { label: placeText, venue: place.venueName })}
+                                            title={t('map.showOnMap')}
                                         >
                                             <MapPin size={16} />
                                         </button>
@@ -149,12 +149,12 @@ function EventsMap({
                     )}
 
                     {withoutLocation.length > 0 && (
-                        <section className="gm-missing" aria-label="Wydarzenia bez lokalizacji">
+                        <section className="gm-missing" aria-label={t('map.withoutLocationAria')}>
                             <h4>
                                 <MapPinOff size={16} />
-                                Bez lokalizacji: {withoutLocation.length}
+                                {t('map.withoutLocationTitle', { count: withoutLocation.length })}
                             </h4>
-                            <p>Źródło nie podaje dokładnego miejsca, więc nie ma ich na mapie.</p>
+                            <p>{t('map.withoutLocationText')}</p>
                             <ul>
                                 {withoutLocation.map((event) => {
                                     const time = formatEventTime(event)

@@ -5,20 +5,22 @@ import GoingButton from '../../myday/components/GoingButton'
 import { formatEventDate, formatEventTime, formatPrice, getCategoryLabel } from '../../discover/utils/eventUtils'
 import type { Event } from '../../discover/types/event'
 import type { VoiceRecommendation } from '../types/voice'
+import { useTranslation } from 'react-i18next'
 
 // Karta wydarzenia w rozmowie (display_recommended_events). Cała karta jest jednym przyciskiem
 // otwierającym istniejące szczegóły (EventDetails). Pokazujemy tylko pola, które mają wartość.
 function RecommendedEventCard({ event, onOpen }: { event: Event; onOpen: (event: Event) => void }) {
+    const { t } = useTranslation()
     const time = formatEventTime(event)
     const date = [formatEventDate(event), time].filter(Boolean).join(', ')
     const place = [event.venue.name, event.venue.district].filter(Boolean).join(' · ')
     const formattedPrice = formatPrice(event.price)
-    const price = formattedPrice === 'Brak danych o cenie' ? null : formattedPrice
+    const price = formattedPrice === t('price.noData') ? null : formattedPrice
     const category = event.category ? getCategoryLabel(event.category) : null
 
     return (
         <li className="voice-rec-card">
-            <button type="button" onClick={() => onOpen(event)} aria-label={`${event.title} – pokaż szczegóły`}>
+            <button type="button" onClick={() => onOpen(event)} aria-label={t('voice.recs.showDetails', { title: event.title })}>
                 <span className="voice-rec-image">
                     <EventImage imageUrl={event.imageUrl} category={event.category} />
                     {category && <span className="voice-rec-category">{category}</span>}
@@ -58,13 +60,14 @@ type RecommendedEventsProps = {
 
 // Jeden blok rekomendacji w historii rozmowy: ładowanie, błąd, brak wyników albo przewijana lista kart.
 function RecommendedEvents({ recommendation, onOpen, onRetry }: RecommendedEventsProps) {
+    const { t } = useTranslation()
     const { status, events, missingIds } = recommendation
 
     if (status === 'loading') {
         return (
             <p className="voice-rec-state" role="status">
                 <Loader2 size={18} className="voice-spin" aria-hidden="true" />
-                Wczytuję polecane wydarzenia…
+                {t('voice.recs.loading')}
             </p>
         )
     }
@@ -73,7 +76,7 @@ function RecommendedEvents({ recommendation, onOpen, onRetry }: RecommendedEvent
         return (
             <p className="voice-rec-state" role="status">
                 <CircleAlert size={18} aria-hidden="true" />
-                Nie udało się znaleźć wydarzeń polecanych przez agenta.
+                {t('voice.recs.notFound')}
             </p>
         )
     }
@@ -82,17 +85,17 @@ function RecommendedEvents({ recommendation, onOpen, onRetry }: RecommendedEvent
         return (
             <div className="voice-rec-state error" role="alert">
                 <CircleAlert size={18} aria-hidden="true" />
-                <span>Nie udało się pobrać polecanych wydarzeń.</span>
+                <span>{t('voice.recs.failed')}</span>
                 <button type="button" onClick={() => onRetry(recommendation.id)}>
                     <RefreshCw size={16} aria-hidden="true" />
-                    Spróbuj ponownie
+                    {t('common.retry')}
                 </button>
             </div>
         )
     }
 
     return (
-        <section className="voice-recs" aria-label={`Polecane wydarzenia (${events.length})`}>
+        <section className="voice-recs" aria-label={t('voice.recs.aria', { count: events.length })}>
             <ul className="voice-rec-list">
                 {events.map((event) => (
                     <RecommendedEventCard key={event.id} event={event} onOpen={onOpen} />
@@ -100,9 +103,7 @@ function RecommendedEvents({ recommendation, onOpen, onRetry }: RecommendedEvent
             </ul>
             {missingIds.length > 0 && (
                 <p className="voice-rec-note">
-                    {missingIds.length === 1
-                        ? 'Jednego wydarzenia nie ma już w bazie.'
-                        : `${missingIds.length} wydarzeń nie ma już w bazie.`}
+                    {t('voice.recs.missing', { count: missingIds.length })}
                 </p>
             )}
         </section>

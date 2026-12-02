@@ -55,13 +55,15 @@ public class SecurityConfig {
     static final String[] AGENT_SESSION_PATHS = {
             "/api/events/*/participation", "/api/events/my-day",
             "/api/day-plans", "/api/day-plans/**",
-            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**"};
+            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**",
+            "/api/translations"};
 
     private static final String[] AUTHENTICATED = {
             "/api/me", "/api/me/**", "/api/groups", "/api/groups/**", "/api/profiles/**",
             "/api/events/*/participation", "/api/events/my-day",
             "/api/day-plans", "/api/day-plans/**",
-            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**"};
+            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**",
+            "/api/translations"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder, AgentSessionTokens agentSessions)

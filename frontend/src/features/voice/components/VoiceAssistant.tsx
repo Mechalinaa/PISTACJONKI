@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import SideDrawer from '../../../components/SideDrawer'
 import { onOpenVoiceAssistant } from '../voiceEvents'
 import type { VoiceSessionProps } from './VoiceSession'
+import { useTranslation } from 'react-i18next'
 import '../voice.css'
 
 // Asystent głosowy dostępny na każdej stronie (także dla gościa – endpoint signed-url jest publiczny).
@@ -12,6 +13,7 @@ import '../voice.css'
 // Rozmowę (SDK ElevenLabs) obsługuje VoiceSession – jest duży, więc wczytujemy go przy pierwszym kliknięciu.
 // Zamknięcie panelu kończy rozmowę (VoiceSession reaguje na open=false).
 function VoiceAssistant() {
+    const { t } = useTranslation()
     const [Session, setSession] = useState<ComponentType<VoiceSessionProps> | null>(null)
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -47,13 +49,13 @@ function VoiceAssistant() {
         <>
             {loadFailed && (
                 <p className="voice-fab-error" role="alert">
-                    Nie udało się wczytać asystenta. Sprawdź połączenie i spróbuj ponownie.
+                    {t('voice.loadFailed')}
                 </p>
             )}
             {/* Panel otwierają przyciski „Porozmawiaj z agentem” (openVoiceAssistant) – osobnego przycisku tu nie ma */}
             {loading && (
                 <p className="visually-hidden" role="status">
-                    Wczytuję agenta…
+                    {t('voice.loadingAgent')}
                 </p>
             )}
 

@@ -3,6 +3,7 @@ import { Eye, EyeOff, Pencil, Trash2 } from 'lucide-react'
 import type { Label, Profile } from '../types/profile'
 import { describeAge, describeProfileKind, getLanguageName } from '../utils/profileUtils'
 import LabelList from './LabelList'
+import { useTranslation } from 'react-i18next'
 
 type ProfileCardProps = {
     profile: Profile
@@ -14,6 +15,7 @@ type ProfileCardProps = {
 // Karta profilu: własnego (wyróżniona) albo podopiecznego.
 // Jeden przycisk edycji w nagłówku karty.
 function ProfileCard({ profile, byCode, onEdit, onDelete }: ProfileCardProps) {
+    const { t } = useTranslation()
     const isSelf = profile.kind === 'SELF'
     const hasType = (type: Label['type']) => profile.labels.some((code) => byCode.get(code)?.type === type)
     const hasNeeds = hasType('NEED')
@@ -22,7 +24,7 @@ function ProfileCard({ profile, byCode, onEdit, onDelete }: ProfileCardProps) {
         describeAge(profile.age),
         profile.languages.length > 0
             ? profile.languages.map(getLanguageName).join(', ')
-            : 'Języki: nie podano',
+            : t('profiles.languagesUnknown'),
     ]
 
     return (
@@ -42,18 +44,18 @@ function ProfileCard({ profile, byCode, onEdit, onDelete }: ProfileCardProps) {
                         type="button"
                         className="ui-button-outline profile-edit-button"
                         onClick={onEdit}
-                        aria-label={`Edytuj profil ${profile.displayName}`}
+                        aria-label={t('profiles.editAria', { name: profile.displayName })}
                     >
                         <Pencil size={14} />
-                        Edytuj
+                        {t('common.edit')}
                     </button>
                     {onDelete && (
                         <button
                             type="button"
                             className="ui-icon-button danger"
                             onClick={onDelete}
-                            aria-label={`Usuń profil ${profile.displayName}`}
-                            title="Usuń profil"
+                            aria-label={t('profiles.deleteAria', { name: profile.displayName })}
+                            title={t('profiles.delete')}
                         >
                             <Trash2 size={17} />
                         </button>
@@ -64,26 +66,26 @@ function ProfileCard({ profile, byCode, onEdit, onDelete }: ProfileCardProps) {
             <p className="profile-facts-line">{facts.join(' · ')}</p>
 
             <div className="profile-card-labels">
-                <span className="profile-card-label-title">Zainteresowania</span>
+                <span className="profile-card-label-title">{t('interests.title')}</span>
                 <LabelList
                     codes={profile.labels}
                     byCode={byCode}
                     type="INTEREST"
                     limit={8}
-                    emptyText="Nie wybrano jeszcze zainteresowań."
+                    emptyText={t('profiles.noInterests')}
                 />
             </div>
 
             {hasType('PREFERENCE') && (
                 <div className="profile-card-labels">
-                    <span className="profile-card-label-title">Preferencje</span>
+                    <span className="profile-card-label-title">{t('pages.preferences')}</span>
                     <LabelList codes={profile.labels} byCode={byCode} type="PREFERENCE" limit={5} />
                 </div>
             )}
 
             {hasNeeds && (
                 <div className="profile-card-labels">
-                    <span className="profile-card-label-title">Potrzeby i dostępność</span>
+                    <span className="profile-card-label-title">{t('profiles.needsTitle')}</span>
                     <LabelList codes={profile.labels} byCode={byCode} type="NEED" limit={5} />
                 </div>
             )}
@@ -95,8 +97,8 @@ function ProfileCard({ profile, byCode, onEdit, onDelete }: ProfileCardProps) {
                 <p className="profile-visibility">
                     {profile.needsVisibleToGroups ? <Eye size={14} /> : <EyeOff size={14} />}
                     {profile.needsVisibleToGroups
-                        ? 'Twoje potrzeby widzą członkowie Twoich grup'
-                        : 'Twoje potrzeby są ukryte przed grupami'}
+                        ? t('profiles.needsVisible')
+                        : t('profiles.needsHidden')}
                 </p>
             )}
         </article>

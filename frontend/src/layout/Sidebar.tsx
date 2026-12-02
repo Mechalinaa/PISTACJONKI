@@ -1,5 +1,8 @@
 import { CalendarCheck, CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
 
+import { useTranslation } from 'react-i18next'
+
+import { pageLabelKey } from '../routes'
 import type { PageName } from '../routes'
 import './layout.css'
 
@@ -14,17 +17,19 @@ type SidebarProps = {
 
 // Menu główne po zalogowaniu.
 // Asystent głosowy NIE jest zakładką: ma własny przycisk widoczny na każdej stronie.
+// hint = klucz tłumaczenia (nav.hints.*)
 const navigation: { name: PageName; icon: typeof Compass; hint: string }[] = [
-    { name: 'Odkrywaj', icon: Compass, hint: 'Wydarzenia dopasowane do Ciebie' },
-    { name: 'Zaplanuj', icon: CalendarDays, hint: 'Plan dnia z agentem lub wyszukiwanie' },
-    { name: 'Mój dzień', icon: CalendarCheck, hint: 'Wydarzenia, na które się wybierasz' },
-    { name: 'Plan B', icon: CloudRain, hint: 'Alternatywny plan pod dachem na wypadek deszczu' },
-    { name: 'Preferencje', icon: SlidersHorizontal, hint: 'Twoje zainteresowania i filtry' },
-    { name: 'Mapa', icon: Map, hint: 'Wydarzenia na mapie' },
-    { name: 'Grupy', icon: Users, hint: 'Bliscy i wspólne wyjścia' },
+    { name: 'Odkrywaj', icon: Compass, hint: 'discover' },
+    { name: 'Zaplanuj', icon: CalendarDays, hint: 'plan' },
+    { name: 'Mój dzień', icon: CalendarCheck, hint: 'myDay' },
+    { name: 'Plan B', icon: CloudRain, hint: 'planB' },
+    { name: 'Preferencje', icon: SlidersHorizontal, hint: 'preferences' },
+    { name: 'Mapa', icon: Map, hint: 'map' },
+    { name: 'Grupy', icon: Users, hint: 'groups' },
 ]
 
 function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userName, onSignOut }: SidebarProps) {
+    const { t } = useTranslation()
     const goTo = (page: PageName) => {
         setActivePage(page)
         setMobileMenu(false)
@@ -40,16 +45,16 @@ function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userNam
 
                     <div>
                         <span className="brand-name">GdańskSięDzieje</span>
-                        <span className="brand-caption">GDAŃSK NA DZIŚ</span>
+                        <span className="brand-caption">{t('nav.caption')}</span>
                     </div>
 
-                    <button className="mobile-close" onClick={() => setMobileMenu(false)} aria-label="Zamknij menu">
+                    <button className="mobile-close" onClick={() => setMobileMenu(false)} aria-label={t('nav.closeMenu')}>
                         <X size={20} />
                     </button>
                 </div>
 
-                <nav className="nav-section" aria-label="Menu główne">
-                    <span className="nav-label">MENU GŁÓWNE</span>
+                <nav className="nav-section" aria-label={t('nav.mainMenu')}>
+                    <span className="nav-label">{t('nav.mainMenuLabel')}</span>
 
                     {navigation.map((item) => {
                         const Icon = item.icon
@@ -61,10 +66,10 @@ function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userNam
                                 className={`nav-item ${active ? 'active' : ''}`}
                                 onClick={() => goTo(item.name)}
                                 aria-current={active ? 'page' : undefined}
-                                title={item.hint}
+                                title={t(`nav.hints.${item.hint}`)}
                             >
                                 <Icon size={20} />
-                                <span>{item.name}</span>
+                                <span>{t(pageLabelKey(item.name))}</span>
 
                                 {active && <ChevronRight className="nav-arrow" size={16} />}
                             </button>
@@ -78,20 +83,20 @@ function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userNam
                             {userName.charAt(0).toUpperCase()}
                         </div>
                         <div className="sidebar-account-text">
-                            <span className="sidebar-user-caption">Zalogowano jako</span>
+                            <span className="sidebar-user-caption">{t('nav.signedInAs')}</span>
                             <strong>{userName}</strong>
                         </div>
                     </div>
 
                     <button type="button" className="sidebar-signout" onClick={onSignOut}>
                         <LogOut size={18} />
-                        Wyloguj się
+                        {t('nav.signOut')}
                     </button>
                 </div>
             </aside>
 
             {mobileMenu && (
-                <button className="mobile-overlay" onClick={() => setMobileMenu(false)} aria-label="Zamknij menu" />
+                <button className="mobile-overlay" onClick={() => setMobileMenu(false)} aria-label={t('nav.closeMenu')} />
             )}
         </>
     )

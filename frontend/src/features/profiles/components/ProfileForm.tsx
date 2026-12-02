@@ -23,11 +23,14 @@ import {
     MAX_NOTE_LENGTH,
     MIN_BIRTH_YEAR,
     PROFILE_LANGUAGES,
-    RELATION_LABELS,
+    RELATIONS,
+    relationLabel,
 } from '../utils/profileUtils'
 import HealthConsent from './HealthConsent'
 import LanguagePicker from './LanguagePicker'
 import ProfileLabels from './ProfileLabels'
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../../../i18n'
 
 type ProfileFormProps = {
     target: ProfileTarget
@@ -40,6 +43,7 @@ type ProfileFormProps = {
 // Formularz edycji profilu w oknie dialogowym.
 // Najpierw pobiera aktualny profil (GET /api/me/profile albo /api/me/dependents/{id}).
 function ProfileForm({ target, hasHealthConsent, onSaved, onConsentGiven, onClose }: ProfileFormProps) {
+    const { t } = useTranslation()
     const dependentId = target.type === 'dependent' ? target.id : null
 
     const loadProfile = useCallback(
@@ -51,14 +55,14 @@ function ProfileForm({ target, hasHealthConsent, onSaved, onConsentGiven, onClos
 
     const title =
         target.type === 'self'
-            ? 'Edytuj swój profil'
+            ? t('profileForm.titleSelf')
             : target.type === 'newDependent'
-              ? 'Nowa osoba'
-              : 'Edytuj osobę'
+              ? t('profileForm.titleNew')
+              : t('profileForm.titleEdit')
 
     let content
     if (target.type !== 'newDependent' && loading) {
-        content = <LoadingBox text="Wczytuję profil…" />
+        content = <LoadingBox text={t('interests.loading')} />
     } else if (target.type !== 'newDependent' && (error || !profile)) {
         content = <ErrorBox error={error} onRetry={reload} />
     } else {
@@ -112,7 +116,7 @@ function toFormValues(profile: Profile | null): FormValues {
         relation: profile?.relation ?? '',
         birthYear: profile?.birthYear?.toString() ?? '',
         // Zostawiamy tylko języki dostępne w aplikacji (pl, en, uk)
-        languages: (profile?.languages ?? []).filter((code) => code in PROFILE_LANGUAGES),
+        languages: (profile?.languages ?? []).filter((code) => PROFILE_LANGUAGES.includes(code)),
         labels: profile?.labels ?? [],
         needsVisibleToGroups: profile?.needsVisibleToGroups ?? false,
         note: profile?.note ?? '',
@@ -124,23 +128,24 @@ function validate(values: FormValues, isSelf: boolean): FormErrors {
     const currentYear = new Date().getFullYear()
 
     const name = values.displayName.trim()
-    if (!name) errors.displayName = 'Podaj imię lub nazwę profilu.'
-    else if (name.length > MAX_NAME_LENGTH) errors.displayName = `Maksymalnie ${MAX_NAME_LENGTH} znaków.`
+    if (!name) errors.displayName = i18n.t('profileForm.errors.name')
+    else if (name.length > MAX_NAME_LENGTH) errors.displayName = i18n.t('profileForm.errors.maxChars', { max: MAX_NAME_LENGTH })
 
-    if (!isSelf && !values.relation) errors.relation = 'Wybierz, kim jest ta osoba.'
+    if (!isSelf && !values.relation) errors.relation = i18n.t('profileForm.errors.relation')
 
     const year = values.birthYear.trim()
     if (year && (!/^\d{4}$/.test(year) || Number(year) < MIN_BIRTH_YEAR || Number(year) > currentYear)) {
-        errors.birthYear = `Podaj rok od ${MIN_BIRTH_YEAR} do ${currentYear}.`
+        errors.birthYear = i18n.t('profileForm.errors.year', { min: MIN_BIRTH_YEAR, max: currentYear })
     }
 
-    if (values.labels.length > MAX_LABELS) errors.labels = `Maksymalnie ${MAX_LABELS} etykiet.`
-    if (!isSelf && values.note.length > MAX_NOTE_LENGTH) errors.note = `Maksymalnie ${MAX_NOTE_LENGTH} znaków.`
+    if (values.labels.length > MAX_LABELS) errors.labels = i18n.t('profileForm.errors.labels', { max: MAX_LABELS })
+    if (!isSelf && values.note.length > MAX_NOTE_LENGTH) errors.note = i18n.t('profileForm.errors.maxChars', { max: MAX_NOTE_LENGTH })
 
     return errors
 }
 
 function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGiven, onClose }: ProfileEditorProps) {
+    const { t } = useTranslation()
     const labelsState = useLabels()
     const { byCode } = labelsState
 
@@ -217,11 +222,11 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
             // Usuwamy z formularza etykiety, których nie ma już w słowniku
             const invalid = new Set(error.invalidLabels)
             setValues({ ...formValues, labels: formValues.labels.filter((code) => !invalid.has(code)) })
-            setApiMessage(`${invalid.size} wybranych opcji nie ma już na liście – usunęliśmy je. Zapisz ponownie.`)
+            setApiMessage(t('profileForm.unknownLabels', { count: invalid.size }))
             return
         }
         if (error.code === VALIDATION_ERROR) {
-            setApiMessage(`${describeApiError(error)} Sprawdź: ${describeFieldErrors(error).join(', ')}.`)
+            setApiMessage(t('profileForm.validation', { message: describeApiError(error), fields: describeFieldErrors(error).join(', ') }))
             return
         }
         if (error.code === 'INVALID_BIRTH_YEAR') {
@@ -236,7 +241,7 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
         const found = validate(values, isSelf)
         setErrors(found)
         if (Object.keys(found).length > 0) {
-            setApiMessage('Popraw zaznaczone pola.')
+            setApiMessage(t('profileForm.fixFields'))
             return
         }
         void save(values)
@@ -270,17 +275,17 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
         <form className="ui-form profile-form" onSubmit={handleSubmit} noValidate>
             {/* 1. PODSTAWOWE INFORMACJE */}
             <section className="profile-form-section first">
-                <SectionTitle icon={<UserRound size={16} />} title={isSelf ? 'O Tobie' : 'O tej osobie'} />
+                <SectionTitle icon={<UserRound size={16} />} title={isSelf ? t('profileForm.aboutYou') : t('profileForm.aboutPerson')} />
 
                 <div className={`profile-form-grid ${isSelf ? '' : 'three'}`}>
                     <div className="form-field">
-                        <label htmlFor="pf-name">{isSelf ? 'Imię' : 'Imię lub nazwa'}</label>
+                        <label htmlFor="pf-name">{isSelf ? t('account.editName.label') : t('profileForm.nameOrLabel')}</label>
                         <input
                             id="pf-name"
                             type="text"
                             value={values.displayName}
                             maxLength={MAX_NAME_LENGTH}
-                            placeholder={isSelf ? 'Np. Ania' : 'Np. Zosia'}
+                            placeholder={isSelf ? t('profileForm.namePlaceholderSelf') : t('profileForm.namePlaceholderOther')}
                             onChange={(e) => update('displayName', e.target.value)}
                             aria-invalid={Boolean(errors.displayName)}
                         />
@@ -289,17 +294,17 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
 
                     {!isSelf && (
                         <div className="form-field">
-                            <label htmlFor="pf-relation">Kim jest ta osoba?</label>
+                            <label htmlFor="pf-relation">{t('profileForm.relation')}</label>
                             <select
                                 id="pf-relation"
                                 value={values.relation}
                                 onChange={(e) => update('relation', e.target.value as Relation | '')}
                                 aria-invalid={Boolean(errors.relation)}
                             >
-                                <option value="">Wybierz…</option>
-                                {(Object.keys(RELATION_LABELS) as Relation[]).map((relation) => (
+                                <option value="">{t('filters.choose')}</option>
+                                {RELATIONS.map((relation) => (
                                     <option key={relation} value={relation}>
-                                        {RELATION_LABELS[relation]}
+                                        {relationLabel(relation)}
                                     </option>
                                 ))}
                             </select>
@@ -308,13 +313,13 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                     )}
 
                     <div className="form-field">
-                        <label htmlFor="pf-year">Rok urodzenia {isSelf && <span className="optional">(opcjonalnie)</span>}</label>
+                        <label htmlFor="pf-year">{t('errors.fields.birthYear')} {isSelf && <span className="optional">{t('profileForm.optional')}</span>}</label>
                         <input
                             id="pf-year"
                             type="text"
                             inputMode="numeric"
                             maxLength={4}
-                            placeholder="Np. 1990"
+                            placeholder={t('profileForm.yearPlaceholder')}
                             value={values.birthYear}
                             onChange={(e) => update('birthYear', e.target.value)}
                             aria-invalid={Boolean(errors.birthYear)}
@@ -325,13 +330,13 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
 
                 <p className="ui-field-hint">
                     {isSelf
-                        ? 'Wiek pomaga dobrać wydarzenia z ograniczeniem wiekowym.'
-                        : 'Rok urodzenia jest zalecany – część wydarzeń ma minimalny wiek uczestników.'}
+                        ? t('profileForm.ageHintSelf')
+                        : t('profileForm.ageHintOther')}
                 </p>
 
                 <div className="profile-form-subsection">
-                    <span className="profile-form-label">Języki</span>
-                    <p className="ui-muted">W jakich językach wydarzenie będzie zrozumiałe?</p>
+                    <span className="profile-form-label">{t('errors.fields.languages')}</span>
+                    <p className="ui-muted">{t('profileForm.languagesHint')}</p>
                     <LanguagePicker selected={values.languages} onChange={(change) => updateList('languages', change)} />
                 </div>
             </section>
@@ -339,7 +344,7 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
             {labelsUnavailable ? (
                 <section className="profile-form-section">
                     {labelsState.loading ? (
-                        <LoadingBox text="Wczytuję listę zainteresowań…" />
+                        <LoadingBox text={t('preferences.loadingLabels')} />
                     ) : (
                         <ErrorBox error={labelsState.error} onRetry={labelsState.reload} />
                     )}
@@ -350,8 +355,8 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                     <section className="profile-form-section">
                         <SectionTitle
                             icon={<Sparkles size={16} />}
-                            title="Zainteresowania"
-                            description="Co lubisz robić? Na tej podstawie dobieramy wydarzenia."
+                            title={t('interests.title')}
+                            description={t('profileForm.interestsHint')}
                         />
                         <ProfileLabels
                             labels={labelsOfType('INTEREST')}
@@ -365,8 +370,8 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                     <section className="profile-form-section">
                         <SectionTitle
                             icon={<SlidersHorizontal size={16} />}
-                            title="Preferencje"
-                            description="Miękkie wskazówki – wpływają na kolejność propozycji, nie wykluczają wydarzeń."
+                            title={t('pages.preferences')}
+                            description={t('profileForm.preferencesHint')}
                         />
                         <ProfileLabels
                             labels={labelsOfType('PREFERENCE')}
@@ -385,23 +390,20 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                         >
                             <span>
                                 <HeartPulse size={16} />
-                                Potrzeby i dostępność
-                                <span className="optional">(opcjonalnie)</span>
+                                {t('profiles.needsTitle')}
+                                <span className="optional">{t('profileForm.optional')}</span>
                                 {selectedNeedCount > 0 && <span className="ui-badge green">{selectedNeedCount}</span>}
                             </span>
                             <ChevronDown size={17} className="profile-form-chevron" />
                         </button>
-                        <p className="ui-muted">Warunki, które muszą być spełnione, np. dostęp bez schodów.</p>
+                        <p className="ui-muted">{t('profileForm.needsHint')}</p>
 
                         {needsOpen && (
                             <div className="profile-form-needs">
                                 <div className="ui-alert info">
                                     <Info size={16} />
                                     <span>
-                                        To dane o zdrowiu – zapisujemy je tylko za Twoją zgodą
-                                        {hasHealthConsent
-                                            ? '. Zgodę możesz wycofać w Ustawieniach.'
-                                            : ' (zapytamy o nią przy zapisie).'}
+                                        {hasHealthConsent ? t('profileForm.healthWithConsent') : t('profileForm.healthWithoutConsent')}
                                     </span>
                                 </div>
 
@@ -419,9 +421,8 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                                             onChange={(e) => update('needsVisibleToGroups', e.target.checked)}
                                         />
                                         <span>
-                                            <strong>Pokazuj moje potrzeby członkom grup</strong>
-                                            Gdy wyłączone, i tak uwzględnimy je przy wspólnych planach, ale nikt nie
-                                            zobaczy, czyje są.
+                                            <strong>{t('profileForm.showNeeds')}</strong>
+                                            {t('profileForm.showNeedsHint')}
                                         </span>
                                     </label>
                                 )}
@@ -436,13 +437,13 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
                 <section className="profile-form-section">
                     <SectionTitle
                         icon={<MessageSquareText size={16} />}
-                        title="Informacja dla członków grup"
-                        description="Opcjonalnie – np. „boi się ciemności”. Widzą ją osoby z grup, do których dodasz tę osobę."
+                        title={t('profileForm.noteTitle')}
+                        description={t('profileForm.noteHint')}
                     />
                     <div className="form-field">
                         <textarea
                             id="pf-note"
-                            aria-label="Informacja dla członków grup"
+                            aria-label={t('profileForm.noteTitle')}
                             value={values.note}
                             maxLength={MAX_NOTE_LENGTH}
                             onChange={(e) => update('note', e.target.value)}
@@ -458,9 +459,9 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
             {consentRequired && (
                 <HealthConsent
                     onConsent={giveConsentAndSave}
-                    confirmLabel="Wyrażam zgodę i zapisuję"
+                    confirmLabel={t('preferences.consentAndSave')}
                     onDecline={saveWithoutNeeds}
-                    declineLabel="Zapisz bez potrzeb zdrowotnych"
+                    declineLabel={t('profileForm.saveWithoutHealth')}
                     busy={busy}
                 />
             )}
@@ -474,11 +475,11 @@ function ProfileEditor({ isSelf, profile, hasHealthConsent, onSaved, onConsentGi
 
             <div className="profile-form-footer">
                 <button type="button" className="ui-button-outline" onClick={onClose} disabled={busy}>
-                    Anuluj
+                    {t('common.cancel')}
                 </button>
                 {!consentRequired && (
                     <button type="submit" className="submit-button" disabled={busy}>
-                        {busy ? 'Zapisuję…' : profile ? 'Zapisz zmiany' : 'Utwórz profil'}
+                        {busy ? t('common.saving') : profile ? t('common.saveChanges') : t('profileForm.create')}
                     </button>
                 )}
             </div>

@@ -1,6 +1,7 @@
 import { List, Map as MapIcon } from 'lucide-react'
 
 import type { ViewMode } from '../types/event'
+import { useTranslation } from 'react-i18next'
 
 type ViewSwitcherProps = {
     view: ViewMode
@@ -9,8 +10,9 @@ type ViewSwitcherProps = {
 
 // Przełącznik widoku: Lista / Mapa
 function ViewSwitcher({ view, onChange }: ViewSwitcherProps) {
+    const { t } = useTranslation()
     return (
-        <div className="discover-segmented small" role="group" aria-label="Widok wyników">
+        <div className="discover-segmented small" role="group" aria-label={t('events.resultsView')}>
             <button
                 type="button"
                 className={view === 'list' ? 'active' : ''}
@@ -18,7 +20,7 @@ function ViewSwitcher({ view, onChange }: ViewSwitcherProps) {
                 onClick={() => onChange('list')}
             >
                 <List size={15} />
-                Lista
+                {t('events.list')}
             </button>
 
             <button
@@ -28,7 +30,7 @@ function ViewSwitcher({ view, onChange }: ViewSwitcherProps) {
                 onClick={() => onChange('map')}
             >
                 <MapIcon size={15} />
-                Mapa
+                {t('pages.map')}
             </button>
         </div>
     )

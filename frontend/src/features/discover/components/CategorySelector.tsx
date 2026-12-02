@@ -2,6 +2,7 @@ import { LayoutGrid } from 'lucide-react'
 
 import { ALL_CATEGORIES, getCategoryLabel } from '../utils/eventUtils'
 import CategoryIcon from './CategoryIcon'
+import { useTranslation } from 'react-i18next'
 
 type CategorySelectorProps = {
     selected: string[]
@@ -10,6 +11,7 @@ type CategorySelectorProps = {
 
 // Szybkie przeglądanie kategorii (tylko tryb „Odkrywaj wszystko”). Można wybrać kilka; brak wyboru = wszystkie.
 function CategorySelector({ selected, onChange }: CategorySelectorProps) {
+    const { t } = useTranslation()
     const toggle = (category: string) => {
         onChange(
             selected.includes(category)
@@ -27,7 +29,7 @@ function CategorySelector({ selected, onChange }: CategorySelectorProps) {
                 onClick={() => onChange([])}
             >
                 <LayoutGrid size={18} />
-                Wszystkie
+                {t('categories.all')}
             </button>
 
             {ALL_CATEGORIES.map((category) => {

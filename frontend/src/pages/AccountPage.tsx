@@ -2,6 +2,7 @@ import { UserRound } from 'lucide-react'
 
 import MyAccount from '../features/auth/components/MyAccount'
 import { useAuth } from '../features/auth/useAuth'
+import { useTranslation } from 'react-i18next'
 
 type AccountPageProps = {
     onSignedOut: () => void // po wylogowaniu / usunięciu konta – widok gościa
@@ -10,6 +11,7 @@ type AccountPageProps = {
 // Strona „Moje konto” (/konto) – otwierana kartą użytkownika w Sidebarze.
 // Chroniona w App.tsx: gość zamiast niej widzi logowanie.
 function AccountPage({ onSignedOut }: AccountPageProps) {
+    const { t } = useTranslation()
     const { status } = useAuth()
 
     return (
@@ -18,10 +20,10 @@ function AccountPage({ onSignedOut }: AccountPageProps) {
                 <div>
                     <span className="eyebrow">
                         <UserRound size={15} />
-                        TWOJE KONTO
+                        {t('authPage.eyebrow')}
                     </span>
-                    <h1>Moje konto</h1>
-                    <p>Dane logowania, prywatność i zarządzanie kontem GdańskSięDzieje.</p>
+                    <h1>{t('pages.account')}</h1>
+                    <p>{t('account.pageIntro')}</p>
                 </div>
             </section>
 

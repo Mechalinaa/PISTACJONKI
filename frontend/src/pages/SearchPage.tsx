@@ -13,12 +13,12 @@ import {
     ALL_CATEGORIES,
     getCategoryLabel,
     getTodayDate,
-    pluralizeEvents,
     toIsoWithOffset,
 } from '../features/discover/utils/eventUtils'
 import type { Event, EventQuery } from '../features/discover/types/event'
 import { useApiData } from '../hooks/useApiData'
 import { useAuth } from '../features/auth/useAuth'
+import { useTranslation } from 'react-i18next'
 
 import '../features/discover/discover.css'
 import './search.css'
@@ -43,6 +43,12 @@ interface Criteria {
     audience: AudienceChoice
 }
 
+interface ChoiceOption<T extends string> {
+    value: T
+    label: string // klucz tłumaczenia
+    params?: Record<string, string | number>
+}
+
 const DEFAULTS: Criteria = {
     districtId: '',
     date: 'today',
@@ -54,35 +60,36 @@ const DEFAULTS: Criteria = {
     audience: '',
 }
 
-const DATE_OPTIONS: { value: DateChoice; label: string }[] = [
-    { value: 'today', label: 'Dzisiaj' },
-    { value: 'tomorrow', label: 'Jutro' },
-    { value: 'weekend', label: 'Weekend' },
-    { value: 'week', label: 'Najbliższe 7 dni' },
-    { value: 'custom', label: 'Wybierz daty' },
+// label = klucz tłumaczenia (i18n/locales), params = wartości do wstawienia
+const DATE_OPTIONS: ChoiceOption<DateChoice>[] = [
+    { value: 'today', label: 'searchPage.dates.today' },
+    { value: 'tomorrow', label: 'searchPage.dates.tomorrow' },
+    { value: 'weekend', label: 'searchPage.dates.weekend' },
+    { value: 'week', label: 'searchPage.dates.week' },
+    { value: 'custom', label: 'searchPage.dates.custom' },
 ]
 
 // Godziny pory dnia (czas w Gdańsku)
-const TIME_OPTIONS: { value: TimeChoice; label: string; from: string; to: string }[] = [
-    { value: 'any', label: 'Dowolna', from: '00:00', to: '23:59' },
-    { value: 'morning', label: 'Rano (do 12:00)', from: '06:00', to: '12:00' },
-    { value: 'afternoon', label: 'Po południu (12–17)', from: '12:00', to: '17:00' },
-    { value: 'evening', label: 'Wieczorem (od 17:00)', from: '17:00', to: '23:59' },
+const TIME_OPTIONS: (ChoiceOption<TimeChoice> & { from: string; to: string })[] = [
+    { value: 'any', label: 'searchPage.times.any', from: '00:00', to: '23:59' },
+    { value: 'morning', label: 'searchPage.times.morning', from: '06:00', to: '12:00' },
+    { value: 'afternoon', label: 'searchPage.times.afternoon', from: '12:00', to: '17:00' },
+    { value: 'evening', label: 'searchPage.times.evening', from: '17:00', to: '23:59' },
 ]
 
-const PRICE_OPTIONS: { value: PriceChoice; label: string }[] = [
-    { value: 'any', label: 'Bez limitu' },
-    { value: 'free', label: 'Za darmo' },
-    { value: '20', label: 'Do 20 zł' },
-    { value: '50', label: 'Do 50 zł' },
-    { value: '100', label: 'Do 100 zł' },
+const PRICE_OPTIONS: ChoiceOption<PriceChoice>[] = [
+    { value: 'any', label: 'preferences.budgets.none' },
+    { value: 'free', label: 'preferences.budgets.free' },
+    { value: '20', label: 'preferences.budgets.upTo', params: { amount: 20 } },
+    { value: '50', label: 'preferences.budgets.upTo', params: { amount: 50 } },
+    { value: '100', label: 'preferences.budgets.upTo', params: { amount: 100 } },
 ]
 
-const AUDIENCE_OPTIONS: { value: AudienceChoice; label: string }[] = [
-    { value: '', label: 'Wszyscy' },
-    { value: 'rodziny', label: 'Rodziny' },
-    { value: 'dzieci', label: 'Dzieci' },
-    { value: 'seniorzy', label: 'Seniorzy' },
+const AUDIENCE_OPTIONS: ChoiceOption<AudienceChoice>[] = [
+    { value: '', label: 'searchPage.everyone' },
+    { value: 'rodziny', label: 'audience.rodziny' },
+    { value: 'dzieci', label: 'audience.dzieci' },
+    { value: 'seniorzy', label: 'audience.seniorzy' },
 ]
 
 // Promień wokół środka wybranej dzielnicy
@@ -120,7 +127,7 @@ function dateRange(criteria: Criteria): { from: string; to: string } {
 
 // Godzina rozpoczęcia w Gdańsku (GG:MM) – do filtra pory dnia przy zakresie kilku dni
 function warsawTime(iso: string): string {
-    return new Intl.DateTimeFormat('pl-PL', {
+    return new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Europe/Warsaw',
         hour: '2-digit',
         minute: '2-digit',
@@ -144,11 +151,12 @@ function ChoiceGroup<T extends string>({
 }: {
     legend: string
     name: string
-    options: { value: T; label: string }[]
+    options: ChoiceOption<T>[]
     value: T
     onChange: (value: T) => void
     children?: ReactNode
 }) {
+    const { t } = useTranslation()
     return (
         <fieldset className="search-group">
             <legend>{legend}</legend>
@@ -162,7 +170,7 @@ function ChoiceGroup<T extends string>({
                             checked={value === option.value}
                             onChange={() => onChange(option.value)}
                         />
-                        <span>{option.label}</span>
+                        <span>{t(option.label, option.params ?? {})}</span>
                     </label>
                 ))}
             </div>
@@ -177,6 +185,7 @@ type SearchPageProps = {
 }
 
 function SearchPage({ onLogin, onRegister }: SearchPageProps) {
+    const { t } = useTranslation()
     const initialCategories = useMemo(() => readCategoryFromUrl(), [])
     // Wejście z kafelka kategorii: od razu pokazujemy wydarzenia z najbliższych 7 dni
     const [criteria, setCriteria] = useState<Criteria>(() =>
@@ -226,7 +235,7 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
     return (
         <div className="dashboard search-page">
             <h1 className="search-title">
-                {categoryView ? initialCategories.map(getCategoryLabel).join(', ') : 'Szukaj wydarzeń'}
+                {categoryView ? initialCategories.map(getCategoryLabel).join(', ') : t('home.searchEvents')}
             </h1>
 
             {categoryView && (
@@ -238,7 +247,7 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                     aria-controls="search-filters"
                 >
                     <SlidersHorizontal size={22} aria-hidden="true" />
-                    {filtersOpen ? 'Ukryj filtry' : 'Pokaż filtry'}
+                    {filtersOpen ? t('searchPage.hideFilters') : t('searchPage.showFilters')}
                 </button>
             )}
 
@@ -246,12 +255,12 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                 id="search-filters"
                 className="search-form"
                 onSubmit={handleSubmit}
-                aria-label="Filtry wyszukiwania"
+                aria-label={t('searchPage.filtersAria')}
                 hidden={!filtersOpen}
             >
                 <div className="search-group">
                     <label htmlFor="search-district" className="search-legend">
-                        Gdzie?
+                        {t('searchPage.where')}
                     </label>
                     <select
                         id="search-district"
@@ -259,7 +268,7 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                         value={criteria.districtId}
                         onChange={(event) => update('districtId', event.target.value)}
                     >
-                        <option value="">Cały Gdańsk</option>
+                        <option value="">{t('searchPage.allGdansk')}</option>
                         {districts.map((district) => (
                             <option key={district.id} value={district.id}>
                                 {district.name}
@@ -268,11 +277,11 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                     </select>
                 </div>
 
-                <ChoiceGroup legend="Kiedy?" name="date" options={DATE_OPTIONS} value={criteria.date} onChange={(v) => update('date', v)}>
+                <ChoiceGroup legend={t('guestMap.when')} name="date" options={DATE_OPTIONS} value={criteria.date} onChange={(v) => update('date', v)}>
                     {criteria.date === 'custom' && (
                         <div className="search-dates">
                             <label>
-                                Od
+                                {t('searchPage.from')}
                                 <input
                                     type="date"
                                     value={criteria.customFrom}
@@ -281,7 +290,7 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                                 />
                             </label>
                             <label>
-                                Do
+                                {t('searchPage.to')}
                                 <input
                                     type="date"
                                     value={criteria.customTo}
@@ -293,10 +302,10 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                     )}
                 </ChoiceGroup>
 
-                <ChoiceGroup legend="O której?" name="time" options={TIME_OPTIONS} value={criteria.time} onChange={(v) => update('time', v)} />
+                <ChoiceGroup legend={t('searchPage.whatTime')} name="time" options={TIME_OPTIONS} value={criteria.time} onChange={(v) => update('time', v)} />
 
                 <fieldset className="search-group">
-                    <legend>Co Cię interesuje?</legend>
+                    <legend>{t('searchPage.interests')}</legend>
                     <div className="search-categories">
                         {ALL_CATEGORIES.map((category) => {
                             const selected = criteria.categories.includes(category)
@@ -316,18 +325,18 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
                     </div>
                 </fieldset>
 
-                <ChoiceGroup legend="Ile chcesz wydać?" name="price" options={PRICE_OPTIONS} value={criteria.price} onChange={(v) => update('price', v)} />
+                <ChoiceGroup legend={t('searchPage.spend')} name="price" options={PRICE_OPTIONS} value={criteria.price} onChange={(v) => update('price', v)} />
 
-                <ChoiceGroup legend="Dla kogo?" name="audience" options={AUDIENCE_OPTIONS} value={criteria.audience} onChange={(v) => update('audience', v)} />
+                <ChoiceGroup legend={t('search.forWhomShort')} name="audience" options={AUDIENCE_OPTIONS} value={criteria.audience} onChange={(v) => update('audience', v)} />
 
                 <div className="search-actions">
                     <button type="submit" className="search-submit">
                         <Search size={20} aria-hidden="true" />
-                        Pokaż wydarzenia
+                        {t('searchPage.show')}
                     </button>
                     <button type="button" className="search-reset" onClick={() => setCriteria(DEFAULTS)}>
                         <RotateCcw size={17} aria-hidden="true" />
-                        Wyczyść
+                        {t('preferences.clearConfirm')}
                     </button>
                 </div>
             </form>
@@ -372,6 +381,7 @@ type SearchResultsProps = {
 
 // Wyniki dla zatwierdzonych kryteriów (osobny komponent – zapytanie startuje dopiero po „Pokaż wydarzenia”)
 function SearchResults({ criteria, districts, isSaved, onToggleSave, onOpenDetails }: SearchResultsProps) {
+    const { t } = useTranslation()
     const { from, to } = dateRange(criteria)
     const slot = TIME_OPTIONS.find((option) => option.value === criteria.time) ?? TIME_OPTIONS[0]
     const singleDay = from === to
@@ -408,7 +418,7 @@ function SearchResults({ criteria, districts, isSaved, onToggleSave, onOpenDetai
         return (
             <>
                 <h2 id="search-results-title" className="search-results-title" aria-live="polite">
-                    Szukam wydarzeń…
+                    {t('searchPage.searching')}
                 </h2>
                 <EventGridSkeleton />
             </>
@@ -419,11 +429,11 @@ function SearchResults({ criteria, districts, isSaved, onToggleSave, onOpenDetai
         return (
             <div className="search-empty" role="alert">
                 <CircleAlert size={28} aria-hidden="true" />
-                <h2 id="search-results-title">Nie udało się pobrać wydarzeń</h2>
-                <p>Sprawdź połączenie z internetem i spróbuj ponownie.</p>
+                <h2 id="search-results-title">{t('events.loadFailedTitle')}</h2>
+                <p>{t('searchPage.checkConnection')}</p>
                 <button type="button" className="search-reset" onClick={retry}>
                     <RefreshCw size={17} aria-hidden="true" />
-                    Spróbuj ponownie
+                    {t('common.retry')}
                 </button>
             </div>
         )
@@ -433,8 +443,8 @@ function SearchResults({ criteria, districts, isSaved, onToggleSave, onOpenDetai
         return (
             <div className="search-empty" role="status">
                 <SearchX size={28} aria-hidden="true" />
-                <h2 id="search-results-title">Nie znaleźliśmy wydarzeń</h2>
-                <p>Spróbuj wybrać inny dzień, większy budżet albo mniej kategorii.</p>
+                <h2 id="search-results-title">{t('searchPage.noneTitle')}</h2>
+                <p>{t('searchPage.noneText')}</p>
             </div>
         )
     }
@@ -442,7 +452,7 @@ function SearchResults({ criteria, districts, isSaved, onToggleSave, onOpenDetai
     return (
         <>
             <h2 id="search-results-title" className="search-results-title" aria-live="polite">
-                Znaleźliśmy {visible.length} {pluralizeEvents(visible.length)}
+                {t('searchPage.found', { count: visible.length })}
             </h2>
             <EventGrid
                 events={visible}

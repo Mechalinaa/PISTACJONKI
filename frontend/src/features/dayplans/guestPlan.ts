@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 
 import type { Event } from '../discover/types/event'
 import type { DayPlanItemInput } from './dayPlanTypes'
+import { localeTag } from '../../i18n'
 
 const STORAGE_KEY = 'smartapp.guestPlan'
 const TIME_ZONE = 'Europe/Warsaw'
@@ -107,11 +108,11 @@ function dateKey(iso: string): string {
 }
 
 function hhmm(iso: string): string {
-    return new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(localeTag(), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
 export function describeEntry(entry: GuestPlanEntry): string {
-    const day = new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long' }).format(
+    const day = new Intl.DateTimeFormat(localeTag(), { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long' }).format(
         new Date(entry.start)
     )
     return `„${entry.title}” (${day}${entry.timeKnown ? `, ${hhmm(entry.start)}` : ''})`
@@ -124,7 +125,7 @@ export function groupGuestPlan(list: GuestPlanEntry[]): GuestPlanDay[] {
     for (const entry of sorted) {
         const key = dateKey(entry.start)
         if (!days.has(key)) {
-            const label = new Intl.DateTimeFormat('pl-PL', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(
+            const label = new Intl.DateTimeFormat(localeTag(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(
                 new Date(`${key}T12:00:00Z`)
             )
             days.set(key, { dateKey: key, label, items: [] })

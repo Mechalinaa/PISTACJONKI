@@ -4,6 +4,7 @@
 
 import type { Event } from '../discover/types/event'
 import { addParticipation, fetchMyDay, removeParticipation } from './myDayService'
+import { i18n, t } from '../../i18n'
 
 export type MyDayStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -53,6 +54,11 @@ export function setMyDayUser(userId: string | null) {
     if (userId) void refreshMyDay()
 }
 
+// Zmiana języka: lista zostaje (ten sam stan), tylko pobieramy ją ponownie z opisami w nowym języku
+i18n.on('languageChanged', () => {
+    if (state.userId) void refreshMyDay()
+})
+
 // Wiele przycisków „Wybieram się” nasłuchuje tych samych zdarzeń – jedno zapytanie naraz
 let inflight: Promise<void> | null = null
 
@@ -72,7 +78,7 @@ async function loadMyDay(): Promise<void> {
         setState({ status: 'ready', events, goingIds: new Set(events.map((event) => event.id)), error: null })
     } catch {
         if (request !== requestCounter || state.userId !== userId) return
-        setState({ status: state.status === 'ready' ? 'ready' : 'error', error: 'Nie udało się pobrać listy „Mój dzień”.' })
+        setState({ status: state.status === 'ready' ? 'ready' : 'error', error: t('myDay.errors.load') })
     }
 }
 
@@ -95,7 +101,7 @@ export async function toggleGoing(eventId: string): Promise<boolean> {
         await refreshMyDay()
         return true
     } catch {
-        setState({ error: wasGoing ? 'Nie udało się zrezygnować z wydarzenia.' : 'Nie udało się dodać wydarzenia do „Mój dzień”.' })
+        setState({ error: wasGoing ? t('myDay.errors.remove') : t('myDay.errors.add') })
         return false
     } finally {
         const pendingIds = new Set(state.pendingIds)

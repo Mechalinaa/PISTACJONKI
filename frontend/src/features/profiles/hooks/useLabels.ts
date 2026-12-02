@@ -1,25 +1,32 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { useApiData } from '../../../hooks/useApiData'
+import { useLanguage } from '../../../i18n'
+import type { AppLanguage } from '../../../i18n'
 import { fetchLabels } from '../services/profilesService'
 import type { Label } from '../types/profile'
 
-// Słownik pobieramy raz i współdzielimy między komponentami
-let cachedLabels: Promise<Label[]> | null = null
+// Słownik pobieramy raz na język i współdzielimy między komponentami
+const cachedLabels = new Map<AppLanguage, Promise<Label[]>>()
 
-function loadLabels(): Promise<Label[]> {
-    if (!cachedLabels) {
-        cachedLabels = fetchLabels('pl').catch((error: unknown) => {
-            cachedLabels = null // przy błędzie pozwalamy spróbować ponownie
+function loadLabels(language: AppLanguage): Promise<Label[]> {
+    let cached = cachedLabels.get(language)
+    if (!cached) {
+        cached = fetchLabels(language).catch((error: unknown) => {
+            cachedLabels.delete(language) // przy błędzie pozwalamy spróbować ponownie
             throw error
         })
+        cachedLabels.set(language, cached)
     }
-    return cachedLabels
+    return cached
 }
 
-// Słownik etykiet z GET /api/labels?lang=pl (nazwy NIE są wpisane w kodzie)
+// Słownik etykiet z GET /api/labels?lang=pl|en – nazwy w języku interfejsu (NIE są wpisane w kodzie).
+// Kody etykiet (zapisywane w profilu) są niezależne od języka.
 export function useLabels() {
-    const { data, error, loading, reload } = useApiData('labels:pl', loadLabels)
+    const language = useLanguage()
+    const load = useCallback(() => loadLabels(language), [language])
+    const { data, error, loading, reload } = useApiData(`labels:${language}`, load)
 
     const byCode = useMemo(() => {
         const map = new Map<string, Label>()

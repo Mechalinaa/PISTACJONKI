@@ -7,6 +7,7 @@ import { readPendingJoinCode } from '../features/groups/utils/inviteCode'
 import { LoadingBox } from '../components/LoadState'
 import { IS_BACKEND_CONFIGURED } from '../services/apiConfig'
 import type { AuthMode } from '../routes'
+import { useTranslation } from 'react-i18next'
 
 type AuthPageProps = {
     mode: AuthMode // 'login' = /logowanie, 'register' = /rejestracja
@@ -18,6 +19,7 @@ type AuthPageProps = {
 // Otwierają ją przyciski „Zaloguj się” / „Załóż konto” w górnym pasku
 // oraz próba wejścia gościa na stronę wymagającą konta.
 function AuthPage({ mode, onModeChange, onSuccess }: AuthPageProps) {
+    const { t } = useTranslation()
     const { status } = useAuth()
     const [hasInvite] = useState(() => readPendingJoinCode() !== null)
 
@@ -28,12 +30,12 @@ function AuthPage({ mode, onModeChange, onSuccess }: AuthPageProps) {
                 <div className="empty-icon">
                     <PlugZap size={24} />
                 </div>
-                <h3>Logowanie wymaga połączenia z serwerem</h3>
-                <p>Ustaw VITE_API_URL w pliku frontend/.env.local i uruchom aplikację ponownie.</p>
+                <h3>{t('authPage.noBackendTitle')}</h3>
+                <p>{t('authPage.noBackendText')}</p>
             </div>
         )
     } else if (status === 'loading') {
-        content = <LoadingBox text="Sprawdzam logowanie…" />
+        content = <LoadingBox text={t('nav.checkingLogin')} />
     } else {
         content = (
             <AuthPanel
@@ -41,7 +43,7 @@ function AuthPage({ mode, onModeChange, onSuccess }: AuthPageProps) {
                 onModeChange={onModeChange}
                 intro={
                     hasInvite
-                        ? 'Masz zaproszenie do grupy. Zaloguj się lub załóż konto – potem dokończymy dołączanie.'
+                        ? t('authPage.invite')
                         : null
                 }
                 onSuccess={onSuccess}
@@ -55,13 +57,13 @@ function AuthPage({ mode, onModeChange, onSuccess }: AuthPageProps) {
                 <div>
                     <span className="eyebrow">
                         <Sparkles size={15} />
-                        TWOJE KONTO
+                        {t('authPage.eyebrow')}
                     </span>
                     <h1>
-                        {mode === 'register' ? 'Dołącz' : 'Witaj'}{' '}
-                        <span>{mode === 'register' ? 'do GdańskSięDzieje' : 'w GdańskSięDzieje'}</span>
+                        {mode === 'register' ? t('authPage.join') : t('authPage.welcome')}{' '}
+                        <span>{mode === 'register' ? t('authPage.toApp') : t('authPage.inApp')}</span>
                     </h1>
-                    <p>Z kontem zapiszesz swój profil, ulubione wydarzenia i wspólne grupy z bliskimi.</p>
+                    <p>{t('authPage.intro')}</p>
                 </div>
             </section>
 

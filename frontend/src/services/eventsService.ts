@@ -9,6 +9,8 @@
 import { API_BASE_URL, API_ENDPOINTS, USE_DEMO_DATA } from './apiConfig'
 import type { Event, EventQuery, EventSourceInfo } from '../features/discover/types/event'
 import { applyQueryLocally } from '../features/discover/utils/eventUtils'
+import { languageHeaders } from '../i18n'
+import { t } from '../i18n'
 
 // ------------------------------------------------------------
 // Prawdziwe API
@@ -33,10 +35,11 @@ function buildQueryString(query: EventQuery): string {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } })
+    // Accept-Language: opisy wydarzeń w języku interfejsu (nazwy własne zostają w oryginale)
+    const response = await fetch(url, { headers: { Accept: 'application/json', ...languageHeaders() } })
 
     if (!response.ok) {
-        throw new Error(`Serwer zwrócił błąd ${response.status}`)
+        throw new Error(t('events.serverError', { status: response.status }))
     }
 
     return (await response.json()) as T
@@ -98,7 +101,7 @@ function isNetworkError(error: unknown): boolean {
 // odpowie, serwer działa i problemem jest CORS; jeśli nie odpowie, serwer jest nieosiągalny.
 async function diagnoseNetworkError(): Promise<OfflineReason> {
     try {
-        await fetch(API_ENDPOINTS.sources, { mode: 'no-cors', cache: 'no-store' })
+        await fetch(API_ENDPOINTS.sources, { mode: 'no-cors', cache: 'no-store', headers: languageHeaders() })
         return 'cors'
     } catch {
         return 'unreachable'
@@ -147,9 +150,11 @@ export async function fetchEventById(id: string): Promise<Event | null> {
         return file.events.find((event) => event.id === id) ?? null
     }
 
-    const response = await fetch(API_ENDPOINTS.eventById(id))
+    const response = await fetch(API_ENDPOINTS.eventById(id), {
+        headers: { Accept: 'application/json', ...languageHeaders() },
+    })
     if (response.status === 404) return null
-    if (!response.ok) throw new Error(`Serwer zwrócił błąd ${response.status}`)
+    if (!response.ok) throw new Error(t('events.serverError', { status: response.status }))
     return (await response.json()) as Event
 }
 

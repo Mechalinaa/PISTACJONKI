@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarPlus, Loader2 } from 'lucide-react'
 import { useMyDay } from '../useMyDay'
 import { addToGuestPlan, removeFromGuestPlan, useGuestPlan } from '../../dayplans/guestPlan'
 import type { Event } from '../../discover/types/event'
+import { useTranslation } from 'react-i18next'
 import '../myday.css'
 
 type GoingButtonProps = {
@@ -22,6 +23,7 @@ function openLogin() {
 // „Wybieram się” – przełącznik zapisywany w backendzie (ten sam co narzędzia agenta).
 // Stan zmienia się dopiero po potwierdzeniu z serwera.
 function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps) {
+    const { t } = useTranslation()
     const { isLoggedIn, isGoing, isPending, toggleGoing } = useMyDay()
     const guestPlan = useGuestPlan()
 
@@ -33,10 +35,10 @@ function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps)
                 className={`going-button ${inPlan ? 'going' : ''} ${compact ? 'compact' : ''}`}
                 onClick={() => (inPlan ? removeFromGuestPlan(eventId) : addToGuestPlan(guestEvent))}
                 aria-pressed={inPlan}
-                title={inPlan ? 'Kliknij, aby usunąć z planu dnia' : 'Dodaj do planu dnia'}
+                title={inPlan ? t('going.guestRemoveHint') : t('going.guestAddHint')}
             >
                 {inPlan ? <CalendarCheck size={16} aria-hidden="true" /> : <CalendarPlus size={16} aria-hidden="true" />}
-                {inPlan ? 'Wybieram się ✓' : 'Wybieram się'}
+                {inPlan ? t('going.goingChecked') : t('going.going')}
             </button>
         )
     }
@@ -46,9 +48,9 @@ function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps)
     if (!isLoggedIn) {
         return (
             <button type="button" className={`going-button ${compact ? 'compact' : ''}`} onClick={openLogin}
-                    title="Zaloguj się, aby dodawać wydarzenia do „Mój dzień”">
+                    title={t('going.loginHint')}>
                 <CalendarPlus size={16} aria-hidden="true" />
-                Wybieram się
+                {t('going.going')}
             </button>
         )
     }
@@ -60,7 +62,7 @@ function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps)
             onClick={() => void toggleGoing(eventId)}
             aria-pressed={going}
             disabled={pending}
-            title={going ? 'Kliknij, aby zrezygnować' : 'Dodaj do zakładki „Mój dzień”'}
+            title={going ? t('going.cancelHint') : t('going.addHint')}
         >
             {pending ? (
                 <Loader2 size={16} className="going-spin" aria-hidden="true" />
@@ -69,7 +71,7 @@ function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps)
             ) : (
                 <CalendarPlus size={16} aria-hidden="true" />
             )}
-            {going ? 'Wybieram się ✓' : 'Wybieram się'}
+            {going ? t('going.goingChecked') : t('going.going')}
         </button>
     )
 }

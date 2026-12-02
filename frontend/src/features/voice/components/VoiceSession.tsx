@@ -16,17 +16,14 @@ import '../../discover/discover.css'
 import type { VoiceAgent } from '../hooks/useVoiceAgent'
 import type { VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
 import { formatEventDate, formatEventTime } from '../../discover/utils/eventUtils'
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../../../i18n'
+import { legModeLabel } from '../../../components/map/mapUtils'
 
 // Style ładuje lekki VoiceAssistant (przycisk jest widoczny, zanim wczytamy SDK)
 
-const PHASE_LABELS: Record<VoicePhase, string> = {
-    idle: 'Gotowy do rozmowy',
-    'requesting-mic': 'Czekam na zgodę na mikrofon…',
-    preparing: 'Przygotowuję połączenie…',
-    connecting: 'Łączę z asystentem…',
-    listening: 'Słucham…',
-    speaking: 'Asystent mówi…',
-}
+// Nazwy faz rozmowy: i18n/locales → voice.phases.*
+const phaseLabel = (phase: VoicePhase): string => i18n.t(`voice.phases.${phase}`)
 
 // Koło reagujące na głośność: mówi agent → poziom wyjścia, słucha → poziom mikrofonu.
 // Odczyt co klatkę idzie prosto do zmiennej CSS (bez ponownego renderu Reacta).
@@ -73,10 +70,11 @@ function VoiceOrb({ agent }: { agent: VoiceAgent }) {
 }
 
 function SuggestedEvents({ items }: { items: VoiceSuggestedEvent[] }) {
+    const { t } = useTranslation()
     if (items.length === 0) return null
     return (
-        <section className="voice-events" aria-label="Wydarzenia z rozmowy">
-            <h3>Wydarzenia z rozmowy</h3>
+        <section className="voice-events" aria-label={t('voice.session.events')}>
+            <h3>{t('voice.session.events')}</h3>
             <ul>
                 {items.map(({ event, hasLocation }) => {
                     const time = formatEventTime(event)
@@ -95,13 +93,13 @@ function SuggestedEvents({ items }: { items: VoiceSuggestedEvent[] }) {
                                         rel="noreferrer"
                                     >
                                         <MapPin size={13} />
-                                        Pokaż na mapie
+                                        {t('map.showOnMap')}
                                     </a>
                                 ) : (
-                                    <em>brak lokalizacji</em>
+                                    <em>{t('voice.session.noLocation')}</em>
                                 )}
                                 <a href={event.url} target="_blank" rel="noreferrer">
-                                    Strona wydarzenia
+                                    {t('events.eventPage')}
                                 </a>
                             </span>
                         </li>
@@ -112,10 +110,6 @@ function SuggestedEvents({ items }: { items: VoiceSuggestedEvent[] }) {
     )
 }
 
-const LEG_MODES: Record<string, string> = {
-    walk: 'pieszo',
-    transit: 'komunikacją',
-}
 
 function osmLink(lat: number, lng: number): string {
     return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`
@@ -123,16 +117,17 @@ function osmLink(lat: number, lng: number): string {
 
 // Plan dnia z narzędzia showPlanOnMap: punkt startu, kolejne punkty z dojazdem i plan B na deszcz
 function PlanView({ plan }: { plan: VoicePlan | null }) {
+    const { t } = useTranslation()
     if (!plan || plan.stops.length === 0) return null
     const legTo = (order: number) => plan.legs.find((leg) => leg.toOrder === order) ?? null
 
     return (
-        <section className="voice-events voice-plan" aria-label="Plan dnia z rozmowy">
-            <h3>Plan dnia</h3>
+        <section className="voice-events voice-plan" aria-label={t('voice.session.planAria')}>
+            <h3>{t('planPage.planAria')}</h3>
             {plan.start && (
                 <p className="voice-plan-start">
                     <MapPin size={13} />
-                    Start: {plan.start.label ?? 'wybrany punkt'}
+                    {t('filters.startLabel', { label: plan.start.label ?? t('voice.session.chosenPoint') })}
                 </p>
             )}
             <ol>
@@ -143,13 +138,13 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
                         <li key={`${stop.order}-${stop.eventId}`}>
                             {leg && (
                                 <span className="voice-plan-leg">
-                                    {leg.minutes > 0 ? `ok. ${leg.minutes} min ` : ''}
-                                    {LEG_MODES[leg.mode] ?? leg.mode}
+                                    {leg.minutes > 0 ? `${t('voice.session.approxMinutes', { minutes: leg.minutes })} ` : ''}
+                                    {legModeLabel(leg.mode)}
                                     {leg.mapsUrl && (
                                         <>
                                             {' · '}
                                             <a href={leg.mapsUrl} target="_blank" rel="noreferrer">
-                                                trasa
+                                                {t('voice.session.route')}
                                             </a>
                                         </>
                                     )}
@@ -163,14 +158,14 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
                                 {stop.lat !== null && stop.lng !== null ? (
                                     <a href={osmLink(stop.lat, stop.lng)} target="_blank" rel="noreferrer">
                                         <MapPin size={13} />
-                                        Pokaż na mapie
+                                        {t('map.showOnMap')}
                                     </a>
                                 ) : (
-                                    <em>brak lokalizacji</em>
+                                    <em>{t('voice.session.noLocation')}</em>
                                 )}
                                 {stop.url && (
                                     <a href={stop.url} target="_blank" rel="noreferrer">
-                                        Strona wydarzenia
+                                        {t('events.eventPage')}
                                     </a>
                                 )}
                             </span>
@@ -180,7 +175,7 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
             </ol>
             {plan.rainVariant.length > 0 && (
                 <>
-                    <h3>Plan B na deszcz</h3>
+                    <h3>{t('voice.session.planB')}</h3>
                     <ul>
                         {plan.rainVariant.map((event) => (
                             <li key={event.id}>
@@ -190,7 +185,7 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
                                 </span>
                                 <span className="voice-event-links">
                                     <a href={event.url} target="_blank" rel="noreferrer">
-                                        Strona wydarzenia
+                                        {t('events.eventPage')}
                                     </a>
                                 </span>
                             </li>
@@ -203,6 +198,7 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
 }
 
 function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent }) {
+    const { t } = useTranslation()
     const {
         phase,
         mode,
@@ -255,14 +251,14 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
     let statusClass: string = error ? 'error' : disconnected ? 'disconnected' : phase
     let statusLabel: string
     if (error) {
-        statusLabel = error.kind === 'mic-denied' || error.kind === 'mic-unavailable' ? 'Brak mikrofonu' : 'Błąd połączenia'
-    } else if (disconnected) statusLabel = 'Rozłączono'
-    else if (phase === 'idle') statusLabel = 'Gotowy – napisz albo włącz mikrofon'
+        statusLabel = error.kind === 'mic-denied' || error.kind === 'mic-unavailable' ? t('voice.session.noMic') : t('voice.session.connectionError')
+    } else if (disconnected) statusLabel = t('voice.session.disconnected')
+    else if (phase === 'idle') statusLabel = t('voice.session.ready')
     else if (mode === 'text' && isActive) {
-        statusLabel = 'Czat połączony'
+        statusLabel = t('voice.session.chatConnected')
         statusClass = 'listening'
-    } else if (phase === 'listening' && isMuted) statusLabel = 'Mikrofon wyciszony'
-    else statusLabel = PHASE_LABELS[phase]
+    } else if (phase === 'listening' && isMuted) statusLabel = t('voice.session.micMuted')
+    else statusLabel = phaseLabel(phase)
 
     // Ostatnia wiadomość jest nasza, a rozmowa trwa → agent przygotowuje odpowiedź
     const awaitingReply = transcript.length > 0 && transcript[transcript.length - 1].role === 'user' && isBusy && !error
@@ -279,7 +275,7 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
             <header className="voice-panel-header">
                 <div>
                     <h2 id="voice-drawer-title">GdańskSięDzieje AI</h2>
-                    <span className="voice-subtitle">Asystent wydarzeń – pisz albo mów</span>
+                    <span className="voice-subtitle">{t('voice.session.subtitle')}</span>
                     <span className={`voice-status ${statusClass}`} role="status" aria-live="polite">
                         <span className="voice-status-dot" aria-hidden="true" />
                         {statusLabel}
@@ -289,10 +285,10 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     type="button"
                     className="voice-close-button"
                     onClick={onClose}
-                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij agenta' : 'Zamknij agenta'}
+                    aria-label={isBusy ? t('voice.session.endAndClose') : t('voice.session.closeAgent')}
                 >
                     <X size={22} aria-hidden="true" />
-                    <span>Zamknij</span>
+                    <span>{t('common.close')}</span>
                 </button>
             </header>
 
@@ -302,12 +298,12 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     <VoiceOrb agent={agent} />
                     <p className={`voice-caption ${phase}`}>
                         {phase === 'speaking'
-                            ? 'Agent mówi…'
+                            ? t('voice.session.agentSpeaking')
                             : phase === 'listening'
                               ? isMuted
-                                  ? 'Mikrofon wyciszony'
-                                  : 'Słucham – możesz mówić'
-                              : PHASE_LABELS[phase]}
+                                  ? t('voice.session.micMuted')
+                                  : t('voice.session.listening')
+                              : phaseLabel(phase)}
                     </p>
                     <div className="voice-callbar-actions">
                         <button
@@ -316,14 +312,14 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                             onClick={toggleMute}
                             disabled={!voiceLive}
                             aria-pressed={isMuted}
-                            aria-label={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
-                            title={isMuted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                            aria-label={isMuted ? t('voice.session.unmute') : t('voice.session.mute')}
+                            title={isMuted ? t('voice.session.unmute') : t('voice.session.mute')}
                         >
                             {isMuted ? <MicOff size={19} /> : <Mic size={19} />}
                         </button>
                         <button type="button" className="voice-end-button" onClick={stop}>
                             <PhoneOff size={17} />
-                            Zakończ rozmowę
+                            {t('voice.session.end')}
                         </button>
                     </div>
                 </div>
@@ -331,17 +327,17 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
 
             <div className="voice-chat-scroll" ref={scrollRef}>
                 {transcript.length === 0 && !error && !voiceBusy && (
-                    <p className="voice-hint">Napisz albo powiedz, czego szukasz, np. „Coś za darmo na Oruni po południu”.</p>
+                    <p className="voice-hint">{t('voice.session.hint')}</p>
                 )}
 
                 {(transcript.length > 0 || recommendations.length > 0) && (
-                    <ol className="voice-transcript" aria-label="Historia rozmowy" aria-live="polite">
+                    <ol className="voice-transcript" aria-label={t('voice.session.history')} aria-live="polite">
                         {/* Karty z display_recommended_events wstawiamy w miejscu rozmowy, w którym agent je polecił */}
                         {recommendationsAt(0)}
                         {transcript.map((entry, index) => (
                             <Fragment key={entry.id}>
                                 <li className={`voice-line ${entry.role}`}>
-                                    <span className="voice-speaker">{entry.role === 'agent' ? 'Agent' : 'Ty'}</span>
+                                    <span className="voice-speaker">{entry.role === 'agent' ? t('voice.session.agent') : t('voice.session.you')}</span>
                                     <p>{entry.text}</p>
                                 </li>
                                 {recommendationsAt(index + 1)}
@@ -353,7 +349,7 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                 {awaitingReply && (
                     <p className="voice-typing" role="status">
                         <Loader2 size={15} className="voice-spin" aria-hidden="true" />
-                        {phase === 'preparing' || phase === 'connecting' ? 'Łączę z agentem…' : 'Agent odpowiada…'}
+                        {phase === 'preparing' || phase === 'connecting' ? t('voice.session.connecting') : t('voice.session.replying')}
                     </p>
                 )}
 
@@ -396,13 +392,13 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
             )}
             {saveHint && details && (
                 <p className="voice-save-hint" role="status">
-                    Zaloguj się, aby zapisywać wydarzenia.
+                    {t('voice.session.loginToSave')}
                 </p>
             )}
 
             <form className="voice-composer" onSubmit={submit}>
                 <label htmlFor="voice-chat-input" className="visually-hidden">
-                    Wiadomość do agenta
+                    {t('voice.session.messageLabel')}
                 </label>
                 <textarea
                     id="voice-chat-input"
@@ -416,7 +412,7 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                             submit()
                         }
                     }}
-                    placeholder="Napisz wiadomość…"
+                    placeholder={t('voice.session.placeholder')}
                     maxLength={1000}
                 />
                 <button
@@ -424,17 +420,17 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     className={`voice-composer-mic ${voiceBusy ? 'active' : ''}`}
                     onClick={() => (voiceBusy ? stop() : void start('voice'))}
                     aria-pressed={voiceBusy}
-                    aria-label={voiceBusy ? 'Zakończ rozmowę głosową' : 'Rozmawiaj głosem'}
-                    title={voiceBusy ? 'Zakończ rozmowę głosową' : 'Rozmawiaj głosem'}
+                    aria-label={voiceBusy ? t('voice.session.endVoice') : t('voice.session.talkVoice')}
+                    title={voiceBusy ? t('voice.session.endVoice') : t('voice.session.talkVoice')}
                 >
                     {voiceBusy ? <PhoneOff size={20} /> : <Mic size={20} />}
                 </button>
-                <button type="submit" className="voice-composer-send" disabled={!draft.trim()} aria-label="Wyślij wiadomość" title="Wyślij">
+                <button type="submit" className="voice-composer-send" disabled={!draft.trim()} aria-label={t('voice.session.send')} title={t('voice.session.sendShort')}>
                     <SendHorizontal size={20} />
                 </button>
             </form>
 
-            <p className="voice-privacy">Rozmowę obsługuje ElevenLabs. Nie podawaj danych osobowych.</p>
+            <p className="voice-privacy">{t('voice.session.privacy')}</p>
         </section>
     )
 }

@@ -8,9 +8,10 @@ import type { PinVariant } from './mapIcons'
 import { pinIcon } from './mapIcons'
 import { formatDistance, placeLabel } from './mapUtils'
 import type { PlaceLabels } from './mapUtils'
-import { pluralize } from '../../utils/format'
+import { useTranslation } from 'react-i18next'
 
 function EventPopupEntry({ event, onOpenDetails }: { event: Event; onOpenDetails?: (event: Event) => void }) {
+    const { t } = useTranslation()
     // timeKnown === false → bez godziny (formatEventTime zwraca wtedy null)
     const time = formatEventTime(event)
     return (
@@ -21,15 +22,15 @@ function EventPopupEntry({ event, onOpenDetails }: { event: Event; onOpenDetails
                 {time ? `, ${time}` : ''}
             </span>
             <span>{formatPrice(event.price)}</span>
-            {typeof event.distanceKm === 'number' && <span>{formatDistance(event.distanceKm)} od punktu startu</span>}
+            {typeof event.distanceKm === 'number' && <span>{t('map.fromStart', { distance: formatDistance(event.distanceKm) })}</span>}
             <span className="gm-popup-actions">
                 {onOpenDetails && (
                     <button type="button" className="gm-popup-button" onClick={() => onOpenDetails(event)}>
-                        Szczegóły
+                        {t('events.details')}
                     </button>
                 )}
                 <a href={event.url} target="_blank" rel="noreferrer">
-                    Źródło: {event.source.name}
+                    {t('events.source', { name: event.source.name })}
                 </a>
             </span>
         </li>
@@ -54,6 +55,7 @@ export function EventsLayer({
     labels = 'number',
     registerMarker,
 }: EventsLayerProps) {
+    const { t } = useTranslation()
     return (
         <>
             {places.map((place) => {
@@ -61,7 +63,7 @@ export function EventsLayer({
                 const count = place.events.length
                 const title =
                     count > 1
-                        ? `${label}. ${place.venueName}: ${count} ${pluralize(count, 'wydarzenie', 'wydarzenia', 'wydarzeń')}`
+                        ? `${label}. ${place.venueName}: ${t('events.count', { count })}`
                         : `${label}. ${place.events[0].title}`
                 return (
                     <Marker
@@ -76,7 +78,7 @@ export function EventsLayer({
                             <p className="gm-popup-place">
                                 <span className={`gm-popup-badge gm-popup-badge--${variant}`}>{label}</span>
                                 {place.venueName}
-                                {count > 1 && ` · ${count} ${pluralize(count, 'wydarzenie', 'wydarzenia', 'wydarzeń')}`}
+                                {count > 1 && ` · ${t('events.count', { count })}`}
                             </p>
                             <ul className="gm-popup-events">
                                 {place.events.map((event) => (
@@ -93,7 +95,8 @@ export function EventsLayer({
 
 // Punkt startu (lokalizacja urządzenia, dzielnica albo start planu) – inna pinezka niż wydarzenia
 export function StartMarker({ point, large, caption }: { point: MapStartPoint; large: boolean; caption?: string }) {
-    const text = `${caption ?? 'Punkt startu'}${point.label ? `: ${point.label}` : ''}`
+    const { t } = useTranslation()
+    const text = `${caption ?? t('map.startPoint')}${point.label ? `: ${point.label}` : ''}`
     return (
         <Marker position={[point.lat, point.lng]} icon={pinIcon('start', 'S', large)} title={text} alt={text} zIndexOffset={-100}>
             <Popup className="gm-popup">

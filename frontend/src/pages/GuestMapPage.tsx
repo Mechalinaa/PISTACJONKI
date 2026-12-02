@@ -7,8 +7,9 @@ import AccountPrompt from '../features/auth/components/AccountPrompt'
 import { useEvents } from '../features/discover/hooks/useEvents'
 import { useSavedEvents } from '../features/discover/hooks/useSavedEvents'
 import { useAuth } from '../features/auth/useAuth'
-import { getTodayDate, pluralizeEvents, toIsoWithOffset } from '../features/discover/utils/eventUtils'
+import { getTodayDate, toIsoWithOffset } from '../features/discover/utils/eventUtils'
 import type { Event, EventQuery } from '../features/discover/types/event'
+import { useTranslation } from 'react-i18next'
 
 import '../features/discover/discover.css'
 import './search.css'
@@ -19,10 +20,11 @@ import './guest-map.css'
 
 type Range = 'today' | 'tomorrow' | 'week'
 
-const RANGES: { value: Range; label: string; days: [number, number] }[] = [
-    { value: 'today', label: 'Dzisiaj', days: [0, 0] },
-    { value: 'tomorrow', label: 'Jutro', days: [1, 1] },
-    { value: 'week', label: 'Najbliższe 7 dni', days: [0, 6] },
+// label = klucz tłumaczenia (guestMap.ranges.*)
+const RANGES: { value: Range; days: [number, number] }[] = [
+    { value: 'today', days: [0, 0] },
+    { value: 'tomorrow', days: [1, 1] },
+    { value: 'week', days: [0, 6] },
 ]
 
 function addDays(dateKey: string, days: number): string {
@@ -39,6 +41,7 @@ type GuestMapPageProps = {
 
 // Używany też w zakładce „Mapa” zalogowanego użytkownika (bez przycisku powrotu, z zapisywaniem wydarzeń).
 function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
+    const { t } = useTranslation()
     const [range, setRange] = useState<Range>('today')
     const [details, setDetails] = useState<Event | null>(null)
     const [accountPrompt, setAccountPrompt] = useState(false)
@@ -62,14 +65,14 @@ function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
                 {onHome && (
                     <button type="button" className="guest-map-back" onClick={onHome}>
                         <ArrowLeft size={22} aria-hidden="true" />
-                        Strona główna
+                        {t('guestMap.home')}
                     </button>
                 )}
-                <h1>Mapa wydarzeń</h1>
+                <h1>{t('guestMap.title')}</h1>
             </div>
 
             <fieldset className="guest-map-range">
-                <legend className="visually-hidden">Kiedy?</legend>
+                <legend className="visually-hidden">{t('guestMap.when')}</legend>
                 {RANGES.map((item) => (
                     <label key={item.value} className={`search-chip ${range === item.value ? 'selected' : ''}`}>
                         <input
@@ -79,26 +82,26 @@ function GuestMapPage({ onHome, onLogin, onRegister }: GuestMapPageProps) {
                             checked={range === item.value}
                             onChange={() => setRange(item.value)}
                         />
-                        <span>{item.label}</span>
+                        <span>{t(`guestMap.ranges.${item.value}`)}</span>
                     </label>
                 ))}
             </fieldset>
 
             <p className="guest-map-status" role="status" aria-live="polite">
                 {loading
-                    ? 'Wczytuję wydarzenia…'
+                    ? t('events.loadingEllipsis')
                     : error
                       ? ''
-                      : `Na mapie: ${located} ${pluralizeEvents(located)}. Kliknij pinezkę, aby zobaczyć szczegóły.`}
+                      : t('guestMap.status', { count: located })}
             </p>
 
             {error ? (
                 <div className="search-empty" role="alert">
                     <CircleAlert size={28} aria-hidden="true" />
-                    <h2>Nie udało się pobrać wydarzeń</h2>
+                    <h2>{t('events.loadFailedTitle')}</h2>
                     <button type="button" className="search-reset" onClick={retry}>
                         <RefreshCw size={17} aria-hidden="true" />
-                        Spróbuj ponownie
+                        {t('common.retry')}
                     </button>
                 </div>
             ) : (

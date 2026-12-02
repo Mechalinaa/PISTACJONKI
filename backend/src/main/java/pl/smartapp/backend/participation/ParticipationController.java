@@ -1,5 +1,6 @@
 package pl.smartapp.backend.participation;
 
+import pl.smartapp.backend.events.EventLocalizer;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,9 +28,11 @@ import java.util.List;
 class ParticipationController {
 
     private final ParticipationService service;
+    private final EventLocalizer localizer;
 
-    ParticipationController(ParticipationService service) {
+    ParticipationController(ParticipationService service, EventLocalizer localizer) {
         this.service = service;
+        this.localizer = localizer;
     }
 
     @PostMapping("/{eventId}/participation")
@@ -44,6 +47,6 @@ class ParticipationController {
 
     @GetMapping("/my-day")
     List<EventDto> myDay(@AuthenticationPrincipal Jwt jwt) {
-        return service.myDay(CurrentUser.id(jwt));
+        return localizer.localize(service.myDay(CurrentUser.id(jwt))); // opisy w języku z Accept-Language
     }
 }

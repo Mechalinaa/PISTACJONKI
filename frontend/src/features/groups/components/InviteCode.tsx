@@ -7,6 +7,7 @@ import { formatDateTime } from '../../../utils/format'
 import { generateInviteCode } from '../services/groupsService'
 import type { InviteCode as InviteCodeData } from '../types/group'
 import { buildInviteLink, formatInviteCode } from '../utils/inviteCode'
+import { useTranslation } from 'react-i18next'
 
 type InviteCodeProps = {
     groupId: string
@@ -18,6 +19,7 @@ type Copied = 'code' | 'link' | null
 
 // Sekcja „Zaproś do grupy” – tylko dla właściciela
 function InviteCode({ groupId, invite, onGenerated }: InviteCodeProps) {
+    const { t } = useTranslation()
     const [fresh, setFresh] = useState<InviteCodeData | null>(null)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
@@ -55,7 +57,7 @@ function InviteCode({ groupId, invite, onGenerated }: InviteCodeProps) {
             setCopied(what)
             setError('')
         } catch {
-            setError('Nie udało się skopiować automatycznie – zaznacz kod i skopiuj go ręcznie.')
+            setError(t('groups.invite.copyFailed'))
         }
     }
 
@@ -66,9 +68,9 @@ function InviteCode({ groupId, invite, onGenerated }: InviteCodeProps) {
                     <UserPlus size={19} />
                 </div>
                 <div>
-                    <h3>Zaproś do grupy</h3>
+                    <h3>{t('groups.invite.title')}</h3>
                     <p className="ui-muted">
-                        Wyślij kod lub link osobom, które mają dołączyć. Kod jest ważny 7 dni.
+                        {t('groups.invite.hint')}
                     </p>
                 </div>
             </div>
@@ -76,32 +78,32 @@ function InviteCode({ groupId, invite, onGenerated }: InviteCodeProps) {
             {current ? (
                 <>
                     <div className="invite-code-box">
-                        <code aria-label="Kod zaproszenia">{formatInviteCode(current.code)}</code>
-                        <span>Ważny do {formatDateTime(current.expiresAt)}</span>
+                        <code aria-label={t('groups.join.codeAria')}>{formatInviteCode(current.code)}</code>
+                        <span>{t('groups.invite.validUntil', { date: formatDateTime(current.expiresAt) })}</span>
                     </div>
 
                     <div className="invite-actions">
                         <button type="button" className="ui-button-outline" onClick={() => void copy('code')}>
                             {copied === 'code' ? <Check size={15} /> : <Copy size={15} />}
-                            {copied === 'code' ? 'Skopiowano kod' : 'Kopiuj kod'}
+                            {copied === 'code' ? t('groups.invite.codeCopied') : t('groups.invite.copyCode')}
                         </button>
                         <button type="button" className="ui-button-outline" onClick={() => void copy('link')}>
                             {copied === 'link' ? <Check size={15} /> : <Link2 size={15} />}
-                            {copied === 'link' ? 'Skopiowano link' : 'Kopiuj link'}
+                            {copied === 'link' ? t('groups.invite.linkCopied') : t('groups.invite.copyLink')}
                         </button>
                         <button type="button" className="text-button" onClick={() => setConfirmRegenerate(true)}>
                             <RefreshCw size={14} />
-                            Nowy kod
+                            {t('groups.invite.newCode')}
                         </button>
                     </div>
 
-                    <p className="ui-field-hint">Wygenerowanie nowego kodu unieważnia obecny.</p>
+                    <p className="ui-field-hint">{t('groups.invite.newCodeHint')}</p>
                 </>
             ) : (
                 <>
-                    <p className="ui-muted invite-empty">Grupa nie ma teraz aktywnego kodu zaproszenia.</p>
+                    <p className="ui-muted invite-empty">{t('groups.invite.none')}</p>
                     <button type="button" className="submit-button" onClick={handleFirstGenerate} disabled={busy}>
-                        {busy ? 'Generuję…' : 'Wygeneruj kod zaproszenia'}
+                        {busy ? t('groups.invite.generating') : t('groups.invite.generate')}
                     </button>
                 </>
             )}
@@ -115,15 +117,15 @@ function InviteCode({ groupId, invite, onGenerated }: InviteCodeProps) {
 
             {confirmRegenerate && (
                 <ConfirmDialog
-                    title="Wygenerować nowy kod?"
-                    confirmLabel="Wygeneruj nowy kod"
+                    title={t('groups.invite.confirmTitle')}
+                    confirmLabel={t('groups.invite.confirm')}
                     danger={false}
                     onClose={() => setConfirmRegenerate(false)}
                     onConfirm={generate}
                 >
                     <p>
-                        Obecny kod <strong>{current && formatInviteCode(current.code)}</strong> przestanie
-                        działać. Osoby, które go dostały, a jeszcze nie dołączyły, będą potrzebowały nowego.
+                        {t('groups.invite.confirmTextBefore')} <strong>{current && formatInviteCode(current.code)}</strong>{' '}
+                        {t('groups.invite.confirmTextAfter')}
                     </p>
                 </ConfirmDialog>
             )}

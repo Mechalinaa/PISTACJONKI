@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react'
 
 import type { CombinedProfile } from '../../profiles/types/profile'
 import type { SearchProfileOption } from '../types/event'
+import { useTranslation } from 'react-i18next'
 
 type InterestPreviewProps = {
     profile: CombinedProfile | null // profil połączony z POST /api/profiles/combined; null = gość albo wczytywanie
@@ -16,13 +17,14 @@ type InterestPreviewProps = {
 // preferencje (kolejność) i potrzeby (sprawdzane, gdy dane wydarzenia na to pozwalają).
 // Tylko do podglądu – edycja w profilu.
 function InterestPreview({ profile, type, loading, failed, isGuest, onEditProfile }: InterestPreviewProps) {
+    const { t } = useTranslation()
     if (isGuest) {
         return (
             <div className="discover-interests">
                 <div className="discover-interests-heading">
                     <div>
-                        <strong>Twoje zainteresowania</strong>
-                        <span>Po zalogowaniu dopasujemy wydarzenia do zainteresowań z Twojego profilu.</span>
+                        <strong>{t('interests.yours')}</strong>
+                        <span>{t('interests.guestHint')}</span>
                     </div>
                 </div>
             </div>
@@ -30,11 +32,11 @@ function InterestPreview({ profile, type, loading, failed, isGuest, onEditProfil
     }
 
     const isGroup = type === 'group'
-    let subtitle = 'Z Twojego profilu – na ich podstawie działa „Dopasuj do mnie”'
+    let subtitle = t('interests.fromYourProfile')
     if (profile && isGroup) {
-        subtitle = `Łączymy profile: ${profile.members.map((member) => member.displayName).join(', ')}`
+        subtitle = t('interests.combining', { names: profile.members.map((member) => member.displayName).join(', ') })
     } else if (profile && type === 'dependent') {
-        subtitle = `Z profilu: ${profile.members.map((member) => member.displayName).join(', ')}`
+        subtitle = t('interests.fromProfile', { names: profile.members.map((member) => member.displayName).join(', ') })
     }
 
     const needs = profile ? profile.needs.map((need) => need.name) : []
@@ -43,24 +45,23 @@ function InterestPreview({ profile, type, loading, failed, isGuest, onEditProfil
         <div className="discover-interests">
             <div className="discover-interests-heading">
                 <div>
-                    <strong>{isGroup ? 'Zainteresowania grupy' : 'Zainteresowania'}</strong>
+                    <strong>{isGroup ? t('interests.group') : t('interests.title')}</strong>
                     <span>{subtitle}</span>
                 </div>
 
                 <button type="button" className="text-button" onClick={onEditProfile}>
                     <Pencil size={14} />
-                    Edytuj profil
+                    {t('interests.editProfile')}
                 </button>
             </div>
 
-            {loading && <p className="discover-muted">Wczytuję profil…</p>}
+            {loading && <p className="discover-muted">{t('interests.loading')}</p>}
 
-            {!loading && failed && <p className="discover-muted">Nie udało się wczytać profilu.</p>}
+            {!loading && failed && <p className="discover-muted">{t('interests.failed')}</p>}
 
             {!loading && !failed && profile && profile.interests.all.length === 0 && (
                 <p className="discover-muted">
-                    Brak zainteresowań w profilu – bez nich nie dopasujemy wydarzeń. Uzupełnij je, klikając „Edytuj
-                    profil”.
+                    {t('interests.empty')}
                 </p>
             )}
 
@@ -69,7 +70,7 @@ function InterestPreview({ profile, type, loading, failed, isGuest, onEditProfil
                     {profile.interests.all.map((interest) => (
                         <span key={interest.code} className="discover-chip">
                             {interest.name}
-                            {isGroup && ` · ${interest.count} os.`}
+                            {isGroup && ` · ${t('interests.peopleShort', { count: interest.count })}`}
                         </span>
                     ))}
                 </div>
@@ -77,11 +78,11 @@ function InterestPreview({ profile, type, loading, failed, isGuest, onEditProfil
 
             {!loading && profile && profile.preferences.length > 0 && (
                 <p className="discover-muted">
-                    Preferencje (wpływają na kolejność): {profile.preferences.map((p) => p.name).join(', ')}
+                    {t('interests.preferences', { list: profile.preferences.map((p) => p.name).join(', ') })}
                 </p>
             )}
 
-            {!loading && needs.length > 0 && <p className="discover-muted">Potrzeby: {needs.join(', ')}</p>}
+            {!loading && needs.length > 0 && <p className="discover-muted">{t('interests.needs', { list: needs.join(', ') })}</p>}
         </div>
     )
 }

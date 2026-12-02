@@ -26,6 +26,8 @@ import {
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 import GoingButton from '../../myday/components/GoingButton'
+import { useTranslation } from 'react-i18next'
+import { i18n } from '../../../i18n'
 
 type EventDetailsProps = {
     event: Event
@@ -37,22 +39,15 @@ type EventDetailsProps = {
     planB?: boolean // zakładka Plan B: zapis do Planu B zamiast Planu dnia
 }
 
-const NO_DATA = 'brak danych'
 
 // true / false / null → Tak / Nie / brak danych (null NIE oznacza „nie”)
 function yesNo(value: boolean | null): string {
-    if (value === null) return NO_DATA
-    return value ? 'Tak' : 'Nie'
+    if (value === null) return i18n.t('common.noData')
+    return value ? i18n.t('common.yes') : i18n.t('common.no')
 }
 
-const ACCESSIBILITY_LABELS = {
-    wheelchair: 'Dostępne dla wózków',
-    elevator: 'Winda',
-    accessibleToilet: 'Toaleta dostosowana',
-    inductionLoop: 'Pętla indukcyjna',
-    stepFree: 'Bez progów',
-    signLanguage: 'Tłumaczenie na PJM',
-} as const
+// Pola dostępności z EVENT_SCHEMA.md; nazwy w języku interfejsu: details.accessibility.*
+const ACCESSIBILITY_KEYS = ['wheelchair', 'elevator', 'accessibleToilet', 'inductionLoop', 'stepFree', 'signLanguage'] as const
 
 // Jeden wiersz „etykieta – wartość”
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -66,6 +61,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 
 // Okno ze szczegółami wydarzenia
 function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, planB = false }: EventDetailsProps) {
+    const { t } = useTranslation()
     // Zamknięcie klawiszem Escape
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
@@ -76,8 +72,8 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
     }, [onClose])
 
     const time = formatEventTime(event)
-    const accessibilityKeys = Object.keys(ACCESSIBILITY_LABELS) as (keyof typeof ACCESSIBILITY_LABELS)[]
-    const knownAccessibility = accessibilityKeys.filter((key) => event.accessibility[key] !== null)
+    const NO_DATA = t('common.noData')
+    const knownAccessibility = ACCESSIBILITY_KEYS.filter((key) => event.accessibility[key] !== null)
 
     return (
         <div className="discover-modal-overlay" onClick={onClose}>
@@ -88,7 +84,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                 aria-labelledby="event-details-title"
                 onClick={(e) => e.stopPropagation()}
             >
-                <button type="button" className="discover-modal-close" onClick={onClose} aria-label="Zamknij">
+                <button type="button" className="discover-modal-close" onClick={onClose} aria-label={t('common.close')}>
                     <X size={20} />
                 </button>
 
@@ -108,8 +104,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                             </p>
                             {match.unconfirmedNeeds.length > 0 && (
                                 <p className="discover-match unconfirmed">
-                                    Nie można potwierdzić w danych wydarzenia: {match.unconfirmedNeeds.join(', ')}.
-                                    Sprawdź u organizatora.
+                                    {t('details.unconfirmed', { list: match.unconfirmedNeeds.join(', ') })}
                                 </p>
                             )}
                         </>
@@ -117,7 +112,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
 
                     <div className="discover-modal-actions">
                         <a className="submit-button" href={event.url} target="_blank" rel="noreferrer">
-                            Strona wydarzenia
+                            {t('events.eventPage')}
                             <ExternalLink size={16} />
                         </a>
 
@@ -129,7 +124,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                                 rel="noreferrer"
                             >
                                 <Ticket size={16} />
-                                Zapisy / bilety
+                                {t('details.booking')}
                             </a>
                         )}
 
@@ -142,7 +137,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                                 aria-pressed={isSaved}
                             >
                                 {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-                                {isSaved ? 'W Planie B' : 'Dodaj do Planu B'}
+                                {isSaved ? t('details.inPlanB') : t('events.addPlanB')}
                             </button>
                         )}
 
@@ -153,13 +148,13 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                         <section>
                             <h3>
                                 <CalendarDays size={16} />
-                                Kiedy
+                                {t('details.when')}
                             </h3>
                             <dl>
-                                <DetailRow label="Data">{formatEventDate(event)}</DetailRow>
-                                <DetailRow label="Godzina">{time ?? NO_DATA}</DetailRow>
+                                <DetailRow label={t('details.date')}>{formatEventDate(event)}</DetailRow>
+                                <DetailRow label={t('filters.time')}>{time ?? NO_DATA}</DetailRow>
                                 {!event.timeKnown && (event.raw.dateText || event.raw.timeText) && (
-                                    <DetailRow label="Źródło podaje">
+                                    <DetailRow label={t('details.sourceSays')}>
                                         {[event.raw.dateText, event.raw.timeText].filter(Boolean).join(', ')}
                                     </DetailRow>
                                 )}
@@ -169,22 +164,22 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                         <section>
                             <h3>
                                 <MapPin size={16} />
-                                Gdzie
+                                {t('details.where')}
                             </h3>
                             <dl>
-                                <DetailRow label="Miejsce">{event.venue.name}</DetailRow>
-                                <DetailRow label="Adres">{event.venue.address ?? NO_DATA}</DetailRow>
-                                <DetailRow label="Dzielnica">{event.venue.district ?? NO_DATA}</DetailRow>
-                                {event.isOnline === true && <DetailRow label="Online">Tak</DetailRow>}
-                                <DetailRow label="W pomieszczeniu">{yesNo(event.indoor)}</DetailRow>
+                                <DetailRow label={t('details.venue')}>{event.venue.name}</DetailRow>
+                                <DetailRow label={t('details.address')}>{event.venue.address ?? NO_DATA}</DetailRow>
+                                <DetailRow label={t('details.district')}>{event.venue.district ?? NO_DATA}</DetailRow>
+                                {event.isOnline === true && <DetailRow label={t('details.online')}>{t('common.yes')}</DetailRow>}
+                                <DetailRow label={t('details.indoor')}>{yesNo(event.indoor)}</DetailRow>
                                 {hasCoordinates(event) && (
-                                    <DetailRow label="Mapa">
+                                    <DetailRow label={t('pages.map')}>
                                         <a
                                             href={`https://www.openstreetmap.org/?mlat=${event.venue.lat}&mlon=${event.venue.lng}#map=17/${event.venue.lat}/${event.venue.lng}`}
                                             target="_blank"
                                             rel="noreferrer"
                                         >
-                                            Otwórz w OpenStreetMap
+                                            {t('details.openOsm')}
                                         </a>
                                     </DetailRow>
                                 )}
@@ -194,49 +189,49 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                         <section>
                             <h3>
                                 <Ticket size={16} />
-                                Cena i zapisy
+                                {t('details.priceAndRegistration')}
                             </h3>
                             <dl>
-                                <DetailRow label="Cena">{formatPrice(event.price)}</DetailRow>
+                                <DetailRow label={t('filters.price')}>{formatPrice(event.price)}</DetailRow>
                                 {event.price.raw !== null && (
-                                    <DetailRow label="Źródło podaje">{event.price.raw}</DetailRow>
+                                    <DetailRow label={t('details.sourceSays')}>{event.price.raw}</DetailRow>
                                 )}
-                                <DetailRow label="Zapisy wymagane">{yesNo(event.registrationRequired)}</DetailRow>
+                                <DetailRow label={t('events.registrationRequired')}>{yesNo(event.registrationRequired)}</DetailRow>
                             </dl>
                         </section>
 
                         <section>
                             <h3>
                                 <Users size={16} />
-                                Dla kogo
+                                {t('filters.forWhom')}
                             </h3>
                             <dl>
-                                <DetailRow label="Odbiorcy">
+                                <DetailRow label={t('details.audience')}>
                                     {event.audience.groups.length > 0
                                         ? event.audience.groups.map(getAudienceLabel).join(', ')
                                         : NO_DATA}
                                 </DetailRow>
                                 {event.audience.ageMin !== null && (
-                                    <DetailRow label="Wiek od">{event.audience.ageMin} lat</DetailRow>
+                                    <DetailRow label={t('details.ageFrom')}>{t('details.ageValue', { count: event.audience.ageMin })}</DetailRow>
                                 )}
-                                <DetailRow label="Język">
+                                <DetailRow label={t('details.language')}>
                                     {event.languages.length > 0
                                         ? event.languages.map(getLanguageLabel).join(', ')
                                         : NO_DATA}
                                 </DetailRow>
                                 {/* Pokazujemy tylko pola, które źródło podaje (nie-null) */}
                                 {knownAccessibility.length > 0 && (
-                                    <DetailRow label="Dostępność">
+                                    <DetailRow label={t('nav.accessibility')}>
                                         {knownAccessibility
-                                            .map((key) => `${ACCESSIBILITY_LABELS[key]}: ${yesNo(event.accessibility[key])}`)
+                                            .map((key) => `${t(`details.accessibility.${key}`)}: ${yesNo(event.accessibility[key])}`)
                                             .join(' · ')}
                                     </DetailRow>
                                 )}
                                 {knownAccessibility.length === 0 && event.accessibility.raw === null && (
-                                    <DetailRow label="Dostępność">{NO_DATA}</DetailRow>
+                                    <DetailRow label={t('nav.accessibility')}>{NO_DATA}</DetailRow>
                                 )}
                                 {event.accessibility.raw !== null && (
-                                    <DetailRow label={knownAccessibility.length > 0 ? 'Opis dostępności' : 'Dostępność'}>
+                                    <DetailRow label={knownAccessibility.length > 0 ? t('details.accessibilityDescription') : t('nav.accessibility')}>
                                         {event.accessibility.raw}
                                     </DetailRow>
                                 )}
@@ -246,14 +241,14 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
 
                     {event.description !== null && (
                         <section className="discover-description">
-                            <h3>Opis</h3>
+                            <h3>{t('details.description')}</h3>
                             <p>{event.description}</p>
                         </section>
                     )}
 
                     <p className="discover-source">
-                        Źródło: {event.source.name}
-                        {event.organizer !== null && ` · Organizator: ${event.organizer}`}
+                        {t('events.source', { name: event.source.name })}
+                        {event.organizer !== null && ` · ${t('details.organizer', { name: event.organizer })}`}
                     </p>
                 </div>
             </div>

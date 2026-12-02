@@ -4,6 +4,7 @@ import { CircleAlert } from 'lucide-react'
 
 import { describeApiError } from '../services/apiErrors'
 import Modal from './Modal'
+import { useTranslation } from 'react-i18next'
 
 type ConfirmDialogProps = {
     title: string
@@ -17,6 +18,7 @@ type ConfirmDialogProps = {
 // Potwierdzenie przed operacją nieodwracalną (usuwanie, wychodzenie z grupy…).
 // Sam wykonuje operację, pokazuje stan „w toku” i ewentualny błąd.
 function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClose, danger = true }: ConfirmDialogProps) {
+    const { t } = useTranslation()
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
 
@@ -39,7 +41,7 @@ function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClose, dang
             footer={
                 <>
                     <button type="button" className="ui-button-outline" onClick={onClose} disabled={busy}>
-                        Anuluj
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="button"
@@ -47,7 +49,7 @@ function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClose, dang
                         onClick={handleConfirm}
                         disabled={busy}
                     >
-                        {busy ? 'Chwileczkę…' : confirmLabel}
+                        {busy ? t('common.wait') : confirmLabel}
                     </button>
                 </>
             }

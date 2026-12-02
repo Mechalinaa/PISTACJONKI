@@ -5,6 +5,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog'
 import { useLabels } from '../../profiles/hooks/useLabels'
 import { fetchOwnProfile, updateOwnProfile } from '../../profiles/services/profilesService'
 import { getCategoryLabel } from '../utils/eventUtils'
+import { useTranslation } from 'react-i18next'
 
 type SaveAsPreferencesProps = {
     categories: string[] // kategorie zaznaczone w „Odkrywaj wszystko”
@@ -18,6 +19,7 @@ type SaveAsPreferencesProps = {
 //  - budżet / „tylko bezpłatne” → maksymalny budżet.
 // Data, godziny i miejsce startu NIE są częścią profilu w API – zostają tylko w bieżącym wyszukiwaniu.
 function SaveAsPreferences({ categories, budget, freeOnly }: SaveAsPreferencesProps) {
+    const { t } = useTranslation()
     const { byCode } = useLabels()
     const [open, setOpen] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -39,13 +41,13 @@ function SaveAsPreferences({ categories, budget, freeOnly }: SaveAsPreferencesPr
                 }}
             >
                 {saved ? <CircleCheck size={16} /> : <BookmarkPlus size={16} />}
-                {saved ? 'Zapisano w preferencjach' : 'Zapisz jako moje preferencje'}
+                {saved ? t('savePrefs.saved') : t('savePrefs.save')}
             </button>
 
             {open && (
                 <ConfirmDialog
-                    title="Zapisać te ustawienia w Twoich preferencjach?"
-                    confirmLabel="Zapisz w preferencjach"
+                    title={t('savePrefs.confirmTitle')}
+                    confirmLabel={t('savePrefs.confirm')}
                     danger={false}
                     onClose={() => setOpen(false)}
                     onConfirm={async () => {
@@ -62,21 +64,21 @@ function SaveAsPreferences({ categories, budget, freeOnly }: SaveAsPreferencesPr
                         setSaved(true)
                     }}
                 >
-                    <p>Do Twojego profilu dopiszemy:</p>
+                    <p>{t('savePrefs.willAdd')}</p>
                     <ul>
                         {interestCodes.length > 0 && (
                             <li>
-                                zainteresowania:{' '}
+                                {t('savePrefs.interests')}{' '}
                                 <strong>{categories.filter((c) => byCode.has(`interest.${c}`)).map(getCategoryLabel).join(', ')}</strong>
                             </li>
                         )}
                         {newBudget !== null && (
                             <li>
-                                maksymalny budżet: <strong>{newBudget === 0 ? 'tylko bezpłatne' : `${newBudget} zł`}</strong>
+                                {t('savePrefs.maxBudget')} <strong>{newBudget === 0 ? t('savePrefs.freeOnly') : t('common.price', { amount: newBudget })}</strong>
                             </li>
                         )}
                     </ul>
-                    <p>Pozostałe preferencje się nie zmienią. Datę i godziny ustawiasz przy każdym wyszukiwaniu.</p>
+                    <p>{t('savePrefs.rest')}</p>
                 </ConfirmDialog>
             )}
         </>

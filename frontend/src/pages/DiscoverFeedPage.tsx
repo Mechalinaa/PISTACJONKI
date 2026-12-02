@@ -9,9 +9,10 @@ import { useSavedEvents } from '../features/discover/hooks/useSavedEvents'
 import { useRecommendationProfile } from '../features/discover/hooks/useSearchProfiles'
 import { SELF_OPTION_ID } from '../features/discover/utils/profileMapping'
 import { hasInterests, matchEvents } from '../features/discover/utils/matching'
-import { getTodayDate, pluralizeEvents, toIsoWithOffset } from '../features/discover/utils/eventUtils'
+import { getTodayDate, toIsoWithOffset } from '../features/discover/utils/eventUtils'
 import type { Event, EventQuery } from '../features/discover/types/event'
 import { useAuth } from '../features/auth/useAuth'
+import { useTranslation } from 'react-i18next'
 
 import '../features/discover/discover.css'
 import './search.css'
@@ -53,6 +54,7 @@ type FeedSectionProps = {
 
 // Sekcja listy: nagłówek z liczbą, siatka kart i „Pokaż więcej”
 function FeedSection({ id, title, events, visible, onMore, matches, saved, onOpenDetails, empty }: FeedSectionProps) {
+    const { t } = useTranslation()
     const shown = events.slice(0, visible)
     return (
         <section className="feed-section" aria-labelledby={id}>
@@ -60,7 +62,7 @@ function FeedSection({ id, title, events, visible, onMore, matches, saved, onOpe
                 <h2 id={id}>{title}</h2>
                 {events.length > 0 && (
                     <span className="feed-count">
-                        {events.length} {pluralizeEvents(events.length)}
+                        {t('events.count', { count: events.length })}
                     </span>
                 )}
             </div>
@@ -79,7 +81,7 @@ function FeedSection({ id, title, events, visible, onMore, matches, saved, onOpe
                     {shown.length < events.length && (
                         <div className="feed-more">
                             <button type="button" className="feed-button primary" onClick={onMore}>
-                                Pokaż więcej ({events.length - shown.length})
+                                {t('common.showMore', { count: events.length - shown.length })}
                             </button>
                         </div>
                     )}
@@ -90,6 +92,7 @@ function FeedSection({ id, title, events, visible, onMore, matches, saved, onOpe
 }
 
 function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProps) {
+    const { t } = useTranslation()
     const { me } = useAuth()
     const saved = useSavedEvents(me ? me.id : null)
     const recommendation = useRecommendationProfile(SELF_OPTION_ID)
@@ -114,12 +117,12 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
 
     const header = (
         <div className="feed-header">
-            <h1>Odkrywaj</h1>
+            <h1>{t('pages.discover')}</h1>
             {!recommendation.loading && profile && (
                 <p className="feed-subtitle">
                     {withInterests
-                        ? `Twoje zainteresowania: ${profile.interests.all.map((interest) => interest.name).join(', ')}`
-                        : 'Ustaw zainteresowania w Preferencjach, a pokażemy wydarzenia dla Ciebie.'}
+                        ? t('feed.yourInterests', { list: profile.interests.all.map((interest) => interest.name).join(', ') })
+                        : t('feed.setInterests')}
                 </p>
             )}
         </div>
@@ -131,7 +134,7 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
                 {header}
                 <div className="search-empty" role="alert">
                     <CircleAlert size={28} aria-hidden="true" />
-                    <h2>Nie udało się wczytać wydarzeń</h2>
+                    <h2>{t('events.loadFailedTitle')}</h2>
                     <button
                         type="button"
                         className="feed-button"
@@ -141,7 +144,7 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
                         }}
                     >
                         <RefreshCw size={18} aria-hidden="true" />
-                        Spróbuj ponownie
+                        {t('common.retry')}
                     </button>
                 </div>
             </div>
@@ -164,7 +167,7 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
             {withInterests && (
                 <FeedSection
                     id="feed-for-you"
-                    title="Wydarzenia dla Ciebie"
+                    title={t('feed.forYou')}
                     events={forYou}
                     visible={forYouCount}
                     onMore={() => setForYouCount((count) => count + PAGE_SIZE)}
@@ -175,16 +178,16 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
                         // Preferencje są, ale nic do nich nie pasuje – NIE podmieniamy na przypadkowe wydarzenia
                         <div className="search-empty" role="status">
                             <SearchX size={28} aria-hidden="true" />
-                            <h3>Brak wydarzeń dla Twoich zainteresowań</h3>
-                            <p>W najbliższych {DAYS_AHEAD} dniach nic nie pasuje.</p>
+                            <h3>{t('feed.noneForYou')}</h3>
+                            <p>{t('feed.nothingInDays', { days: DAYS_AHEAD })}</p>
                             <div className="feed-actions">
                                 <button type="button" className="feed-button" onClick={onEditPreferences}>
                                     <SlidersHorizontal size={18} aria-hidden="true" />
-                                    Zmień preferencje
+                                    {t('feed.changePrefs')}
                                 </button>
                                 <button type="button" className="feed-button" onClick={onPlanDay}>
                                     <CalendarDays size={18} aria-hidden="true" />
-                                    Zaplanuj
+                                    {t('pages.plan')}
                                 </button>
                             </div>
                         </div>
@@ -194,7 +197,7 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
 
             <FeedSection
                 id="feed-all"
-                title="Wszystkie wydarzenia"
+                title={t('feed.all')}
                 events={rest}
                 visible={allCount}
                 onMore={() => setAllCount((count) => count + PAGE_SIZE)}
@@ -204,7 +207,7 @@ function DiscoverFeedPage({ onEditPreferences, onPlanDay }: DiscoverFeedPageProp
                 empty={
                     <div className="search-empty" role="status">
                         <SearchX size={28} aria-hidden="true" />
-                        <h3>{withInterests ? 'Nie ma innych nadchodzących wydarzeń' : 'Brak nadchodzących wydarzeń'}</h3>
+                        <h3>{withInterests ? t('feed.noOther') : t('feed.noUpcoming')}</h3>
                     </div>
                 }
             />

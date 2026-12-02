@@ -11,6 +11,7 @@ import type { Profile, ProfileTarget } from '../types/profile'
 import { MAX_DEPENDENTS } from '../utils/profileUtils'
 import ProfileCard from './ProfileCard'
 import ProfileForm from './ProfileForm'
+import { useTranslation } from 'react-i18next'
 
 // Profil własny i/lub osoby bliskie (podopieczni – profile bez własnego konta).
 // section: 'self' = zakładka Preferencje, 'dependents' = sekcja „Moje osoby” w zakładce Grupy.
@@ -19,6 +20,7 @@ type ProfilesTabProps = {
 }
 
 function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
+    const { t } = useTranslation()
     const showSelf = section !== 'dependents'
     const showDependents = section !== 'self'
     const { me, refreshMe } = useAuth()
@@ -49,7 +51,7 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
 
     const handleSaved = (saved: Profile) => {
         setEditing(null)
-        setMessage(saved.kind === 'SELF' ? 'Zapisano Twój profil.' : `Zapisano profil: ${saved.displayName}.`)
+        setMessage(saved.kind === 'SELF' ? t('profilesTab.savedSelf') : t('profilesTab.savedOther', { name: saved.displayName }))
         void refreshAll()
     }
 
@@ -60,7 +62,7 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                     <Info size={17} />
                     <span>{message}</span>
                     <button type="button" className="text-button profiles-dismiss" onClick={() => setMessage('')}>
-                        Zamknij
+                        {t('common.close')}
                     </button>
                 </div>
             )}
@@ -70,16 +72,15 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                     {/* PROFIL WŁASNY */}
                     <div className="ui-section-heading">
                         <div>
-                            <span className="eyebrow">TWOJE PREFERENCJE</span>
-                            <h2>Cześć, {me.profile.displayName}!</h2>
+                            <span className="eyebrow">{t('profilesTab.eyebrowSelf')}</span>
+                            <h2>{t('profilesTab.hello', { name: me.profile.displayName })}</h2>
                             <p>
-                                Twoje zainteresowania, potrzeby, budżet i języki – na ich podstawie Odkrywaj dobiera
-                                wydarzenia.
+                                {t('profilesTab.selfIntro')}
                             </p>
                         </div>
                     </div>
 
-                    {ownProfile.loading && !ownProfile.data && <LoadingBox text="Wczytuję Twoje preferencje…" />}
+                    {ownProfile.loading && !ownProfile.data && <LoadingBox text={t('profilesTab.loadingSelf')} />}
                     {ownProfile.error && <ErrorBox error={ownProfile.error} onRetry={ownProfile.reload} />}
                     {ownProfile.data && (
                         <div className="profiles-self">
@@ -94,7 +95,7 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                         <div className="preferences-actions">
                             <button type="button" className="submit-button" onClick={() => setEditing({ type: 'self' })}>
                                 <Pencil size={16} />
-                                Edytuj preferencje
+                                {t('profilesTab.editPrefs')}
                             </button>
                             <button
                                 type="button"
@@ -102,7 +103,7 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                                 onClick={() => setConfirmClear(true)}
                             >
                                 <Eraser size={16} />
-                                Wyczyść preferencje
+                                {t('preferences.clear')}
                             </button>
                         </div>
                     )}
@@ -114,23 +115,22 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
             {/* OSOBY BLISKIE (podopieczni – bez własnego konta) */}
             <div className="ui-section-heading">
                 <div>
-                    <span className="eyebrow">MOJE OSOBY</span>
+                    <span className="eyebrow">{t('profilesTab.eyebrowPeople')}</span>
                     <h2>
-                        Osoby, z którymi chodzisz na wydarzenia{' '}
+                        {t('profilesTab.peopleTitle')}{' '}
                         <span className="profiles-count">
                             {dependentList.length}/{MAX_DEPENDENTS}
                         </span>
                     </h2>
                     <p>
-                        Partner, dziecko, rodzic, znajomi – osoby bez konta w aplikacji. Każda ma własne
-                        zainteresowania. Edytujesz je tylko Ty.
+                        {t('profilesTab.peopleIntro')}
                     </p>
                 </div>
 
                 {!limitReached && dependents.data && (
                     <button type="button" className="submit-button" onClick={() => setEditing({ type: 'newDependent' })}>
                         <UserPlus size={16} />
-                        Dodaj osobę
+                        {t('profilesTab.addPerson')}
                     </button>
                 )}
             </div>
@@ -138,12 +138,11 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
             {limitReached && (
                 <div className="ui-alert warning">
                     <Info size={17} />
-                    Masz już {MAX_DEPENDENTS} osób – to maksymalna liczba. Usuń któryś profil, aby dodać
-                    nowy.
+                    {t('profilesTab.limit', { max: MAX_DEPENDENTS })}
                 </div>
             )}
 
-            {dependents.loading && !dependents.data && <LoadingBox text="Wczytuję osoby…" />}
+            {dependents.loading && !dependents.data && <LoadingBox text={t('profilesTab.loadingPeople')} />}
             {dependents.error && <ErrorBox error={dependents.error} onRetry={dependents.reload} />}
 
             {dependents.data && dependentList.length === 0 && (
@@ -151,10 +150,9 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                     <div className="empty-icon">
                         <Users size={24} />
                     </div>
-                    <h3>Nie masz jeszcze dodanych osób</h3>
+                    <h3>{t('profilesTab.emptyTitle')}</h3>
                     <p>
-                        Dodaj profil dziecka, rodzica lub innej bliskiej osoby, żeby planować wspólne wyjścia z
-                        uwzględnieniem ich potrzeb.
+                        {t('profilesTab.emptyText')}
                     </p>
                 </div>
             )}
@@ -187,8 +185,8 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
 
             {confirmClear && ownProfile.data && (
                 <ConfirmDialog
-                    title="Wyczyścić preferencje?"
-                    confirmLabel="Wyczyść"
+                    title={t('profilesTab.clearTitle')}
+                    confirmLabel={t('preferences.clearConfirm')}
                     onClose={() => setConfirmClear(false)}
                     onConfirm={async () => {
                         const current = ownProfile.data!
@@ -202,32 +200,31 @@ function ProfilesTab({ section = 'all' }: ProfilesTabProps) {
                             note: current.note,
                             needsVisibleToGroups: current.needsVisibleToGroups ?? false,
                         })
-                        setMessage('Wyczyszczono Twoje preferencje.')
+                        setMessage(t('profilesTab.cleared'))
                         await refreshAll()
                     }}
                 >
-                    <p>Usuniemy zapisane zainteresowania, potrzeby, preferencje, budżet i języki.</p>
-                    <p>Imię i rok urodzenia zostaną. Preferencje możesz w każdej chwili ustawić ponownie.</p>
+                    <p>{t('profilesTab.clearText1')}</p>
+                    <p>{t('profilesTab.clearText2')}</p>
                 </ConfirmDialog>
             )}
 
             {toDelete && (
                 <ConfirmDialog
-                    title={`Usunąć profil ${toDelete.displayName}?`}
-                    confirmLabel="Usuń profil"
+                    title={t('profilesTab.deleteTitle', { name: toDelete.displayName })}
+                    confirmLabel={t('profiles.delete')}
                     onClose={() => setToDelete(null)}
                     onConfirm={async () => {
                         await deleteDependent(toDelete.id)
-                        setMessage(`Usunięto profil: ${toDelete.displayName}.`)
+                        setMessage(t('profilesTab.deleted', { name: toDelete.displayName }))
                         dependents.reload()
                     }}
                 >
                     <p>
-                        Profil zostanie usunięty na zawsze – razem z zainteresowaniami i potrzebami tej osoby.
+                        {t('profilesTab.deleteText1')}
                     </p>
                     <p>
-                        <strong>{toDelete.displayName}</strong> zniknie też ze wszystkich grup, do których
-                        należy.
+                        <strong>{toDelete.displayName}</strong> {t('profilesTab.deleteText2')}
                     </p>
                 </ConfirmDialog>
             )}
