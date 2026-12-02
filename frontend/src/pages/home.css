@@ -1,4 +1,4 @@
-/* Strona główna gościa: dwie główne akcje obok siebie, pod nimi kafelki kategorii (Odkrywaj). */
+/* Strona główna gościa: trzy główne akcje obok siebie, pod nimi kafelki kategorii (Odkrywaj). */
 
 .home-page {
   padding-top: 32px;
@@ -6,17 +6,19 @@
 
 .home-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
 .home-action {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  min-height: 132px;
-  padding: 24px;
+  gap: 12px;
+  min-height: 140px;
+  padding: 20px 16px;
+  text-align: center;
   border: 2px solid var(--green-dark);
   border-radius: 22px;
   background: white;
@@ -94,12 +96,20 @@
     padding-top: 16px;
   }
 
+  /* Telefon: trzy przyciski jeden pod drugim, ikona obok napisu */
+  .home-actions {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
   .home-action {
-    min-height: 104px;
-    flex-direction: column;
-    gap: 8px;
-    font-size: 19px;
-    text-align: center;
+    min-height: 76px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 20px;
+    font-size: 20px;
+    text-align: left;
   }
 
   .home-categories {

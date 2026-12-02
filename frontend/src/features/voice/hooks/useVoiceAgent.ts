@@ -12,7 +12,20 @@ import type { DisconnectionDetails, MessagePayload } from '@elevenlabs/react'
 
 import { fetchEventById } from '../../../services/eventsService'
 import { VoiceServiceError, fetchSignedUrl } from '../services/voiceService'
-import type { AgentMode, TranscriptEntry, VoiceError, VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
+import type {
+    AgentMode,
+    TranscriptEntry,
+    VoiceError,
+    VoicePhase,
+    VoicePlan,
+    VoiceRecommendation,
+    VoiceSuggestedEvent,
+} from '../types/voice'
+import type { Event } from '../../discover/types/event'
+import { pluralizeEvents } from '../../discover/utils/eventUtils'
+
+// Najwięcej kart w jednej rekomendacji (każde id to osobne zapytanie GET /api/events/{id})
+const MAX_RECOMMENDED = 12
 import { parsePlanPayload } from '../utils/planPayload'
 
 const CONNECTION_ERROR: VoiceError = {
@@ -109,6 +122,120 @@ export function useVoiceAgent() {
         return `Pokazano plan w aplikacji: ${payload.stops.length} punktów.`
     }, [])
 
+    // ---------- Rekomendacje: client tool display_recommended_events ----------
+    // Agent przekazuje { event_ids: string[] } (dopuszczamy też tekst „id1,id2”). Dane wydarzeń pobieramy
+    // z GET /api/events/{id} (API nie ma pobierania wielu id naraz) – równolegle, w kolejności od agenta.
+    // Każde wywołanie to osobny blok kart w historii, przypięty do miejsca w rozmowie (afterIndex).
+    const [recommendations, setRecommendations] = useState<VoiceRecommendation[]>([])
+    const transcriptLengthRef = useRef(0)
+    const recommendationCounterRef = useRef(0)
+    const recommendationsRef = useRef<VoiceRecommendation[]>([])
+    useEffect(() => {
+        transcriptLengthRef.current = transcript.length
+    }, [transcript])
+    useEffect(() => {
+        recommendationsRef.current = recommendations
+    }, [recommendations])
+
+    // Po nowej rozmowie blok już nie istnieje (resetConversation), więc aktualizacja niczego nie zmieni
+    const loadRecommendation = useCallback(async (recommendationId: string, ids: string[]) => {
+        const results = await Promise.allSettled(ids.map((id) => fetchEventById(id)))
+
+        const events: Event[] = []
+        const missingIds: string[] = []
+        let failed = 0
+        results.forEach((result, index) => {
+            if (result.status === 'rejected') failed++
+            else if (result.value === null) missingIds.push(ids[index])
+            else events.push(result.value)
+        })
+        const status: VoiceRecommendation['status'] =
+            events.length > 0 ? 'ready' : failed > 0 ? 'error' : 'empty'
+        setRecommendations((current) =>
+            current.map((item) => (item.id === recommendationId ? { ...item, status, events, missingIds } : item))
+        )
+        return { events, missingIds, failed }
+    }, [])
+
+    const displayRecommendedEvents = useCallback(
+        async (parameters: Record<string, unknown>) => {
+            const ids = parseEventIds(parameters.event_ids).slice(0, MAX_RECOMMENDED)
+            const afterIndex = transcriptLengthRef.current
+
+            if (ids.length === 0) {
+                setRecommendations((current) => [
+                    ...current,
+                    { id: `rec-${++recommendationCounterRef.current}`, afterIndex, eventIds: [], status: 'invalid', events: [], missingIds: [] },
+                ])
+                return 'Nie wyświetlono wydarzeń: parametr event_ids musi być niepustą listą identyfikatorów.'
+            }
+
+            // Ta sama lista co w poprzedniej rekomendacji – nie dublujemy kart
+            const last = recommendationsRef.current[recommendationsRef.current.length - 1]
+            if (last && last.status !== 'error' && last.eventIds.join('|') === ids.join('|')) {
+                return 'Te wydarzenia są już wyświetlone w aplikacji.'
+            }
+
+            const recommendationId = `rec-${++recommendationCounterRef.current}`
+            const entry: VoiceRecommendation = {
+                id: recommendationId,
+                afterIndex,
+                eventIds: ids,
+                status: 'loading',
+                events: [],
+                missingIds: [],
+            }
+            recommendationsRef.current = [...recommendationsRef.current, entry]
+            setRecommendations((current) => [...current, entry])
+
+            const result = await loadRecommendation(recommendationId, ids)
+            if (result.events.length === 0) {
+                return result.failed > 0
+                    ? 'Nie udało się pobrać wydarzeń z serwera.'
+                    : 'Nie znaleziono wydarzeń o podanych identyfikatorach.'
+            }
+            return (
+                `Wyświetlono w aplikacji: ${result.events.length} ${pluralizeEvents(result.events.length)}.` +
+                (result.missingIds.length > 0 ? ` Nie znaleziono: ${result.missingIds.join(', ')}.` : '')
+            )
+        },
+        [loadRecommendation]
+    )
+
+    // Tylko w trybie deweloperskim (npm run dev): ręczne wywołanie narzędzia z konsoli przeglądarki,
+    // np. window.__agentClientTools.display_recommended_events({ event_ids: ['id-1'] })
+    useEffect(() => {
+        if (!import.meta.env.DEV) return
+        const target = window as unknown as { __agentClientTools?: Record<string, unknown> }
+        target.__agentClientTools = { display_recommended_events: displayRecommendedEvents }
+        return () => {
+            delete target.__agentClientTools
+        }
+    }, [displayRecommendedEvents])
+
+    // Ponowna próba po błędzie pobierania (przycisk przy bloku kart)
+    const retryRecommendation = useCallback(
+        (recommendationId: string) => {
+            const item = recommendations.find((entry) => entry.id === recommendationId)
+            if (!item || item.eventIds.length === 0) return
+            setRecommendations((current) =>
+                current.map((entry) => (entry.id === recommendationId ? { ...entry, status: 'loading' } : entry))
+            )
+            void loadRecommendation(recommendationId, item.eventIds)
+        },
+        [recommendations, loadRecommendation]
+    )
+
+    // Nowa rozmowa: czyścimy historię, karty i wyniki narzędzi poprzedniej sesji
+    const resetConversation = useCallback(() => {
+        setTranscript([])
+        recommendationsRef.current = []
+        setRecommendations([])
+        setSuggested([])
+        setPlan(null)
+        sentTextsRef.current = []
+    }, [])
+
     // Rodzaj bieżącej sesji: 'voice' (mikrofon + głos) albo 'text' (czat bez dźwięku). null = brak sesji.
     const [mode, setMode] = useState<AgentMode | null>(null)
     // Wiadomość wpisana przed połączeniem – wysyłamy ją, gdy sesja tekstowa się połączy
@@ -119,7 +246,7 @@ export function useVoiceAgent() {
 
     const conversation = useConversation({
         // Każde narzędzie typu Client skonfigurowane w agencie musi być tu zarejestrowane
-        clientTools: { showEventsOnMap, showPlanOnMap },
+        clientTools: { showEventsOnMap, showPlanOnMap, display_recommended_events: displayRecommendedEvents },
         onConnect: () => {
             setPreparing(null)
             const pending = pendingTextRef.current
@@ -184,13 +311,17 @@ export function useVoiceAgent() {
 
     // Start sesji: 'voice' = rozmowa głosowa (zgoda na mikrofon), 'text' = czat tekstowy (bez mikrofonu).
     // Ten sam agent, ten sam signed URL z backendu – różni się tylko tryb połączenia SDK (textOnly).
-    // Historia wiadomości zostaje w panelu przy przełączaniu trybów.
-    const start = useCallback(async (kind: AgentMode = 'voice') => {
+    // Przełączenie trybu w trakcie rozmowy (czat ↔ głos) zachowuje historię; start po zakończonej
+    // rozmowie to nowa rozmowa – czyścimy historię i rekomendacje (agent i tak nie pamięta poprzedniej sesji).
+    // fresh = false: historię wyczyścił już wywołujący (sendText).
+    const start = useCallback(async (kind: AgentMode = 'voice', fresh = true) => {
         if (preparing || status === 'connecting') return
         // Trwa sesja innego rodzaju (np. czat → głos): kończymy ją i zaczynamy nową
         if (status === 'connected') {
             if (mode === kind) return
             await endSession()
+        } else if (fresh) {
+            resetConversation()
         }
         const session = ++sessionRef.current
         // Użytkownik kliknął „Zakończ” w trakcie przygotowań → nie startujemy sesji
@@ -225,7 +356,7 @@ export function useVoiceAgent() {
         // Dalsze etapy (connecting → connected) raportuje SDK; błąd startu przychodzi przez onError
         setMode(kind)
         startSession({ signedUrl, textOnly: kind === 'text' })
-    }, [preparing, status, mode, startSession, endSession])
+    }, [preparing, status, mode, startSession, endSession, resetConversation])
 
     // Wiadomość tekstowa: w trwającej sesji (głosowej lub tekstowej) wysyłamy od razu,
     // bez sesji – zapamiętujemy ją i uruchamiamy czat tekstowy (wyśle się po połączeniu).
@@ -233,6 +364,8 @@ export function useVoiceAgent() {
         (raw: string) => {
             const text = raw.trim()
             if (!text) return
+            const startsNewConversation = status !== 'connected' && !preparing && status !== 'connecting'
+            if (startsNewConversation) resetConversation()
             sentTextsRef.current.push(text)
             setTranscript((current) => [
                 ...current,
@@ -243,9 +376,9 @@ export function useVoiceAgent() {
                 return
             }
             pendingTextRef.current = text
-            if (!preparing && status !== 'connecting') void start('text')
+            if (startsNewConversation) void start('text', false)
         },
-        [status, preparing, sendUserMessage, start]
+        [status, preparing, sendUserMessage, start, resetConversation]
     )
 
     const stop = useCallback(() => {
@@ -271,6 +404,8 @@ export function useVoiceAgent() {
         suggested,
         plan,
         mode,
+        recommendations,
+        retryRecommendation,
         start,
         sendText,
         stop,

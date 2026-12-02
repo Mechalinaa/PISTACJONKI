@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ConversationProvider } from '@elevenlabs/react'
 import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, SendHorizontal, X } from 'lucide-react'
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 import VoiceMap from './VoiceMap'
+import RecommendedEvents from './RecommendedEvents'
+import EventDetails from '../../discover/components/EventDetails'
+import { useSavedEvents } from '../../discover/hooks/useSavedEvents'
+import { useAuth } from '../../auth/useAuth'
+import type { Event } from '../../discover/types/event'
+import '../../discover/discover.css'
 import type { VoiceAgent } from '../hooks/useVoiceAgent'
 import type { VoicePhase, VoicePlan, VoiceSuggestedEvent } from '../types/voice'
 import { formatEventDate, formatEventTime } from '../../discover/utils/eventUtils'
@@ -195,16 +201,48 @@ function PlanView({ plan }: { plan: VoicePlan | null }) {
 }
 
 function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent }) {
-    const { phase, mode, isActive, isBusy, isMuted, error, notice, transcript, suggested, plan, start, sendText, stop, toggleMute } =
-        agent
+    const {
+        phase,
+        mode,
+        isActive,
+        isBusy,
+        isMuted,
+        error,
+        notice,
+        transcript,
+        suggested,
+        plan,
+        recommendations,
+        retryRecommendation,
+        start,
+        sendText,
+        stop,
+        toggleMute,
+    } = agent
     const scrollRef = useRef<HTMLDivElement>(null)
     const [draft, setDraft] = useState('')
+    // Szczegóły wydarzenia z karty – istniejący widok EventDetails, otwierany NAD rozmową,
+    // więc sesja ElevenLabs trwa dalej, a zamknięcie szczegółów wraca do rozmowy
+    const [details, setDetails] = useState<Event | null>(null)
+    const [saveHint, setSaveHint] = useState(false)
+    const { status: authStatus, me } = useAuth()
+    const isLoggedIn = authStatus === 'authenticated'
+    const saved = useSavedEvents(isLoggedIn && me ? me.id : null)
 
-    // Nowa wiadomość → przewiń rozmowę na dół
+    // Nowa wiadomość albo nowe karty → przewiń rozmowę na dół
     useEffect(() => {
         const box = scrollRef.current
         if (box) box.scrollTop = box.scrollHeight
-    }, [transcript, suggested, plan, error])
+    }, [transcript, suggested, plan, error, recommendations])
+
+    const recommendationsAt = (position: number) =>
+        recommendations
+            .filter((item) => item.afterIndex === position)
+            .map((item) => (
+                <li key={item.id} className="voice-line recommendations">
+                    <RecommendedEvents recommendation={item} onOpen={setDetails} onRetry={retryRecommendation} />
+                </li>
+            ))
 
     const voiceBusy = isBusy && mode !== 'text' // rozmowa głosowa trwa albo się łączy
     const voiceLive = voiceBusy && (phase === 'listening' || phase === 'speaking')
@@ -237,7 +275,7 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
         <section className="voice-panel voice-chat">
             <header className="voice-panel-header">
                 <div>
-                    <h2 id="voice-drawer-title">Neon AI</h2>
+                    <h2 id="voice-drawer-title">GdańskSięDzieje AI</h2>
                     <span className="voice-subtitle">Asystent wydarzeń – pisz albo mów</span>
                     <span className={`voice-status ${statusClass}`} role="status" aria-live="polite">
                         <span className="voice-status-dot" aria-hidden="true" />
@@ -246,12 +284,12 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                 </div>
                 <button
                     type="button"
-                    className="voice-icon-button"
+                    className="voice-close-button"
                     onClick={onClose}
-                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij panel' : 'Zamknij panel agenta'}
-                    title={isBusy ? 'Zakończ rozmowę i zamknij' : 'Zamknij'}
+                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij agenta' : 'Zamknij agenta'}
                 >
-                    <X size={20} />
+                    <X size={22} aria-hidden="true" />
+                    <span>Zamknij</span>
                 </button>
             </header>
 
@@ -293,13 +331,18 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                     <p className="voice-hint">Napisz albo powiedz, czego szukasz, np. „Coś za darmo na Oruni po południu”.</p>
                 )}
 
-                {transcript.length > 0 && (
+                {(transcript.length > 0 || recommendations.length > 0) && (
                     <ol className="voice-transcript" aria-label="Historia rozmowy" aria-live="polite">
-                        {transcript.map((entry) => (
-                            <li key={entry.id} className={`voice-line ${entry.role}`}>
-                                <span className="voice-speaker">{entry.role === 'agent' ? 'Agent' : 'Ty'}</span>
-                                <p>{entry.text}</p>
-                            </li>
+                        {/* Karty z display_recommended_events wstawiamy w miejscu rozmowy, w którym agent je polecił */}
+                        {recommendationsAt(0)}
+                        {transcript.map((entry, index) => (
+                            <Fragment key={entry.id}>
+                                <li className={`voice-line ${entry.role}`}>
+                                    <span className="voice-speaker">{entry.role === 'agent' ? 'Agent' : 'Ty'}</span>
+                                    <p>{entry.text}</p>
+                                </li>
+                                {recommendationsAt(index + 1)}
+                            </Fragment>
                         ))}
                     </ol>
                 )}
@@ -331,6 +374,28 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
 
                 <SuggestedEvents items={suggested} />
             </div>
+
+            {details && (
+                <EventDetails
+                    event={details}
+                    match={null}
+                    isGroup={false}
+                    isSaved={isLoggedIn && saved.isSaved(details.id)}
+                    onToggleSave={(id) => {
+                        if (isLoggedIn) saved.toggleSaved(id)
+                        else setSaveHint(true)
+                    }}
+                    onClose={() => {
+                        setDetails(null)
+                        setSaveHint(false)
+                    }}
+                />
+            )}
+            {saveHint && details && (
+                <p className="voice-save-hint" role="status">
+                    Zaloguj się, aby zapisywać wydarzenia.
+                </p>
+            )}
 
             <form className="voice-composer" onSubmit={submit}>
                 <label htmlFor="voice-chat-input" className="visually-hidden">
