@@ -30,7 +30,7 @@ export function PlanLayer({ plan, large }: { plan: MapPlan; large: boolean }) {
                             [to.lat, to.lng],
                         ]}
                         pathOptions={{
-                            color: '#9E1B32',
+                            color: '#861B12',
                             weight: large ? 6 : 4,
                             opacity: 0.85,
                             dashArray: leg.mode === 'walk' ? '2 10' : '10 8',

@@ -24,18 +24,18 @@
   font-family: inherit;
   color: var(--text);
   cursor: pointer;
-  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
+  box-shadow: 0 8px 30px rgba(41, 35, 38, 0.035);
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .group-card:hover {
   transform: translateY(-2px);
-  border-color: #E8D9A8;
-  box-shadow: 0 14px 34px rgba(37, 37, 37, 0.07);
+  border-color: #AA8F61;
+  box-shadow: 0 14px 34px rgba(41, 35, 38, 0.07);
 }
 
 .group-card:focus-visible {
-  outline: 3px solid rgba(212, 160, 23, 0.35);
+  outline: 3px solid rgba(209, 170, 50, 0.35);
   outline-offset: 2px;
 }
 
@@ -79,15 +79,15 @@
 }
 
 .group-card-arrow {
-  color: #A8A49C;
+  color: #9AA0A7;
   flex-shrink: 0;
 }
 
 /* ---------- DOŁĄCZANIE KODEM ---------- */
 
 .join-group.highlight {
-  border-color: #D9C27A;
-  box-shadow: 0 0 0 4px rgba(212, 160, 23, 0.1);
+  border-color: #AA8F61;
+  box-shadow: 0 0 0 4px rgba(209, 170, 50, 0.1);
 }
 
 .join-group-heading,
@@ -115,8 +115,8 @@
   flex: 1;
   min-width: 0;
   height: 46px;
-  border: 1px solid #EAE6DD;
-  background: #FDFCFA;
+  border: 1px solid #E5DCCD;
+  background: #FFFFFF;
   padding: 0 14px;
   border-radius: 9px;
   font-family: 'Manrope', monospace;
@@ -129,17 +129,17 @@
 }
 
 .join-group-form input::placeholder {
-  color: #CCC7BE;
+  color: #C9B8A0;
   letter-spacing: 2px;
 }
 
 .join-group-form input:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.1);
+  box-shadow: 0 0 0 3px rgba(209, 170, 50, 0.1);
 }
 
 .join-group-form input[aria-invalid='true'] {
-  border-color: #E8A9A9;
+  border-color: #E3A9A2;
 }
 
 /* ---------- SZCZEGÓŁY GRUPY ---------- */
@@ -214,7 +214,7 @@
 
 .invite-code-box span {
   font-size: 12px;
-  color: #5F5B54;
+  color: #60666E;
 }
 
 .invite-actions {
@@ -281,12 +281,12 @@
   display: flex;
   flex-direction: column;
   gap: 13px;
-  box-shadow: 0 8px 30px rgba(37, 37, 37, 0.035);
+  box-shadow: 0 8px 30px rgba(41, 35, 38, 0.035);
 }
 
 .member-card.me {
-  border-color: #E8D9A8;
-  background: linear-gradient(180deg, #FBF8F0 0%, white 55%);
+  border-color: #AA8F61;
+  background: linear-gradient(180deg, #F5F4F4 0%, white 55%);
 }
 
 .member-header {
@@ -327,8 +327,8 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.55;
-  color: #6B6760;
-  background: #F7F5F1;
+  color: #60666E;
+  background: #F5F4F4;
   border-radius: 10px;
   padding: 10px 12px;
 }

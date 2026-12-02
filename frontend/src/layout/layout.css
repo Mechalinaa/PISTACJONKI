@@ -33,8 +33,8 @@
 }
 
 .topbar-login:hover {
-  border-color: #E8D9A8;
-  background: #F7F5F0;
+  border-color: #AA8F61;
+  background: #F5F4F4;
 }
 
 .topbar-register {
@@ -46,14 +46,14 @@
 .topbar-register:hover {
   background: var(--green-dark);
   border-color: var(--green-dark);
-  box-shadow: 0 5px 15px rgba(138, 101, 8, 0.18);
+  box-shadow: 0 5px 15px rgba(183, 1, 1, 0.18);
 }
 
 .topbar-login:focus-visible,
 .topbar-register:focus-visible,
 .topbar-brand:focus-visible,
 .sidebar-account:focus-visible {
-  outline: 3px solid rgba(212, 160, 23, 0.35);
+  outline: 3px solid rgba(209, 170, 50, 0.35);
   outline-offset: 2px;
 }
 
@@ -123,12 +123,12 @@
 }
 
 .sidebar-signout:hover {
-  background: #F7F5F0;
-  border-color: #E8D9A8;
+  background: #F5F4F4;
+  border-color: #AA8F61;
 }
 
 .sidebar-signout:focus-visible {
-  outline: 3px solid rgba(212, 160, 23, 0.35);
+  outline: 3px solid rgba(209, 170, 50, 0.35);
   outline-offset: 2px;
 }
 
@@ -149,7 +149,7 @@
 
 .sidebar-account:hover,
 .sidebar-account.active {
-  background: #F7F5F0;
+  background: #F5F4F4;
 }
 
 .sidebar-account-text {
@@ -165,7 +165,7 @@
 
 /* Subtelny wskaźnik, że karta jest klikalna */
 .sidebar-account-arrow {
-  color: #AAA59D;
+  color: #9AA0A7;
   flex-shrink: 0;
   transition: transform 0.2s, color 0.2s;
 }
@@ -203,7 +203,7 @@
 }
 
 .topbar-agent:hover {
-  background: #9E1B32;
+  background: #861B12;
 }
 
 /* Przy wąskim ekranie (i dużym powiększeniu) pasek zawija się zamiast ucinać przyciski */

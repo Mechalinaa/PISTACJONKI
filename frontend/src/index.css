@@ -1,8 +1,8 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #252525;
-  background: #F8F7F4;
+  color: #292326;
+  background: #F5F4F4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -34,6 +34,6 @@ button {
 }
 
 ::selection {
-  background: #F3E3B0;
-  color: #252525;
+  background: #DBC8BC;
+  color: #292326;
 }

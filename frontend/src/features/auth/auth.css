@@ -33,7 +33,7 @@
   align-items: center;
   gap: 12px;
   margin: 20px 0 16px;
-  color: #A8A49C;
+  color: #9AA0A7;
   font-size: 12px;
 }
 
@@ -80,7 +80,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 16px 14px 16px 16px;
-  box-shadow: 0 18px 45px rgba(37, 37, 37, 0.14);
+  box-shadow: 0 18px 45px rgba(41, 35, 38, 0.14);
   animation: account-prompt-in 0.25s ease;
 }
 
@@ -283,7 +283,7 @@
   flex-direction: column;
   gap: 9px;
   font-size: 14px;
-  color: #5F5B54;
+  color: #60666E;
   line-height: 1.5;
 }
 
