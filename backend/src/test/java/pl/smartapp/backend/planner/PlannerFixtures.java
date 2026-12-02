@@ -75,6 +75,8 @@ final class PlannerFixtures {
         String seriesId;
         Boolean registration;
         String bookingUrl;
+        String sourceCategory;
+        EventDto.OpeningHoursDto openingHours;
 
         Ev(String id, String start, String end) {
             this.id = id;
@@ -104,6 +106,18 @@ final class PlannerFixtures {
         Ev dateOnly() { timeKnown = false; return this; }
         Ev series(String value) { seriesId = value; return this; }
         Ev registration(String url) { registration = true; bookingUrl = url; return this; }
+        Ev sourceCategory(String value) { sourceCategory = value; return this; }
+        Ev signLanguage(Boolean value) {
+            accessibility = new AccessibilityDto(null, null, null, null, null, value, null);
+            return this;
+        }
+        /** Wystawa z godzinami otwarcia (v4): timeKnown=false, start/end = cały okres wystawy. */
+        Ev openingHours(String from, String to, String... days) {
+            timeKnown = false;
+            openingHours = new EventDto.OpeningHoursDto(from, to, days.length == 0 ? null : List.of(days),
+                    "godz. " + from + " - " + to);
+            return this;
+        }
 
         EventDto build() {
             return new EventDto(id, title, null, category, tags, PlannerFixtures.at(start),
@@ -113,7 +127,7 @@ final class PlannerFixtures {
                     indoor, audience, languages, accessibility, registration,
                     new EventDto.SourceDto("Test", "https://example.com"), "https://example.com/" + id,
                     OffsetDateTime.parse("2026-12-01T08:00:00+01:00"),
-                    timeKnown, seriesId, null, null, null, null, null, bookingUrl);
+                    timeKnown, seriesId, null, sourceCategory, null, null, null, bookingUrl, openingHours);
         }
     }
 

@@ -24,13 +24,13 @@ final class TestEvents {
                 null, null, List.of(), null, null,
                 new EventDto.SourceDto("Test", "https://example.com"), "https://example.com/" + id,
                 OffsetDateTime.parse("2026-12-01T08:00:00+01:00"),
-                timeKnown, null, null, null, null, null, null, null);
+                timeKnown, null, null, null, null, null, null, null, null);
     }
 
     static EventDto withRaw(EventDto e, EventDto.RawDto raw) {
         return new EventDto(e.id(), e.title(), e.description(), e.category(), e.tags(), e.start(), e.end(), e.venue(),
                 e.price(), e.indoor(), e.audience(), e.languages(), e.accessibility(), e.registrationRequired(),
                 e.source(), e.url(), e.fetchedAt(), e.timeKnown(), e.seriesId(), raw, e.sourceCategory(),
-                e.organizer(), e.imageUrl(), e.isOnline(), e.bookingUrl());
+                e.organizer(), e.imageUrl(), e.isOnline(), e.bookingUrl(), e.openingHours());
     }
 }

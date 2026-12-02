@@ -154,6 +154,11 @@ public class EventIngestService {
                 && dto.price().min().compareTo(dto.price().max()) > 0) {
             errors.add("price: min nie może być większe niż max");
         }
+        EventDto.OpeningHoursDto opening = dto.openingHours();
+        // Format HH:mm sprawdzają adnotacje; tu tylko kolejność ("HH:mm" porównuje się poprawnie jako tekst, "24:00" na końcu).
+        if (opening != null && opening.from() != null && opening.to() != null && opening.from().compareTo(opening.to()) >= 0) {
+            errors.add("openingHours: from musi być wcześniej niż to");
+        }
         return errors;
     }
 

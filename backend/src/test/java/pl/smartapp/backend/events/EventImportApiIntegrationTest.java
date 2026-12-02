@@ -266,6 +266,32 @@ class EventImportApiIntegrationTest {
                 .andExpect(jsonPath("$.registrationRequired").value(nullValue()));
     }
 
+    // ---------- godziny otwarcia (EVENT_SCHEMA v4) ----------
+
+    @Test
+    void openingHoursSurviveImportAndAreReturnedByGetAndSearch() throws Exception {
+        String exhibition = event("ita-oh", "2030-01-10T00:00:00+01:00")
+                .replace("\"end\":null", "\"end\":\"2030-01-20T23:59:00+01:00\"")
+                .replace("\"category\":\"spotkanie\"", "\"category\":\"wystawa\"")
+                .replace("\"timeKnown\":true", "\"timeKnown\":false,"
+                        + "\"openingHours\":{\"from\":\"10:00\",\"to\":\"17:00\",\"days\":null,\"text\":\"godz. 10:00 - 17:00\"}");
+        importBatch(batch("ita", RANGE_JAN, exhibition, event("ita-plain", JAN_15)))
+                .andExpect(jsonPath("$.inserted").value(2))
+                .andExpect(jsonPath("$.rejected", hasSize(0)));
+
+        mvc.perform(get("/api/events/ita-oh"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeKnown").value(false))
+                .andExpect(jsonPath("$.openingHours.from").value("10:00"))
+                .andExpect(jsonPath("$.openingHours.to").value("17:00"))
+                .andExpect(jsonPath("$.openingHours.text").value("godz. 10:00 - 17:00"))
+                // days: null = źródło nie mówi, w które dni - klucz jest, wartość null (nie [])
+                .andExpect(content().string(containsString("\"days\":null")));
+        mvc.perform(get("/api/events/ita-plain"))
+                .andExpect(content().string(containsString("\"openingHours\":null")));
+        searchJan15().andExpect(jsonPath("$[?(@.id == 'ita-oh')].openingHours.from", contains("10:00")));
+    }
+
     // ---------- duplikaty ----------
 
     @Test
