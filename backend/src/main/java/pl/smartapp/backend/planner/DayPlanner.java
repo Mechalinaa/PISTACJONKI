@@ -43,6 +43,10 @@ import java.util.stream.Collectors;
  *     najwyżej maxEvents wydarzeń, jedno wystąpienie serii (seriesId), suma cen w budżecie,
  *     najwyżej ok. 3-4 h bez przerwy >= 45 min i przerwa >= 45 min, gdy plan przechodzi przez porę obiadu (13:00-14:30).
  *  4. Wygrywa plan z największą sumą punktów minus koszt dojazdu; remis - wcześniejszy start, potem mniejsze id.
+ *     Gdy osoba podała język (lang) albo grupę (audience) i choć jedno pasujące wydarzenie mieści się w oknie,
+ *     wygrywa najlepszy plan, który ma takie wydarzenie (bez tego dwa przeciętne wydarzenia biły jedno trafione).
+ *  5. Wydarzenia skierowane wg źródła do innej grupy (Candidate.mismatch) biorą udział tylko wtedy, gdy bez nich
+ *     plan byłby pusty - także w zamiennikach.
  */
 public final class DayPlanner {
 
@@ -60,6 +64,11 @@ public final class DayPlanner {
      * (bez tego np. 9 km dojazdu "zjadało" całą ocenę i wygrywał plan bez niczego).
      */
     static final double EVENT_BONUS = 5;
+    /**
+     * Premia za wydarzenie, które nie pasuje do niczego, o co osoba prosiła (zainteresowania, grupa, język, dzieci).
+     * Nadal dodatnia - wypełniacz jest lepszy niż pusty plan - ale nie przeważa nad wydarzeniem trafionym.
+     */
+    static final double EVENT_BONUS_UNMATCHED = 2;
     static final int BREAK_MIN = 45;
     /**
      * "Ok. 3 h bez przerwy": blok od początku pierwszego wydarzenia (bez dojazdu z domu) do końca ostatniego,
@@ -81,7 +90,7 @@ public final class DayPlanner {
 
     /** Częściowy plan: lista jednokierunkowa od ostatniego slotu (count <= 5, więc przechodzenie po niej jest tanie). */
     private record State(State prev, Slot slot, Travel travelIn, double score, int count, BigDecimal cost,
-                         ZonedDateTime busyStart, boolean crossedLunch, boolean lunchOk, String key) {
+                         ZonedDateTime busyStart, boolean crossedLunch, boolean lunchOk, int keys, String key) {
 
         boolean valid() {
             return !crossedLunch || lunchOk;
@@ -103,9 +112,14 @@ public final class DayPlanner {
     private static final Comparator<State> BEST_FIRST = Comparator.comparingDouble(State::rank).reversed()
             .thenComparing(State::key);
 
-    /** Wynik jednego przebiegu układania (dla danego trybu "pod dachem"). */
+    /**
+     * Wynik jednego przebiegu układania (dla danego trybu "pod dachem").
+     *
+     * @param candidates wszystkie wydarzenia, które przeszły odrzucenia (do stats)
+     * @param pool       te, z których układaliśmy plan i szukamy zamienników (bez "mismatch", chyba że inaczej pusto)
+     */
     private record Schedule(List<State> chosen, List<Evaluation> evaluations, List<Candidate> candidates,
-                            Map<String, List<Slot>> slotsByEvent) {
+                            List<Candidate> pool, Map<String, List<Slot>> slotsByEvent) {
     }
 
     public DayPlan plan(List<EventDto> events, PlanParams params, WeatherInfo weather) {
@@ -143,9 +157,18 @@ public final class DayPlanner {
         List<Evaluation> evaluations = events.stream().map(scorer::evaluate).toList();
         List<Candidate> candidates = evaluations.stream()
                 .filter(Candidate.class::isInstance).map(Candidate.class::cast).toList();
+        List<Candidate> matching = candidates.stream().filter(c -> !c.mismatch()).toList();
+        Schedule result = search(evaluations, candidates, matching, params);
+        if (result.chosen().isEmpty() && matching.size() < candidates.size()) {
+            result = search(evaluations, candidates, candidates, params); // nic innego się nie mieści
+        }
+        return result;
+    }
 
+    private Schedule search(List<Evaluation> evaluations, List<Candidate> candidates, List<Candidate> pool,
+                            PlanParams params) {
         List<Slot> slots = new ArrayList<>();
-        for (Candidate candidate : candidates) {
+        for (Candidate candidate : pool) {
             slots.addAll(slotsOf(candidate));
         }
         slots.sort(Comparator.comparing((Slot s) -> s.start().toInstant())
@@ -154,9 +177,10 @@ public final class DayPlanner {
         Map<String, List<Slot>> slotsByEvent = slots.stream()
                 .collect(Collectors.groupingBy(s -> s.candidate().id(), LinkedHashMap::new, Collectors.toList()));
 
-        State empty = new State(null, null, null, 0, 0, BigDecimal.ZERO, null, false, false, "");
+        State empty = new State(null, null, null, 0, 0, BigDecimal.ZERO, null, false, false, 0, "");
         List<State> beam = new ArrayList<>(List.of(empty));
         State best = empty;
+        State bestWithKey = null; // najlepszy plan z wydarzeniem w języku z lang / dla grupy z audience
         for (Slot slot : slots) {
             List<State> added = new ArrayList<>();
             for (State state : beam) {
@@ -165,6 +189,9 @@ public final class DayPlanner {
                     added.add(next);
                     if (next.valid() && isBetter(next, best)) {
                         best = next;
+                    }
+                    if (next.valid() && next.keys() > 0 && (bestWithKey == null || isBetter(next, bestWithKey))) {
+                        bestWithKey = next;
                     }
                 }
             }
@@ -178,7 +205,8 @@ public final class DayPlanner {
                 beam = kept;
             }
         }
-        return new Schedule(best.chain(), evaluations, candidates, slotsByEvent);
+        State chosen = bestWithKey != null ? bestWithKey : best;
+        return new Schedule(chosen.chain(), evaluations, candidates, pool, slotsByEvent);
     }
 
     private static boolean isBetter(State candidate, State best) {
@@ -247,9 +275,11 @@ public final class DayPlanner {
             }
         }
 
-        double score = state.score() + c.score() + EVENT_BONUS - travelCost(travel, params);
+        double score = state.score() + c.score() + (c.matched() ? EVENT_BONUS : EVENT_BONUS_UNMATCHED)
+                - travelCost(travel, params);
         String key = state.key() + slot.start().toOffsetDateTime() + "|" + c.id() + ";";
-        return new State(state, slot, travel, score, state.count() + 1, cost, busyStart, crossedLunch, lunchOk, key);
+        return new State(state, slot, travel, score, state.count() + 1, cost, busyStart, crossedLunch, lunchOk,
+                state.keys() + (c.keyMatch() ? 1 : 0), key);
     }
 
     /** Koszt dojazdu w punktach (null = brak startu, bez kosztu). */
@@ -367,7 +397,7 @@ public final class DayPlanner {
             BigDecimal othersCost = total.subtract(costOf(current.candidate()));
 
             List<Slot> options = new ArrayList<>();
-            for (Candidate candidate : schedule.candidates()) {
+            for (Candidate candidate : schedule.pool()) {
                 if (chosenIds.contains(candidate.id()) || blockedSeries.contains(candidate.seriesKey())
                         || (rain && Boolean.FALSE.equals(candidate.event().indoor()))) {
                     continue;

@@ -81,6 +81,8 @@ final class EventScorer {
      * ani pętli indukcyjnej - kara jak przy CHILDREN_ONLY, bez wykluczenia.
      */
     static final double DEAF_ONLY = -6;
+    /** Odwrotność CHILDREN_ONLY: plan z dziećmi, a wydarzenie wg źródła tylko dla dorosłych/seniorów - kara, bez wykluczenia. */
+    static final double ADULTS_ONLY = -6;
     /**
      * Plan dla seniorów (audience seniorzy), a wydarzenie wg danych pasuje do innej grupy: minimalny wiek 16-49 lat
      * ("18+", bez grupy seniorzy), zaczyna się po 21:00 albo kończy po 23:00, albo to impreza taneczna od 19:00.
@@ -112,6 +114,13 @@ final class EventScorer {
      * @param durationMin                długość pobytu (dla zwykłego = całe wydarzenie)
      * @param cost                       ile liczymy do budżetu: 0 dla darmowego, price.min; null = nieznana
      * @param seriesKey                  seriesId albo id - w planie najwyżej jedno wystąpienie serii
+     * @param matched                    pasuje do czegoś, o co osoba prosiła (zainteresowania, audience, język, dzieci
+     *                                   przy family) - albo osoba o nic nie prosiła; DayPlanner daje wtedy pełną premię
+     * @param keyMatch                   trafia w wyraźną preferencję osoby: język z lang albo grupę z audience -
+     *                                   DayPlanner woli plan, który ma choć jedno takie wydarzenie
+     * @param mismatch                   wg źródła skierowane do innej grupy (dzieci w planie dorosłego, dorośli w planie
+     *                                   z dziećmi, g/Głusi bez potrzeby PJM, 18+/noc/klub w planie seniora) - DayPlanner
+     *                                   bierze je tylko wtedy, gdy bez nich plan byłby pusty
      */
     record Candidate(
             EventDto event,
@@ -126,6 +135,9 @@ final class EventScorer {
             Double distanceKm,
             BigDecimal cost,
             String seriesKey,
+            boolean matched,
+            boolean keyMatch,
+            boolean mismatch,
             List<String> why,
             List<String> warnings
     ) implements Evaluation {
@@ -236,7 +248,12 @@ final class EventScorer {
         List<String> why = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
 
-        score += interests(event, why);
+        double interestScore = interests(event, why);
+        score += interestScore;
+        boolean audienceMatch = !params.audienceGroups().isEmpty() && matchesAudience(event.audience());
+        boolean languageMatch = languageMatch(event).isPresent();
+        boolean matched = !params.hasPreferences() || interestScore > 0 || audienceMatch || languageMatch
+                || (params.needs().contains(Need.FAMILY) && forChildren(event.audience()));
 
         if (free) {
             score += FREE;
@@ -279,7 +296,7 @@ final class EventScorer {
             }
         }
 
-        if (!params.audienceGroups().isEmpty() && matchesAudience(event.audience())) {
+        if (audienceMatch) {
             score += AUDIENCE_MATCH;
             boolean alreadySaid = params.needs().contains(Need.FAMILY) && forChildren(event.audience());
             if (!alreadySaid) {
@@ -287,20 +304,29 @@ final class EventScorer {
             }
         }
 
+        boolean mismatch = false;
         if (childrenOnly(event) && !planForYoung()) {
             score += CHILDREN_ONLY;
             warnings.add(WARN_CHILDREN_ONLY);
+            mismatch = true;
         }
         if (params.audienceGroups().contains("seniorzy")) {
-            List<String> mismatch = seniorMismatch(event, start, end, flexible);
-            if (!mismatch.isEmpty()) {
+            List<String> seniorReasons = seniorMismatch(event, start, end, flexible);
+            if (!seniorReasons.isEmpty()) {
                 score += SENIOR_MISMATCH;
-                warnings.addAll(mismatch);
+                warnings.addAll(seniorReasons);
+                mismatch = true;
             }
+        }
+        if (adultsOnly(event) && planForYoung()) {
+            score += ADULTS_ONLY;
+            warnings.add(WARN_ADULTS_ONLY);
+            mismatch = true;
         }
         if (deafOnly(event) && !planForDeaf()) {
             score += DEAF_ONLY;
             warnings.add(WARN_DEAF_ONLY);
+            mismatch = true;
         }
 
         if (!params.lang().isEmpty()) {
@@ -348,7 +374,8 @@ final class EventScorer {
 
         String seriesKey = event.seriesId() == null || event.seriesId().isBlank() ? "id:" + event.id() : "series:" + event.seriesId();
         return new Candidate(event, Math.max(MIN_SCORE, score), availableFrom, availableTo, duration, flexible,
-                endEstimated, lat, lng, distanceKm, cost, seriesKey, List.copyOf(why), List.copyOf(warnings));
+                endEstimated, lat, lng, distanceKm, cost, seriesKey, matched && !mismatch, audienceMatch || languageMatch, mismatch,
+                List.copyOf(why), List.copyOf(warnings));
     }
 
     // ---------------------------------------------------------------- pomocnicze
@@ -449,6 +476,21 @@ final class EventScorer {
     }
 
     static final int ADULT_AGE = 18;
+    static final String WARN_ADULTS_ONLY = "wg źródła dla dorosłych – mniej pasuje do planu z dziećmi";
+
+    /**
+     * Wg źródła tylko dla dorosłych lub seniorów: audience.groups niepuste i bez dzieci, młodzieży i rodzin
+     * (np. "Warsztaty dla dorosłych", oprowadzanie kuratorskie z grupą dorosli). g/Głusi nie są tu grupą wiekową.
+     */
+    static boolean adultsOnly(EventDto event) {
+        AudienceDto audience = event.audience();
+        if (audience == null || audience.groups() == null) {
+            return false;
+        }
+        List<String> ageGroups = audience.groups().stream().filter(g -> !"gluchi".equals(g)).toList();
+        return !ageGroups.isEmpty() && ageGroups.stream().noneMatch(YOUNG_GROUPS::contains)
+                && !Boolean.TRUE.equals(audience.familyFriendly());
+    }
 
     /**
      * Wydarzenie wg źródła tylko dla osób g/Głuchych: audience.groups = [gluchi] (bez innych grup). Scrapery dają

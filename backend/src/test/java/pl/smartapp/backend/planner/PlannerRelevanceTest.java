@@ -225,4 +225,65 @@ class PlannerRelevanceTest {
                 ev("far", "12:00", "13:00").at(PlannerFixtures.FAR)), slow, null);
         assertThat(plan.scheduled()).extracting(DayPlan.ScheduledEvent::eventId).containsExactly("near");
     }
+
+    // ---------------------------------------------------------------- 2d: wybór planu
+
+    private static List<String> planIds(PlanRequest request, Ev... events) {
+        return new DayPlanner().plan(PlannerFixtures.build(events), params(request), null).scheduled().stream()
+                .map(DayPlan.ScheduledEvent::eventId).toList();
+    }
+
+    private static PlanRequest withLang(PlanRequest r, String... lang) {
+        return new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(), r.maxDistanceKm(),
+                r.excludeEventIds(), List.of(lang), r.audience(), r.indoorOnly(), r.maxEvents());
+    }
+
+    /** Jak u Oleny w czwartek: jedno wydarzenie w jej języku blokuje dwa sloty, w których mieszczą się dwa przeciętne. */
+    private static Ev[] olenaThursday() {
+        return new Ev[]{
+                ev("warsztaty", "17:00", "18:30").category("warsztaty"),
+                ev("film", "19:00", "21:00").category("film"),
+                ev("letstalk", "17:30", "19:00").category("nauka").languages("en")};
+    }
+
+    @Test
+    void eventInPreferredLanguageIsInPlanWhenItFits() {
+        PlanRequest olena = withLang(window("15:00", "21:00").withInterests(List.of("spotkanie", "warsztaty")), "uk", "en");
+        assertThat(planIds(olena, olenaThursday())).contains("letstalk");
+        // Bez lang wygrywa suma dwóch wydarzeń - zmiana dotyczy tylko wyraźnej preferencji.
+        assertThat(planIds(window("15:00", "21:00").withInterests(List.of("spotkanie", "warsztaty")), olenaThursday()))
+                .containsExactly("warsztaty", "film");
+    }
+
+    @Test
+    void eventForRequestedAudienceIsInPlanWhenItFits() {
+        PlanRequest krystyna = senior("15:00", "21:00");
+        List<String> ids = planIds(krystyna,
+                ev("a", "17:00", "18:30"), ev("b", "19:00", "20:30"),
+                ev("seniors", "17:30", "19:00").audience(groups(null, "seniorzy")).at(PlannerFixtures.FAR));
+        assertThat(ids).contains("seniors");
+    }
+
+    @Test
+    void matchedFlagFollowsWhatThePersonAskedFor() {
+        PlanRequest music = window("10:00", "20:00").withInterests(List.of("muzyka"));
+        assertThat(score(music, ev("m", "12:00", "13:00").category("muzyka")).matched()).isTrue();
+        assertThat(score(music, ev("x", "12:00", "13:00").category("sport")).matched()).isFalse();
+        assertThat(score(adult(), ev("x", "12:00", "13:00").category("sport")).matched()).isTrue(); // o nic nie prosił
+        // kategoria pasuje, ale wydarzenie dla dzieci w planie dorosłego - nie jest trafione
+        Candidate kidsFilm = score(music, ev("k", "12:00", "13:00").category("muzyka").audience(groups(4, "dzieci")));
+        assertThat(kidsFilm.matched()).isFalse();
+        assertThat(kidsFilm.mismatch()).isTrue();
+        assertThat(DayPlanner.EVENT_BONUS_UNMATCHED).isLessThan(DayPlanner.EVENT_BONUS);
+    }
+
+    @Test
+    void eventForAnotherGroupIsUsedOnlyWhenNothingElseFits() {
+        Ev kids = ev("kids", "12:00", "13:00").audience(groups(null, "dzieci")).tags("audience:dzieci:text");
+        Ev pjm = ev("pjm", "15:00", "16:00").audience(groups(null, "gluchi"));
+        assertThat(planIds(adult(), kids, pjm, ev("plain", "17:00", "18:00"))).containsExactly("plain");
+        assertThat(planIds(adult(), kids, pjm)).isNotEmpty(); // lepszy plan z karą i ostrzeżeniem niż pusty
+        Ev adultsOnly = ev("adults", "12:00", "13:00").audience(groups(null, "dorosli"));
+        assertThat(planIds(family(), adultsOnly, ev("plain", "15:00", "16:00"))).containsExactly("plain");
+    }
 }
