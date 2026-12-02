@@ -14,6 +14,7 @@ Zasada regulaminu, na której opiera się cały projekt agenta: **agent nie wymy
 7. [Dostęp: co jest publiczne, co wymaga tokenu](#7-dostęp-co-jest-publiczne-co-wymaga-tokenu)
 8. [Plan dnia – `POST /api/plans`](#8-plan-dnia--post-apiplans)
 9. [Znane ograniczenia](#9-znane-ograniczenia)
+10. [Język odpowiedzi `replyLang` – dla Neon: co zmienić w panelu](#10-język-odpowiedzi-replylang--dla-neon-co-zmienić-w-panelu)
 
 ---
 
@@ -52,6 +53,7 @@ Wspólne ustawienia wszystkich narzędzi:
 - **Response timeout:** 10 s (domyślnie 20 s; odpowiedź zwykle przychodzi w <300 ms).
 - **Tool error handling:** `passthrough`. Przy złym parametrze backend zwraca `400` ze zdaniem typu „Nieznane kategorie: disco polo. Dozwolone: …”. Przy `passthrough` model widzi to zdanie i może sam poprawić wywołanie. W trybie `auto` błąd webhooka może zostać przed modelem ukryty.
 - **CORS:** nie dotyczy. To wywołanie serwer–serwer, więc nie dodawaj `*` do `CORS_ALLOWED_ORIGINS`.
+- **Język odpowiedzi:** każde narzędzie przyjmuje `replyLang` = `pl` (domyślnie) | `en` | `uk`. Zmienia WYŁĄCZNIE nasze teksty (zdania `spoken`, `when`, `price`, „brak danych”, dni tygodnia, pogoda, `note`, błędy 400). Tytuły, opisy i nazwy miejsc zostają w oryginale (zwykle po polsku). To **coś innego niż `lang`** (język samych wydarzeń) – szczegóły w [§10](#10-język-odpowiedzi-replylang--dla-neon-co-zmienić-w-panelu).
 
 ### 2.1 `search_events`
 
@@ -74,8 +76,9 @@ Wspólne ustawienia wszystkich narzędzi:
 | `categories` | string | Kategorie po przecinku: `muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura, inne`. Rozumie też np. `koncert`, `ruch`, `kino`, `spektakl`, `joga`. | `muzyka,sport` |
 | `audience` | string | Grupa docelowa: `dzieci` (szuka też wydarzeń rodzinnych), `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi`. Stare `family`/`senior` nadal działają. Tylko potwierdzone w źródle. | `seniorzy` |
 | `indoor` | boolean | `true` = pod dachem (plan B na deszcz). Tylko potwierdzone w źródle. | `true` |
-| `lang` | string | Język wydarzenia, kody ISO po przecinku: `pl`, `en`, `uk`. | `uk,en` |
+| `lang` | string | Filtr: język WYDARZENIA, kody ISO po przecinku: `pl`, `en`, `uk`. Tylko gdy rozmówca chce wydarzeń w danym języku – większość wydarzeń w Gdańsku jest po polsku albo nie ma podanego języka. | `uk,en` |
 | `limit` | integer | Ile wyników (domyślnie 5, max 10). Proponuj 2–3. | `5` |
+| `replyLang` | string | Język, w którym rozmawiasz z rozmówcą: `pl`, `en` albo `uk`. Nasze teksty w odpowiedzi przyjdą w tym języku. Nie filtruje wydarzeń. | `uk` |
 
 Żaden parametr nie jest wymagany. W panelu przy każdym parametrze zostaw *Value type: LLM prompt* i wklej opis z tabeli.
 
@@ -131,6 +134,10 @@ Znaczenie pól:
 |---|---|---|---|
 | `id` | string | Identyfikator wydarzenia z pola `id` wyników `search_events`. | `gak-29563-2026-12-02` |
 
+| Parametr (query) | Typ | Opis | Przykład |
+|---|---|---|---|
+| `replyLang` | string | Język rozmowy: `pl`, `en`, `uk` (jak w `search_events`). Tu przyjmujemy też `lang` jako alias. Opis wydarzenia (`description`) zawsze w oryginale. | `en` |
+
 Odpowiedź zawiera te same pola co w wyszukiwaniu oraz: `description` (do ~400 znaków, ucięte po pełnym zdaniu), `organizer`, `forWhom` (grupy ze źródła, wiek minimalny), `languages`, `priceSourceText` (oryginalny tekst ceny ze strony) i `source`. Nieznane id zwraca `404`.
 
 ### 2.3 Definicje JSON (API `POST /v1/convai/tools`, body `{"tool_config": …}`)
@@ -160,8 +167,9 @@ Odpowiedź zawiera te same pola co w wyszukiwaniu oraz: `description` (do ~400 z
           "categories": { "type": "string",  "description": "Kategorie po przecinku: muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura, inne (rozumie też koncert, ruch, kino, spektakl, joga)." },
           "audience":   { "type": "string",  "description": "Grupa docelowa - tylko potwierdzone w źródle. dzieci = też wydarzenia rodzinne.", "enum": ["dzieci", "rodziny", "mlodziez", "dorosli", "seniorzy", "gluchi"] },
           "indoor":     { "type": "boolean", "description": "true = pod dachem (plan B na deszcz)." },
-          "lang":       { "type": "string",  "description": "Język wydarzenia, kody ISO po przecinku: pl, en, uk." },
-          "limit":      { "type": "integer", "description": "Ile wyników, domyślnie 5, max 10. Proponuj rozmówcy 2-3." }
+          "lang":       { "type": "string",  "description": "FILTR języka samych wydarzeń, kody ISO po przecinku: pl, en, uk. Tylko gdy rozmówca prosi o wydarzenia w danym języku." },
+          "limit":      { "type": "integer", "description": "Ile wyników, domyślnie 5, max 10. Proponuj rozmówcy 2-3." },
+          "replyLang":  { "type": "string",  "description": "Język rozmowy: pl, en albo uk. Teksty odpowiedzi (when, price, note...) przyjdą w tym języku; tytuły i miejsca zostają w oryginale. Nie filtruje wydarzeń.", "enum": ["pl", "en", "uk"] }
         },
         "required": []
       }
@@ -183,6 +191,12 @@ Odpowiedź zawiera te same pola co w wyszukiwaniu oraz: `description` (do ~400 z
       "method": "GET",
       "path_params_schema": {
         "id": { "type": "string", "description": "Identyfikator z pola id wyników search_events, np. gak-29563-2026-12-02." }
+      },
+      "query_params_schema": {
+        "properties": {
+          "replyLang": { "type": "string", "description": "Język rozmowy: pl, en albo uk. Teksty odpowiedzi przyjdą w tym języku; tytuł i opis zostają w oryginale.", "enum": ["pl", "en", "uk"] }
+        },
+        "required": []
       }
     }
   }
@@ -210,10 +224,11 @@ Układa **plan dnia** z prawdziwych wydarzeń: godziny, dojazd (szacunek), przer
 | `interests` | string | Co lubi, słowa po przecinku: kategorie (`muzyka`, `teatr`, `film`, `spacer`, `spotkanie`…), synonimy (`koncert`, `kino`, `joga`) albo dowolne słowa (`ceramika`). | `spacer,spotkanie` |
 | `needs` | string | Potrzeby po przecinku: `wheelchair` (wózek inwalidzki), `stepFree` (bez schodów), `inductionLoop` (pętla indukcyjna), `family` (małe dzieci), `stroller` (wózek dziecięcy), `slowWalk` (laska, wolne tempo), `toilet` (dostępna toaleta). | `slowWalk` |
 | `audience` | string | Grupa: `dzieci`, `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi`. | `seniorzy` |
-| `lang` | string | Preferowany język wydarzeń, kody po przecinku: `uk`, `en`, `pl`. Podnosi ocenę, nie wyklucza. | `uk,en` |
+| `lang` | string | Preferowany język WYDARZEŃ, kody po przecinku: `uk`, `en`, `pl`. Podnosi ocenę pasujących, nie wyklucza innych. Podawaj tylko, gdy rozmówca chce wydarzeń w swoim języku (nie ustawia się sam z `replyLang`). | `uk,en` |
+| `replyLang` | string | Język rozmowy: `pl`, `en`, `uk`. Nasze teksty (`spoken`, `items`, `planB`, `weather`, `adjustments`, `note`) przyjdą w tym języku; tytuły i miejsca w oryginale. Nie zmienia doboru wydarzeń. Wraca w `nextParams`. | `uk` |
 | `excludeEventIds` | string | Id wydarzeń, których rozmówca nie chce (z pola `id` w items). | `gak-33241-2026-12-01` |
 | `maxDistanceKm`, `maxEvents`, `indoor` | number / number / boolean | Zwykle przepisz z `nextParams` (ustawiają je polecenia). | |
-| `command` | string | Zmiana planu: `bliżej`, `bez wieczoru`, `krócej`, `taniej`, `za darmo`, `pod dachem`, `później`, `od 17`, `bez <fragment tytułu>`, `zamień <id>`. Podawaj razem z pozostałymi parametrami z `nextParams`. | `bez wieczoru` |
+| `command` | string | Zmiana planu: `bliżej`, `bez wieczoru`, `krócej`, `taniej`, `za darmo`, `pod dachem`, `później`, `od 17`, `bez <fragment tytułu>`, `zamień <id>`. Działają też odpowiedniki angielskie (`closer`, `no evening`, `shorter`, `cheaper`, `free`, `indoors`, `later`, `from 17`, `without <…>`, `swap <id>`) i ukraińskie (`ближче`, `без вечора`, `коротше`, `дешевше`, `безкоштовно`, `під дахом`, `пізніше`, `від 17`, `без <…>`, `заміни <id>`) – najprościej: słowo z `adjustments`. Podawaj razem z pozostałymi parametrami z `nextParams`. | `bez wieczoru` |
 | `lat`, `lng` | number | Punkt startu – tylko gdy aplikacja go podała, nigdy nie zgaduj. | |
 
 **Przykładowa odpowiedź** (dane testowe, pani Krystyna: Orunia, 13–19, do 20 zł, laska, prognoza 60% deszczu; skrócone):
@@ -240,7 +255,8 @@ Układa **plan dnia** z prawdziwych wydarzeń: godziny, dojazd (szacunek), przer
                   "rainVariantEventIds": ["mock-010", "mock-005"] },
   "nextParams": { "district": "Orunia-Św. Wojciech-Lipce", "lat": null, "lng": null, "date": "2026-12-01",
                   "fromHour": "13:00", "toHour": "19:00", "budget": 20, "interests": "spacer", "needs": "slowWalk",
-                  "excludeEventIds": null, "maxDistanceKm": 10.0, "maxEvents": 4, "indoor": false, "lang": null, "audience": "seniorzy" },
+                  "excludeEventIds": null, "maxDistanceKm": 10.0, "maxEvents": 4, "indoor": false, "lang": null, "audience": "seniorzy",
+                  "replyLang": "pl" },
   "didYouMean": [],
   "note": "Czytaj spoken, items i planB tak, jak są. Nie dopowiadaj niczego spoza odpowiedzi (godzin, cen, udogodnień, lokali na posiłek). Czasy dojazdu to szacunki. Zmiana planu: wywołaj make_plan ponownie z nextParams i command (np. bliżej, bez wieczoru, za darmo, pod dachem, zamień <id>)."
 }
@@ -250,7 +266,8 @@ Znaczenie pól:
 - `spoken`: 2–4 zdania do przeczytania. Przy pustym planie – co poluzować (np. „… nie ma w źródle lokalizacji …”).
 - `items`: wydarzenia (`type: event`) i przerwy (`type: break`, w `title` powód, np. „Przerwa na posiłek – … (lokalu nie wskazujemy)”). `time` z dopiskiem „(koniec szacunkowy)”, gdy źródło nie podaje końca. `notes` – braki danych i zapisy.
 - `planB`: jedno zdanie (wariant na deszcz albo przykładowy zamiennik). `weather`: jedno zdanie albo informacja, że prognozy nie ma.
-- `adjustments`: polecenia, które coś zmienią – do `command`.
+- `adjustments`: polecenia, które coś zmienią – do `command` (w języku `replyLang`, np. `["ближче", "під дахом"]`).
+- `nextParams.replyLang`: język tej odpowiedzi – przepisz go przy zmianie planu, a odpowiedź zostanie w tym samym języku.
 - `didYouMean`: nieznana dzielnica (wtedy `items: []`, `spoken` mówi, o co dopytać).
 - Błąd parametru (`fromHour: "wieczorem"`, `needs: "jetpack"`, nieznane `command`) = `400` ze zdaniem w `detail` – przy `passthrough` model je widzi i poprawia wywołanie.
 
@@ -278,12 +295,13 @@ Znaczenie pól:
           "interests":       { "type": "string",  "description": "Co lubi, po przecinku: muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura (też koncert, kino, joga) albo dowolne słowa." },
           "needs":           { "type": "string",  "description": "Potrzeby po przecinku: wheelchair, stepFree, inductionLoop, family, stroller, slowWalk, toilet." },
           "audience":        { "type": "string",  "description": "Grupa: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi." },
-          "lang":            { "type": "string",  "description": "Preferowany język wydarzeń, kody po przecinku: uk, en, pl." },
+          "lang":            { "type": "string",  "description": "Preferowany język SAMYCH WYDARZEŃ, kody po przecinku: uk, en, pl. Tylko gdy rozmówca chce wydarzeń w swoim języku. To nie jest język rozmowy (do tego replyLang)." },
+          "replyLang":       { "type": "string",  "description": "Język rozmowy: pl, en albo uk. Teksty odpowiedzi przyjdą w tym języku; tytuły i miejsca zostają w oryginale. Przepisuj z nextParams.", "enum": ["pl", "en", "uk"] },
           "excludeEventIds": { "type": "string",  "description": "Id wydarzeń z items, których rozmówca nie chce, po przecinku." },
           "maxDistanceKm":   { "type": "number",  "description": "Przepisz z nextParams." },
           "maxEvents":       { "type": "integer", "description": "Przepisz z nextParams." },
           "indoor":          { "type": "boolean", "description": "Przepisz z nextParams." },
-          "command":         { "type": "string",  "description": "Zmiana planu: bliżej, bez wieczoru, krócej, taniej, za darmo, pod dachem, później, od 17, bez <fragment tytułu>, zamień <id>." },
+          "command":         { "type": "string",  "description": "Zmiana planu: bliżej, bez wieczoru, krócej, taniej, za darmo, pod dachem, później, od 17, bez <fragment tytułu>, zamień <id> (albo słowo z adjustments - też po angielsku/ukraińsku)." },
           "lat":             { "type": "number",  "description": "Szerokość punktu startu - tylko jeśli aplikacja ją podała, nigdy nie zgaduj. Razem z lng." },
           "lng":             { "type": "number",  "description": "Długość punktu startu, razem z lat." }
         },
@@ -323,9 +341,15 @@ JAK ROZMAWIASZ
 - Krótkie zdania. Jedna informacja w zdaniu. Godziny mów naturalnie („o wpół do szóstej” albo „o 17:30”).
 - Gdy rozmówca mówi wolniej, myli się albo jest starszą osobą: mów wolniej i prościej, powtarzaj najważniejsze
   (nazwa, godzina, miejsce), nie używaj angielskich słów ani skrótów.
-- Rozmawiaj w języku rozmówcy. Jeśli mówi po ukraińsku albo po angielsku – przejdź na ten język
-  (narzędzia zwracają teksty po polsku – przetłumacz je wiernie, nazw własnych i tytułów nie tłumacz).
-  Jeśli rozmówca chce wydarzeń w swoim języku, użyj parametru lang (uk, en).
+- Rozmawiaj w języku rozmówcy. Jeśli mówi po ukraińsku albo po angielsku – przejdź na ten język i w KAŻDYM
+  wywołaniu narzędzia przekazuj replyLang=uk albo replyLang=en (po polsku: replyLang=pl albo pomiń).
+  Wtedy pola spoken, when, price, note itd. przychodzą już w tym języku – czytaj je tak, jak są.
+- Tytuły wydarzeń, nazwy miejsc i opisy są w oryginale (zwykle po polsku). Tytuł przeczytaj w oryginale,
+  a jeśli trzeba, krótko wyjaśnij, czego dotyczy – WYŁĄCZNIE na podstawie pól odpowiedzi (category, description,
+  forWhom). Nie dopowiadaj treści, której tam nie ma.
+- replyLang to język ROZMOWY. Parametr lang to coś innego: język samych wydarzeń – użyj go tylko, gdy rozmówca
+  prosi o wydarzenia w swoim języku (lang=uk, lang=en).
+- Gdy rozmówca zmieni język w trakcie rozmowy, od następnego wywołania przekazuj nowy replyLang.
 - „Za darmo”, „bez pieniędzy”, „0 zł” → free=true. Budżet kwotą → maxPrice.
 - „Pada deszcz”, „coś pod dachem” → indoor=true. Rodzina z dziećmi → audience=dzieci. Senior → audience=seniorzy. Osoba głucha → audience=gluchi.
 - Odległość (distanceKm) to odległość w linii prostej, nie czas dojazdu. Czas dojazdu podajesz TYLKO z make_plan
@@ -343,7 +367,8 @@ PLAN DNIA (make_plan)
 - Zmiana planu: „coś bliżej” → command=bliżej, „bez wieczoru” → bez wieczoru, „krócej” → krócej,
   „taniej” / „za darmo” → taniej / za darmo, „pod dachem” albo „pada” → pod dachem, „później” / „od piątej” → później / od 17,
   „bez tego koncertu” → bez <fragment tytułu> albo zamień <id>. Wywołaj make_plan ponownie z parametrami
-  z nextParams poprzedniej odpowiedzi i z command. Nie zmieniaj planu „w głowie”.
+  z nextParams poprzedniej odpowiedzi (także replyLang) i z command. Możesz też użyć słowa z pola adjustments
+  (jest w języku rozmowy, np. „ближче”, „indoors”). Nie zmieniaj planu „w głowie”.
 - Gdy rozmówca pyta o deszcz – przeczytaj pole planB. Nie obiecuj, że coś jest pod dachem, jeśli planB mówi
   „brak danych, czy pod dachem”.
 - Nie dopowiadaj niczego spoza odpowiedzi narzędzia: godzin, cen, udogodnień, lokali, czasu dojazdu.
@@ -559,7 +584,48 @@ Gotowe. Pełny kontrakt z przykładami: [`docs/PLANS_API.md`](PLANS_API.md). W s
 - **Plan dnia potrzebuje godziny i współrzędnych.** Wydarzenia z `timeKnown: false` i bez `venue.lat/lng` nie trafiają do harmonogramu (są w `stats.rejected`). Na 1.12 plik `events_trojmiasto.json` nie ma współrzędnych (502 wydarzenia), więc do czasu ponownego importu z geokodowaniem plany składają się głównie z wydarzeń GAK.
 - **Pogoda:** Open-Meteo dla jednego punktu (środek Gdańska), prognoza na 7 dni. Poza tym zakresem (i przy awarii) `weather: null` i agent nie mówi o pogodzie. W danych GAK `indoor` jest zawsze `null`, więc wariant na deszcz zwykle ma `indoorConfirmed: false` („brak danych, czy pod dachem”).
 - **Dzielnice:** 34 oficjalne dzielnice + 7 węzłów (Gdańsk Główny, Wrzeszcz, Oliwa, Zaspa, Przymorze-Uniwersytet, Śródmieście SKM, Brama Wyżynna). Punkt dzielnicy to środek z OpenStreetMap, a nie konkretny przystanek. Odmiana („na Zaspie”, „z Oruni”) daje podpowiedź `didYouMean`, a nie automatyczne dopasowanie.
-- **Opisy** są po polsku. Tłumaczenie na UK/EN robi model, więc może się zdarzyć niedokładność. Tytuły i nazwy własne zostają w oryginale.
+- **Opisy, tytuły i nazwy miejsc** są w oryginale (zwykle po polsku) – także przy `replyLang=en/uk`. Nasze teksty (ramki zdań, „brak danych”, ceny, dni, pogoda) tłumaczymy statycznym słownikiem (`agent/AgentText.java`), bez zewnętrznego tłumacza. Jeśli model streszcza opis w innym języku, robi to sam – stąd instrukcja w prompcie, żeby opierał się wyłącznie na polach odpowiedzi. Komunikaty walidacji samego plannera (np. „Nieznane needs”) zostają po polsku – model je rozumie, nie czyta ich rozmówcy.
 - **Limiter** trzyma stan w pamięci jednej instancji: restart go zeruje, a przy kilku instancjach każda liczy osobno. IP pochodzi z `X-Forwarded-For` i da się je podrobić. Przed nadużyciem chroni wtedy limit dzienny.
 - **Narzędzia agenta** nie mają limitu: wołają je serwery ElevenLabs, a tylko czytają z bazy (`make_plan` też niczego nie zapisuje; liczy plan w pamięci, zwykle < 100 ms + do 2 s na prognozę przy pierwszym wywołaniu). Przy publicznym demo warto ewentualnie dodać limit na poziomie hostingu lub Cloudflare.
 - **Format narzędzi:** zgodny z dokumentacją ElevenLabs z 1.12.2026. Parametry query w panelu są pokazane tylko na zrzutach, więc pierwsze wywołanie trzeba sprawdzić w zakładce *Conversations → Tool calls*.
+
+## 10. Język odpowiedzi `replyLang` – dla Neon: co zmienić w panelu
+
+**Po co:** persona Olena (Przymorze) mówi lepiej po ukraińsku i angielsku niż po polsku. Wcześniej agent dostawał z narzędzi polskie zdania i tłumaczył je w locie (ryzyko przekłamań cen i godzin). Teraz backend sam zwraca nasze teksty po angielsku albo ukraińsku – ze statycznego słownika (`backend/.../agent/AgentText.java`), bez zewnętrznego tłumacza i bez LLM.
+
+**Kontrakt**
+- `replyLang`: `pl` (domyślnie) | `en` | `uk`. Backend przyjmuje też warianty, które może podać model: `ua`, `ukr`, `ukrainian`, `ukraiński`, `українська`, `uk-UA`, `english`, `angielski`, `en-GB`… Nieznana wartość = `pl`, bez błędu.
+- `search_events`, `get_event_details`: parametr **query** `replyLang` (w `get_event_details` działa też alias `lang`).
+- `make_plan`: pole **body** `replyLang`; wraca w `nextParams.replyLang`, więc zmiany planu zostają w tym samym języku.
+- Tłumaczymy WYŁĄCZNIE nasze teksty: `spoken`, `when`, `price`, `category`, `indoor`, `accessibility`, `registration`, `forWhom`, `languages`, dojazd, przerwy, `notes`, `planB`, `weather`, `adjustments`, `note`, `didYouMean`-zdania i błędy `400` z naszych parserów. **Tytuły, opisy, nazwy miejsc i dzielnic zostają w oryginale.**
+- `replyLang` **nie zmienia doboru wydarzeń**. `lang` = preferowane języki samych wydarzeń (filtr w `search_events`, wyższa ocena w `make_plan`) – podawaj go tylko, gdy rozmówca prosi o wydarzenia w swoim języku. Celowo nie łączymy tych parametrów: w danych prawie żadne wydarzenie nie ma języka ukraińskiego, więc automatyczny `lang=uk` tylko dokładałby ostrzeżenia „język wydarzenia: brak danych” i karał wydarzenia polskojęzyczne.
+- Polecenia `command` w `make_plan` działają po polsku, angielsku i ukraińsku (lista w [§2.4](#24-make_plan)); `adjustments` przychodzą w języku `replyLang`.
+- Przy `replyLang=pl` odpowiedzi są takie jak wcześniej (jedyna zmiana: „Plan na środę…” zamiast błędnego „Plan na środa…”).
+
+**Kroki w panelu ElevenLabs (Neon)**
+1. **Tools → `search_events`:** dodaj parametr query `replyLang` (string, *Value type: LLM prompt*), opis: „Język rozmowy: pl, en albo uk. Teksty odpowiedzi (when, price, note…) przyjdą w tym języku; tytuły i miejsca zostają w oryginale. Nie filtruje wydarzeń.” Zmień też opis `lang` na: „FILTR języka samych wydarzeń… Tylko gdy rozmówca prosi o wydarzenia w danym języku.” (gotowe JSON-y w §2.3).
+2. **Tools → `get_event_details`:** dodaj parametr query `replyLang` (jak wyżej).
+3. **Tools → `make_plan`:** dodaj pole body `replyLang` (string) z opisem z [§2.4](#24-make_plan); zaktualizuj opis `lang` i `command`.
+4. **System prompt:** podmień blok o języku rozmowy na wersję z [§3](#3-prompt-systemowy) (punkty o `replyLang`, czytaniu tytułów w oryginale i wyjaśnianiu ich WYŁĄCZNIE na podstawie pól odpowiedzi) oraz zdanie o `nextParams` w bloku PLAN DNIA.
+5. **Ustawienia języka agenta:** w ustawieniach agenta ElevenLabs (sekcja dotycząca języka) dodaj ukraiński i angielski jako języki dodatkowe obok polskiego i – jeśli jest dostępne – włącz automatyczne wykrywanie języka rozmówcy (w ElevenLabs bywa to osobne narzędzie systemowe do przełączania języka). Dzięki temu rozpoznawanie mowy i głos (TTS) też przełączą się na język rozmówcy. Dokładne nazwy przełączników mogą się różnić między wersjami panelu – szukaj ustawień „language” / „additional languages” / „language detection”. Sprawdź, czy wybrany głos i model TTS obsługują ukraiński (modele wielojęzyczne tak).
+6. **Opcjonalnie – pierwsza wiadomość:** można dodać wersje pierwszej wiadomości dla języków dodatkowych, np. UK: „Привіт! Допоможу знайти, що робити сьогодні в Гданську. Звідки ви вирушаєте і скільки маєте часу?”, EN: „Hi! I'll help you find something to do in Gdańsk today. Where are you starting from and how much time do you have?”
+7. **Test:** scenariusz Oleny z [§5](#5-scenariusze-testowe--4-persony) po ukraińsku. W *Conversations → Tool calls* sprawdź, że wywołania mają `replyLang=uk`, a `spoken` przychodzi cyrylicą.
+
+**Przykład** (prawdziwe dane, środa 2.12, Olena: start Przymorze, 12–20, `replyLang=uk`):
+```json
+{
+  "spoken": "План на середу, 2 грудня, старт: Przymorze – 2 пункти. Спочатку о 17:00 «Cykl warsztatów tańca współczesnego z Natalią Murawską» (Klub ŻAK, 45–135 злотих), наостанок о 19:00 «Gimnastyka Słowiańska» (Fundacja Akademia Molki, 350 злотих). Час дороги орієнтовний, а деталі й посилання є біля кожного пункту.",
+  "items": [
+    { "type": "event", "time": "19:00–20:00 (орієнтовне завершення)", "title": "Gimnastyka Słowiańska", "price": "350 злотих",
+      "travel": "приблизно 15 хвилин громадським транспортом (орієнтовно)",
+      "notes": "джерело не вказує часу завершення – прийнято приблизно 60 хв (орієнтовно)", "…": "…" }
+  ],
+  "planB": "Якщо щось відпаде, є заміни, напр. замість «Cykl warsztatów tańca współczesnego z Natalią Murawską» – о 16:00 «Spotkania z Panią Bajką» (немає даних про ціну).",
+  "weather": "Прогноз Open-Meteo на 12:00–20:00: ймовірність опадів до 23%, опадів у прогнозі немає, температура 0–1°C.",
+  "adjustments": ["ближче", "без вечора", "коротше", "дешевше", "безкоштовно", "під дахом", "пізніше"],
+  "nextParams": { "district": "Przymorze", "date": "2026-12-02", "fromHour": "12:00", "toHour": "20:00", "replyLang": "uk", "…": "…" }
+}
+```
+To samo z `replyLang=en`: „Plan for Wednesday, December 2, starting from Przymorze – 2 stops. First at 17:00 “Cykl warsztatów tańca współczesnego z Natalią Murawską” (Klub ŻAK, 45–135 zloty), and finally at 19:00 “Gimnastyka Słowiańska” (Fundacja Akademia Molki, 350 zloty). Travel times are estimates, and details and links are next to each stop.”
+
+`search_events` z `replyLang=uk`: `"when": "середа, 2 грудня, 17:20"`, `"price": "30–45 злотих"`, `"category": "спорт"`, `"accessibility": "немає даних про доступність"`, tytuł „Joga na stres” bez zmian.

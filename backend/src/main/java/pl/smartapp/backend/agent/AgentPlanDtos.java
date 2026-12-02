@@ -19,7 +19,7 @@ final class AgentPlanDtos {
      * @param items       plan w skrócie: wydarzenia i przerwy
      * @param planB       jedno zdanie: wariant na deszcz albo zamienniki
      * @param weather     jedno zdanie o prognozie (albo "brak prognozy")
-     * @param adjustments polecenia, które coś zmienią - do parametru command w kolejnym wywołaniu
+     * @param adjustments polecenia, które coś zmienią - do parametru command w kolejnym wywołaniu (w języku replyLang)
      * @param mapPayload  przekaż bez zmian do client toola showPlanOnMap
      * @param nextParams  parametry tego planu - przy zmianie wyślij je z powrotem razem z command
      * @param didYouMean  podpowiedzi przy nieznanej dzielnicy (wtedy planu nie ma)
@@ -59,7 +59,12 @@ final class AgentPlanDtos {
     ) {
     }
 
-    /** Parametry planu w tym samym płaskim formacie co wejście make_plan. */
+    /**
+     * Parametry planu w tym samym płaskim formacie co wejście make_plan.
+     *
+     * @param lang      preferowane języki wydarzeń
+     * @param replyLang język odpowiedzi (pl | en | uk) - przy zmianie planu odpowiedź zostaje w tym samym języku
+     */
     record NextParams(
             String district,
             Double lat,
@@ -75,7 +80,8 @@ final class AgentPlanDtos {
             Integer maxEvents,
             Boolean indoor,
             String lang,
-            String audience
+            String audience,
+            String replyLang
     ) {
     }
 }

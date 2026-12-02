@@ -6,7 +6,6 @@ import pl.smartapp.backend.events.dto.EventDto.AudienceDto;
 import pl.smartapp.backend.events.dto.EventDto.PriceDto;
 
 import java.math.BigDecimal;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -35,37 +34,45 @@ final class AgentEventFormatter {
     private static final int DESCRIPTION_LIMIT = 400;
     private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
 
-    private static final String[] WEEKDAYS = {
-            "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"};
-    /** Dopełniacz: "3 grudnia", nie "3 grudzień". */
-    private static final String[] MONTHS_GENITIVE = {
-            "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
-            "lipca", "sierpnia", "września", "października", "listopada", "grudnia"};
-
-    private static final Map<String, Function<AccessibilityDto, Boolean>> ACCESSIBILITY = new LinkedHashMap<>();
+    private static final Map<AgentText, Function<AccessibilityDto, Boolean>> ACCESSIBILITY = new LinkedHashMap<>();
 
     static {
-        ACCESSIBILITY.put("dostęp dla wózków", AccessibilityDto::wheelchair);
-        ACCESSIBILITY.put("winda", AccessibilityDto::elevator);
-        ACCESSIBILITY.put("toaleta dostępna", AccessibilityDto::accessibleToilet);
-        ACCESSIBILITY.put("pętla indukcyjna", AccessibilityDto::inductionLoop);
-        ACCESSIBILITY.put("bez schodów", AccessibilityDto::stepFree);
-        ACCESSIBILITY.put("tłumaczenie PJM", AccessibilityDto::signLanguage);
+        ACCESSIBILITY.put(AgentText.ACC_WHEELCHAIR, AccessibilityDto::wheelchair);
+        ACCESSIBILITY.put(AgentText.ACC_ELEVATOR, AccessibilityDto::elevator);
+        ACCESSIBILITY.put(AgentText.ACC_TOILET, AccessibilityDto::accessibleToilet);
+        ACCESSIBILITY.put(AgentText.ACC_INDUCTION_LOOP, AccessibilityDto::inductionLoop);
+        ACCESSIBILITY.put(AgentText.ACC_STEP_FREE, AccessibilityDto::stepFree);
+        ACCESSIBILITY.put(AgentText.ACC_SIGN_LANGUAGE, AccessibilityDto::signLanguage);
     }
 
-    private static final Map<String, String> GROUPS = Map.of(
-            "dzieci", "dzieci", "mlodziez", "młodzież", "dorosli", "dorośli",
-            "seniorzy", "seniorzy", "rodziny", "rodziny", "gluchi", "osoby g/Głuche");
+    private static final Map<String, AgentText> GROUPS = Map.of(
+            "dzieci", AgentText.GROUP_DZIECI, "mlodziez", AgentText.GROUP_MLODZIEZ, "dorosli", AgentText.GROUP_DOROSLI,
+            "seniorzy", AgentText.GROUP_SENIORZY, "rodziny", AgentText.GROUP_RODZINY, "gluchi", AgentText.GROUP_GLUCHI);
 
-    private static final Map<String, String> LANGUAGES = Map.of(
-            "pl", "polski", "en", "angielski", "uk", "ukraiński", "de", "niemiecki", "ru", "rosyjski");
+    private static final Map<String, AgentText> LANGUAGES = Map.of(
+            "pl", AgentText.LANG_PL, "en", AgentText.LANG_EN, "uk", AgentText.LANG_UK,
+            "de", AgentText.LANG_DE, "ru", AgentText.LANG_RU);
 
     private final ZoneId zone;
     private final LocalDate today;
+    private final ReplyLang lang;
 
     AgentEventFormatter(ZoneId zone, LocalDate today) {
+        this(zone, today, ReplyLang.PL);
+    }
+
+    AgentEventFormatter(ZoneId zone, LocalDate today, ReplyLang lang) {
         this.zone = zone;
         this.today = today;
+        this.lang = lang;
+    }
+
+    ReplyLang lang() {
+        return lang;
+    }
+
+    String text(AgentText key, Object... args) {
+        return key.format(lang, args);
     }
 
     // ---------------------------------------------------------------- kiedy
@@ -75,6 +82,7 @@ final class AgentEventFormatter {
      * timeKnown=false: "środa 3 grudnia, godzina: brak danych (źródło podaje: 18:00-20:00)";
      * wielodniowe bez godzin: "w okresie od 4 marca do 16 grudnia (źródło nie podaje, w które dni), godzina: brak danych".
      * Dopisek o dniach jest celowy: bez niego model mówił „odbywa się dzisiaj”, choć źródło tego nie potwierdza.
+     * EN: "Thursday, December 3, 15:30–17:00", UK: "четвер, 3 грудня, 15:30–17:00" (tekst ze źródła - w oryginale).
      */
     String when(EventDto event) {
         ZonedDateTime start = event.start().atZoneSameInstant(zone);
@@ -83,11 +91,11 @@ final class AgentEventFormatter {
 
         if (!timeKnown) {
             String dates = end != null && end.toLocalDate().isAfter(start.toLocalDate())
-                    ? "w okresie od " + date(start.toLocalDate()) + " do " + date(end.toLocalDate())
-                            + " (źródło nie podaje, w które dni)"
+                    ? text(AgentText.WHEN_PERIOD, date(start.toLocalDate()), date(end.toLocalDate()))
                     : dayAndDate(start.toLocalDate());
             String sourceTime = event.raw() == null ? null : blankToNull(event.raw().timeText());
-            return dates + ", godzina: " + NO_DATA + (sourceTime == null ? "" : " (źródło podaje: " + sourceTime + ")");
+            return dates + text(AgentText.WHEN_TIME_UNKNOWN)
+                    + (sourceTime == null ? "" : text(AgentText.WHEN_SOURCE_SAYS, sourceTime));
         }
 
         String result = dayAndDate(start.toLocalDate()) + ", " + HOUR.format(start);
@@ -101,17 +109,18 @@ final class AgentEventFormatter {
     }
 
     String dayAndDate(LocalDate date) {
-        return weekday(date.getDayOfWeek()) + " " + date(date);
+        return dayAndDate(date, false);
+    }
+
+    /** accusative = true: "Plan na środę 2 grudnia" / "План на середу, 2 грудня". */
+    String dayAndDate(LocalDate date, boolean accusative) {
+        return text(AgentText.DAY_AND_DATE, AgentText.weekday(lang, date.getDayOfWeek().getValue(), accusative), date(date));
     }
 
     /** "3 grudnia"; rok tylko, gdy inny niż bieżący ("4 marca 2027"). */
     String date(LocalDate date) {
-        String text = date.getDayOfMonth() + " " + MONTHS_GENITIVE[date.getMonthValue() - 1];
-        return date.getYear() == today.getYear() ? text : text + " " + date.getYear();
-    }
-
-    static String weekday(DayOfWeek day) {
-        return WEEKDAYS[day.getValue() - 1];
+        String text = text(AgentText.DATE, date.getDayOfMonth(), AgentText.month(lang, date.getMonthValue()));
+        return date.getYear() == today.getYear() ? text : text(AgentText.DATE_WITH_YEAR, text, date.getYear());
     }
 
     static String hour(ZonedDateTime time) {
@@ -125,68 +134,117 @@ final class AgentEventFormatter {
      * isFree=false bez kwoty -> "płatne, brak danych o cenie"; nic -> "brak danych o cenie".
      * Nigdy nie zamieniamy null na 0.
      */
-    static String price(PriceDto price) {
+    String price(PriceDto price) {
         if (price == null) {
-            return "brak danych o cenie";
+            return text(AgentText.PRICE_NONE);
         }
-        if (Boolean.TRUE.equals(price.isFree())) {
-            return "bezpłatne";
-        }
-        BigDecimal min = price.min();
-        BigDecimal max = price.max();
-        if (min != null) {
-            if (max != null && max.compareTo(min) > 0) {
-                return amount(min) + "–" + amount(max) + " zł";
-            }
-            return amount(min) + " zł";
-        }
-        if (max != null) {
-            return "do " + amount(max) + " zł";
-        }
-        return Boolean.FALSE.equals(price.isFree()) ? "płatne, brak danych o cenie" : "brak danych o cenie";
+        return price(price.min(), price.max(), price.isFree());
     }
 
-    /** 30.00 -> "30", 12.50 -> "12,50" (polski przecinek). */
-    static String amount(BigDecimal value) {
+    String price(BigDecimal min, BigDecimal max, Boolean isFree) {
+        if (Boolean.TRUE.equals(isFree)) {
+            return text(AgentText.PRICE_FREE);
+        }
+        if (min != null) {
+            if (max != null && max.compareTo(min) > 0) {
+                return text(AgentText.PRICE_RANGE, amount(min), amount(max), currency(max));
+            }
+            return text(AgentText.PRICE_AMOUNT, amount(min), currency(min));
+        }
+        if (max != null) {
+            return text(AgentText.PRICE_UP_TO, amount(max), currency(max));
+        }
+        return text(Boolean.FALSE.equals(isFree) ? AgentText.PRICE_PAID_UNKNOWN : AgentText.PRICE_NONE);
+    }
+
+    private static final java.util.regex.Pattern PL_AMOUNT = java.util.regex.Pattern.compile("\\d+(?:,\\d{2})?");
+
+    /**
+     * Gotowy polski tekst ceny z plannera (np. zamiennik w planie B ma tylko tekst) -> język rozmówcy.
+     * Rozpoznajemy tylko nasze szablony (PlanTexts.price); cokolwiek innego zostaje bez zmian.
+     */
+    String priceText(String plText) {
+        if (plText == null || lang == ReplyLang.PL) {
+            return plText;
+        }
+        for (AgentText key : List.of(AgentText.PRICE_FREE, AgentText.PRICE_NONE, AgentText.PRICE_PAID_UNKNOWN)) {
+            if (key.pl().equals(plText)) {
+                return text(key);
+            }
+        }
+        java.util.regex.Matcher range = java.util.regex.Pattern.compile("(" + PL_AMOUNT + ")–(" + PL_AMOUNT + ") zł").matcher(plText);
+        if (range.matches()) {
+            return price(plAmount(range.group(1)), plAmount(range.group(2)), false);
+        }
+        java.util.regex.Matcher upTo = java.util.regex.Pattern.compile("do (" + PL_AMOUNT + ") zł").matcher(plText);
+        if (upTo.matches()) {
+            return price(null, plAmount(upTo.group(1)), null);
+        }
+        java.util.regex.Matcher single = java.util.regex.Pattern.compile("(" + PL_AMOUNT + ") zł").matcher(plText);
+        if (single.matches()) {
+            return price(plAmount(single.group(1)), null, false);
+        }
+        return plText;
+    }
+
+    private static BigDecimal plAmount(String text) {
+        return new BigDecimal(text.replace(',', '.'));
+    }
+
+    /** "zł" / "zloty" / po ukraińsku odmienione: 1 злотий, 2 злоті, 5 злотих, 12,50 злотого. */
+    private String currency(BigDecimal value) {
+        if (value.stripTrailingZeros().scale() > 0) {
+            return AgentText.ZLOTY_FRACTION.get(lang);
+        }
+        return AgentText.plural(lang, value.longValue(), AgentText.ZLOTY_ONE, AgentText.ZLOTY_FEW, AgentText.ZLOTY_MANY);
+    }
+
+    /** 30.00 -> "30", 12.50 -> "12,50" (polski i ukraiński przecinek; po angielsku "12.50"). */
+    String amount(BigDecimal value) {
         BigDecimal stripped = value.stripTrailingZeros();
         if (stripped.scale() <= 0) {
             return stripped.toPlainString();
         }
-        return value.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',');
+        return decimal(value.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+    }
+
+    /** Separator dziesiętny w języku rozmówcy: "2.5" -> "2,5" (PL/UK) albo bez zmian (EN). */
+    String decimal(String withDot) {
+        return lang == ReplyLang.EN ? withDot : withDot.replace('.', ',');
     }
 
     // ---------------------------------------------------------------- dostępność
 
     /** "winda: tak; dostęp dla wózków: nie; brak danych: toaleta dostępna, pętla indukcyjna, ..." */
-    static String accessibility(AccessibilityDto accessibility) {
+    String accessibility(AccessibilityDto accessibility) {
         if (accessibility == null) {
-            return "brak danych o dostępności";
+            return text(AgentText.ACC_NONE);
         }
         List<String> known = new ArrayList<>();
         List<String> unknown = new ArrayList<>();
         ACCESSIBILITY.forEach((label, getter) -> {
             Boolean value = getter.apply(accessibility);
             if (value == null) {
-                unknown.add(label);
+                unknown.add(text(label));
             } else {
-                known.add(label + ": " + (value ? "tak" : "nie"));
+                known.add(text(label) + ": " + text(value ? AgentText.YES : AgentText.NO));
             }
         });
         if (known.isEmpty()) {
-            return "brak danych o dostępności";
+            return text(AgentText.ACC_NONE);
         }
         if (!unknown.isEmpty()) {
-            known.add(NO_DATA + ": " + String.join(", ", unknown));
+            known.add(text(AgentText.NO_DATA) + ": " + String.join(", ", unknown));
         }
         return String.join("; ", known);
     }
 
     // ---------------------------------------------------------------- pozostałe pola
 
-    /** "Stacja Orunia, Dworcowa 9"; bez adresu: "Stacja Orunia (Orunia)". */
-    static String place(EventDto.VenueDto venue) {
+    /** "Stacja Orunia, Dworcowa 9"; bez adresu: "Stacja Orunia (Orunia)". Nazwy i adresy zawsze w oryginale. */
+    String place(EventDto.VenueDto venue) {
         if (venue == null) {
-            return NO_DATA;
+            return text(AgentText.NO_DATA);
         }
         String address = blankToNull(venue.address());
         if (address != null && !venue.name().contains(address)) {
@@ -199,46 +257,53 @@ final class AgentEventFormatter {
         return venue.name();
     }
 
-    static String indoor(Boolean indoor) {
+    String indoor(Boolean indoor) {
         if (indoor == null) {
-            return NO_DATA;
+            return text(AgentText.NO_DATA);
         }
-        return indoor ? "pod dachem" : "na zewnątrz";
+        return text(indoor ? AgentText.INDOOR : AgentText.OUTDOOR);
     }
 
-    static String registration(Boolean required) {
+    String registration(Boolean required) {
         if (required == null) {
-            return NO_DATA;
+            return text(AgentText.NO_DATA);
         }
-        return required ? "wymagane zapisy" : "bez zapisów";
+        return text(required ? AgentText.REGISTRATION_REQUIRED : AgentText.REGISTRATION_NONE);
     }
 
-    static String languages(List<String> languages) {
+    String languages(List<String> languages) {
         if (languages == null || languages.isEmpty()) {
-            return NO_DATA; // [] = źródło nie podaje języka - nie zakładamy polskiego
+            return text(AgentText.NO_DATA); // [] = źródło nie podaje języka - nie zakładamy polskiego
         }
-        return String.join(", ", languages.stream().map(code -> LANGUAGES.getOrDefault(code, code)).toList());
+        return String.join(", ", languages.stream()
+                .map(code -> LANGUAGES.containsKey(code) ? text(LANGUAGES.get(code)) : code).toList());
+    }
+
+    /** Kategoria z kontraktu: PL bez zmian ("muzyka"), EN/UK nazwa ("music", "музика"). */
+    String category(String value) {
+        return AgentText.category(value, lang);
     }
 
     /** Tylko potwierdzone informacje: grupy ze źródła, wiek minimalny, flagi true. */
-    static String audience(AudienceDto audience) {
+    String audience(AudienceDto audience) {
         if (audience == null) {
-            return NO_DATA;
+            return text(AgentText.NO_DATA);
         }
         List<String> parts = new ArrayList<>();
         if (audience.groups() != null && !audience.groups().isEmpty()) {
-            parts.add(String.join(", ", audience.groups().stream().map(g -> GROUPS.getOrDefault(g, g)).toList()));
+            parts.add(String.join(", ", audience.groups().stream()
+                    .map(g -> GROUPS.containsKey(g) ? text(GROUPS.get(g)) : g).toList()));
         }
         if (audience.ageMin() != null) {
-            parts.add("od " + audience.ageMin() + " lat");
+            parts.add(text(AgentText.AGE_FROM, audience.ageMin()));
         }
         if (Boolean.TRUE.equals(audience.familyFriendly())) {
-            parts.add("przyjazne rodzinom");
+            parts.add(text(AgentText.FAMILY_FRIENDLY));
         }
         if (Boolean.TRUE.equals(audience.seniorFriendly())) {
-            parts.add("przyjazne seniorom");
+            parts.add(text(AgentText.SENIOR_FRIENDLY));
         }
-        return parts.isEmpty() ? NO_DATA : String.join("; ", parts);
+        return parts.isEmpty() ? text(AgentText.NO_DATA) : String.join("; ", parts);
     }
 
     /**
