@@ -55,6 +55,7 @@ Kroki (robi człowiek, ~15 min):
 5. Sprawdzenie: `curl https://<nazwa>.up.railway.app/actuator/health`.
 
 Dane: obraz zawiera kopię `data/` z chwili budowania. Profil `demo` wczytuje ją tylko do **pustej** bazy. Odświeżenie danych na demo to import (`/api/admin/**`, etap 2) albo wyczyszczenie bazy i redeploy.
+Jedno polecenie scrapuje wszystkie źródła i (z `--push`) importuje je do działającego backendu: `scripts/refresh_data.sh --push` (opis: [`scrapers/README.md`](../scrapers/README.md#odświeżanie-danych-scriptsrefresh_datash)).
 
 ## (c) Checklista przed demo
 
