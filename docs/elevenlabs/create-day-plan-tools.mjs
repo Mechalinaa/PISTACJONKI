@@ -21,9 +21,16 @@ const api = 'https://api.elevenlabs.io/v1/convai'
 const definitions = JSON.parse(
     readFileSync(join(here, 'day-plan-tools.json'), 'utf8').replaceAll('{BACKEND_URL}', backendUrl.replace(/\/$/, ''))
 )
+// Ponowne uruchomienie aktualizuje istniejące narzędzia o tej samej nazwie (np. nowy adres tunelu)
+const existing = (await (await fetch(`${api}/tools`, { headers })).json()).tools ?? []
 const ids = []
 for (const definition of definitions) {
-    const response = await fetch(`${api}/tools`, { method: 'POST', headers, body: JSON.stringify(definition) })
+    const found = existing.find((tool) => tool.tool_config?.name === definition.tool_config.name)
+    const response = await fetch(found ? `${api}/tools/${found.id}` : `${api}/tools`, {
+        method: found ? 'PATCH' : 'POST',
+        headers,
+        body: JSON.stringify(definition),
+    })
     const body = await response.json()
     if (!response.ok) throw new Error(`${definition.tool_config.name}: ${response.status} ${JSON.stringify(body)}`)
     console.log(`${definition.tool_config.name} -> ${body.id}`)
