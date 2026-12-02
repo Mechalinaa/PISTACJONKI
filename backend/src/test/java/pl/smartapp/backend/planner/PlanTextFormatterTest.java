@@ -53,7 +53,7 @@ class PlanTextFormatterTest {
         PlanRequest request = PlanRequest.empty().withFrom(at("13:00")).withTo(at("19:00"));
         int events = (int) items.stream().filter(EventItem.class::isInstance).count();
         return new PlanResponse("Plan: " + events + " wydarzenia od 14:00 do 18:00.", items, planB, weather,
-                new PlanStats(9, 3, events, Map.of(), false), request, List.of(), PlanResponse.NOTE);
+                new PlanStats(9, 3, events, Map.of(), false), request, List.of(), PlanResponse.NOTE, null);
     }
 
     private static final PlanB NO_PLAN_B = new PlanB(List.of(), null);
@@ -139,7 +139,7 @@ class PlanTextFormatterTest {
     void emptyPlanSmsIsTheMessage() {
         PlanResponse empty = new PlanResponse("Nie udało się ułożyć planu. Wydłuż okno (from/to).", List.of(), NO_PLAN_B, null,
                 new PlanStats(0, 0, 0, Map.of(), false), PlanRequest.empty().withFrom(at("13:00")).withTo(at("19:00")),
-                List.of(), PlanResponse.NOTE);
+                List.of(), PlanResponse.NOTE, null);
 
         assertThat(formatter.sms(empty)).isEqualTo("Gdańsk na dziś, wt 1.12:\nNie udało się ułożyć planu. Wydłuż okno (from/to).");
         assertThat(formatter.print(empty, Map.of())).contains("Wtorek, 1 grudnia 2026, 13:00–19:00", "Pogoda: brak prognozy")
