@@ -197,3 +197,121 @@ pytest scrapers/tests/test_audience.py scrapers/tests/test_geocode.py scrapers/t
 ```
 Każda etykieta dodana z tekstu ma ślad w `tags` (`audience:<grupa>:text`, `audience:ageMin:text`,
 `accessibility:<pole>:text`, `venue:latlng:osm`), więc UI/agent mogą pokazać, skąd pochodzi.
+
+---
+
+# Godziny – audyt względem stron źródłowych
+
+**Data audytu:** 2.12.2026 · **Dane:** `data/events_*.json` z 2–9.12.2026 (GAK 25, Trojmiasto.pl 502, WBP 46),
+stan przed poprawkami (commit `687dfa0`, odtworzony 1:1 z cache HTTP) · **Metoda:** dla każdego wydarzenia porównanie
+pól ze strony (data, godzina, lista terminów w opisie, dni tygodnia, godzina końca, czas trwania) z `start`, `end`,
+`timeKnown`, `seriesId` i offsetem. Strony z cache scrapera (`.cache/http`, ten sam stan co dane).
+
+**Próbka:** wszystkie wydarzenia z `timeKnown=false` (Trojmiasto.pl 108, GAK 6, WBP 14) + losowo
+`random.seed(20261202)` po 20 wydarzeń z `timeKnown=true` z każdego źródła (GAK ma tylko 19 – wzięte wszystkie).
+
+**Klasy:** **✓ poprawne** · **∅ słusznie bez godziny** (strona nie mówi, kiedy wydarzenie się zaczyna; dla wystaw
+osobno: czy strona podaje godziny otwarcia) · **G godzina zgubiona** (strona jednoznacznie podaje godzinę wystąpień,
+my mamy `timeKnown=false` albo brak terminu) · **B godzina błędna** · **K koniec zgubiony** (strona podaje koniec albo
+czas trwania, my mamy `end=null`) · **(n)** = ile poprawiliśmy.
+
+## G1. Wyniki (stan PRZED poprawkami)
+
+| Klasa | Trojmiasto.pl `timeKnown=false` (108) | GAK `false` (6) | WBP `false` (14) | Trojmiasto.pl `true` (20) | GAK `true` (19) | WBP `true` (20) |
+|---|---|---|---|---|---|---|
+| ✓ poprawne | – | – | – | 18 | 15 | 17 |
+| **G godzina zgubiona** | **28 (22)** | **3 (3)** | **3 (2)** | 0 | 0 | 1 (0) |
+| B godzina błędna | 0 | 0 | 0 | 0 | 0 | 0 |
+| **K koniec zgubiony** | – | – | – | **2 (1)** | **2 (2)** + 2 „około 60 min” | **2 (2)** |
+| ∅ słusznie bez godziny – wystawa z godzinami otwarcia na stronie | 20 (18 → `openingHours`) | 2 (1) | 0 | – | – | – |
+| ∅ słusznie bez godziny – pozostałe | 60 | 1 | 11 | – | – | – |
+| offset niezgodny z Europe/Warsaw | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Offsety** sprawdzone dla **wszystkich** 1311 wartości `start`/`end`/`fetchedAt` (nie tylko próbki): każdy offset
+zgadza się z regułami Europe/Warsaw dla swojej daty (35 wartości letnich `+02:00`, np. start wystawy w maju i koniec
+w grudniu tego samego wydarzenia mają różne offsety – poprawnie). Konwersja zawsze przez `zoneinfo`.
+
+**Godzin błędnych: 0.** Problemem były wyłącznie **pominięcia**: godzina gubiła się przy wydarzeniach wielodniowych
+(zakres dat + godzina → jedno wydarzenie `timeKnown=false`, bez sprawdzenia opisu), a koniec – bo czytaliśmy go tylko
+z pola godziny („19:00 - 21:00”), a nie z opisu ani z „Czas trwania”.
+
+## G2. Przyczyny i przykłady
+
+| Przyczyna | Przykład (strona → dane przed) | Teraz |
+|---|---|---|
+| Repertuar teatru: termin „Wtorek - Piątek, 1 - 4 grudnia, godz. 10:00” na stronie spektaklu | [Tonja z Glimmerdalen](https://www.trojmiasto.pl/kultura/Tonja-z-Glimmerdalen-s3792.html?imp=604228) → 1 wydarzenie 1–4.12 `timeKnown=false` | 4 przedstawienia 10:00–12:00 („czas trwania: 2 godziny”). Portal dzieli serię na osobne terminy dokładnie tam, gdzie zmienia się godzina (5–6.12 o 12:00 to osobny imp), więc termin = codziennie o tej godzinie. Tylko serie ≤ 14 dni. |
+| Reguła w opisie: „codziennie o 19:00”, „W każdą środę i piątek o godzinie 12:00”, „wtorek-piątek, godz. 17.30; sobota-niedziela, godz. 14.30”, „w każdą środę … w godzinach 18:00-20:00”, „Kiedy: każdy poniedziałek …, godz. 17:00” | [Queen Classic … By Candle Glow](https://www.trojmiasto.pl/imprezy/Queen-Classic-Grand-Piano-Concerts-By-Candle-Glow-imp604363.html) (16.10–31.03, „godz. 19:00”), [Świątecznie zaczytani](https://www.trojmiasto.pl/imprezy/Swiatecznie-zaczytani-rodzinne-czytania-performatywne-imp606963.html), [Kino Seniora](https://www.trojmiasto.pl/imprezy/Kino-Seniora-w-Kameralnym-bilety-15zl-grudzien-imp606977.html), [Otwarte Spotkania Cyrkowe](https://gak.gda.pl/otwarte-spotkania-cyrkowe-2026/), [Radio Stogi Włącza](https://gak.gda.pl/radio-stogi-wlacza-radio-stogi-connects-%D1%80%D0%B0%D0%B4%D1%96%D0%BE-%D1%81%D1%82%D0%BE%D0%B3%D0%B8-%D0%BE%D0%B1%D1%94%D0%B4%D0%BD%D1%83%D1%94/), [Ćwicz umysł (WBP)](https://wbpg.org.pl/wydarzenia/cwicz-umysl-zajecia-z-technik-pamieci-dla-seniorow-2/) | wystąpienia w pasujące dni. Warunek: godzina z reguły = godzina z nagłówka strony (dwa miejsca mówią to samo), a gdy nagłówek jej nie ma – reguła stoi przy „Kiedy:”/„Termin:”/„Data i czas:” albo nagłówek odsyła do opisu („Godz. różne - sprawdź w opisie”). |
+| Lista terminów z datą liczbową („07.12 20:00”, „Daty pokazów: 15.11 11:00 06.12 12:00”), „5 i 6 grudnia w godzinach 12:00-20:00”, „Sobota, 5 grudnia, 10:00 lub 13:30” | [Skrzypek na dachu](https://www.trojmiasto.pl/imprezy/Skrzypek-na-dachu-1971-Kino-Kameralne-Cafe-imp605491.html): nagłówek „15 listopada - 6 grudnia, godz. 11:00”, a pokaz 6.12 jest o **12:00** | 6.12 12:00–15:15 (czas trwania 3 h 15 min). Rozwinięcie samego nagłówka dałoby złą godzinę – dlatego zakres + jedna godzina bez potwierdzenia **nie** jest rozwijany. |
+| Program dzień po dniu z dniem tygodnia („4 grudnia (piątek) 16:15 – „Asteriks”…”, „Sobota, 5 grudnia 2026 r. 10:00-11:00 - …”) | [Weekend Mikołajkowy w Windzie](https://gak.gda.pl/weekend-mikolajkowy-w-windzie/) (GAK i Trojmiasto.pl), [Mikołajki w Sztukarium](https://www.trojmiasto.pl/imprezy/Mikolajki-w-Sztukarium-imp606103.html) | 8 i 5 wystąpień; dzień tygodnia musi zgadzać się z datą. |
+| Impreza przez północ „19:00 - 02:00” odrzucana jako „koniec przed startem” | [Ugly Christmas Sweater Party](https://www.trojmiasto.pl/imprezy/Ugly-Christmas-Sweater-Party-dj-x-live-band-party-x-konkurs-sweterkowy-imp606004.html) → `timeKnown=false` | 5.12 19:00 → 6.12 02:00. Tylko gdy koniec ≤ 06:00; „18:00-17:00” dalej = błąd źródła. |
+| Koniec tylko w opisie („Czas trwania : 17:00-19:00”, „w każdy czwartek w godz. 11:00-20:30”, „godz. 10:0012:00” – źródło zgubiło myślnik) albo jako czas trwania („Czas trwania pokazu 109 min”, „czas trwania: 2 godziny (z przerwą)” w metryczce spektaklu) | [Sunday Brunch](https://www.trojmiasto.pl/imprezy/Sunday-Brunch-na-33-pietrze-Nielimitowany-hiszpanski-bufet-z-widokiem-na-Trojmiasto-imp596388.html), [Let’s talk! (WBP)](https://wbpg.org.pl/wydarzenia/lets-talk-konwersacje-po-angielsku/), [Spotkania komiksowe w Gamie](https://gak.gda.pl/spotkania-komiksowe-w-gamie/) | `end` z treści strony. Tylko jedyny przedział zaczynający się o godzinie wydarzenia i bez późniejszych godzin w opisie (program „13:00-16:00 …, 16:30-19:00 …” → bez końca); czas trwania tylko jeden i dokładny („około 60 minut” pomijamy). |
+| Wystawa: „godz. 10:00 - 17:00” przy zakresie „9 stycznia 2025 - 31 grudnia 2026” to godziny otwarcia | [Pobożni i cnotliwi](https://www.trojmiasto.pl/imprezy/Pobozni-i-cnotliwi-Dawni-gdanszczanie-w-zwierciadle-sztuki-imp567415.html), [Obecność miejsca: Orunia](https://gak.gda.pl/obecnosc-miejsca-orunia-miedzy-wspomnieniem-a-przyszloscia-wystawa-fotografii-wojciecha-szulca/) | dalej `timeKnown=false` (to nie seans), nowe pole `openingHours` `{from, to, days, text}`; dni tylko z jawnej frazy („od poniedziałku do piątku”, „z wyłączeniem poniedziałków”, „codziennie”). |
+
+**Słusznie bez godziny (przykłady, celowo NIE rozwijane):** „I like Chopin” (26.05–31.12, „godz. 19:00”, opis nie
+mówi, w które dni), seanse Helios „5 - 6 grudnia, godz. 10:00, 12:40” (`data-term` na karcie wymienia każdy dzień zakresu
+także przy „Studenckich poniedziałkach”, które są tylko w poniedziałki – więc nie jest potwierdzeniem), „Sufit, który
+ożywa. Mapping” (różne godziny w różne dni + „Harmonogram może ulegać zmianom”), Jarmark Bożonarodzeniowy (godziny
+w opisie dotyczą części programu: okienka adwentowe, spotkania z Mikołajem), Konkurs Pianistyczny („29.11-1.12.2026,
+10:00 i 16:00” – godzina przy zakresie dat, nie wiadomo, czy codziennie), „Choinki w dzielnicach” (każdy termin w innym
+miejscu – jedno `venue` byłoby fałszem), wystawy z samą godziną wernisażu („godz. 18:00”).
+
+## G3. Efekt na całym zbiorze (2–9.12.2026)
+
+| | GAK przed → po | Trojmiasto.pl przed → po | WBP przed → po | Razem |
+|---|---|---|---|---|
+| wydarzeń | 25 → **33** | 502 → **545** | 46 → **46** | 573 → **624** |
+| `timeKnown=true` | 19 → **30** | 394 → **459** | 32 → **34** | 445 → **523** |
+| `timeKnown=false` | 6 → 3 | 108 → 86 | 14 → 12 | 128 → 101 |
+| `timeKnown=true` z `end` | 4 → **8** | 33 → **127** | 1 → **4** | 38 → **139** |
+| `openingHours` (wystawy) | 0 → 1 | 0 → 18 | 0 → 0 | 0 → 19 |
+
+Liczba wydarzeń rośnie, bo 25 wydarzeń-przedziałów zamieniło się w wystąpienia (id `<id>-RRRR-MM-DD`, przy kilku
+godzinach `-HHMM`, wspólne `seriesId`); stare id przedziałów (np. `gak-30067`, `trojmiasto-604228`) znikają.
+Jedno wydarzenie WBP („Poetycka jesień w Oliwskiej”) zniknęło z zakresu: lista terminów z opisu (3.11, 20.11, 24.11,
+11.12, 18.12) nie ma żadnego dnia w 2–9.12, a wcześniej było pokazywane jako trwające przez cały tydzień.
+Wszystkie pozostałe pola nowych wystąpień (etykiety, ceny, współrzędne, opisy) są identyczne z polami starego
+przedziału; w wydarzeniach o niezmienionym id zmieniły się tylko `end` (70), `openingHours` (19) i dla jednego
+(Ugly Christmas Sweater Party) `start`/`timeKnown`.
+
+## G4. Czego nie poprawiliśmy i dlaczego
+
+- **Trojmiasto.pl, 6 wydarzeń z godziną na stronie** w formatach zbyt rzadkich na regułę: „Nocowisko Mikołajkowe”
+  (4–5.12 to jedna noc 19:30–09:00, nie dwa wieczory), PANATO („sob. 11:00 - 19:00 ndz. 11:00 - 18:00” – skróty dni),
+  Etnokiermasz i Konkurs Pianistyczny (godzina przy zakresie dat), „Pachnące warsztaty” (data po godzinie),
+  „Dialog Gdański” (harmonogram zaczyna się przed zakresem karty; w 2–9.12 nie ma żadnego spotkania).
+- **WBP EUROSHORTS** – program „Środa 2.12. … O 18.00 … O 19.30” w kilku filiach (różne miejsca w jednym wydarzeniu).
+- **Drugi termin tego samego dnia przy znanej godzinie** („8 grudnia (wtorek) godz. 16:30 lub 17:30”, WBP; „Terminy:
+  15:00-15:45 16:15-17:00”, Trojmiasto.pl) – pole godziny podaje tylko pierwszą; harmonogram z opisu stosujemy tylko,
+  gdy pole godziny nie daje odpowiedzi.
+- **„Czas trwania: około 60 minut”** – przybliżony, nie ustawiamy `end` (planner przyjmie domyślny czas).
+- **Godziny otwarcia różne w różne dni** („wtorek 10:00 - 17:00 środa 13:00 - 17:00 …”) – `openingHours` ma jeden
+  przedział, nie spłaszczamy. Godziny tylko w module biletów („codziennie 12.00-19.00”) – poza opisem.
+- **Festiwale z programem w wielu miejscach** (EURO Chamber Music Festival) – każdy punkt programu ma inne miejsce.
+
+## G5. Przepływ źródło → JSON → backend → frontend
+
+Sprawdzony na próbce (Tonja z Glimmerdalen, Ugly Christmas Sweater Party, wystawa „Pobożni i cnotliwi”):
+- **JSON**: `start`/`end` z offsetem Europe/Warsaw (zawsze `zoneinfo`).
+- **Backend** (`EventMapper`): `OffsetDateTime.toInstant()` przy imporcie, w odpowiedzi `atZone(app.time-zone=Europe/Warsaw)`
+  → ta sama godzina lokalna. Planner (`EventScorer`) odrzuca `timeKnown=false` („unknownTime”), brak `end` → domyślny
+  czas wg kategorii. Bez błędu.
+- **Frontend** (`features/discover/utils/eventUtils.ts`): `formatTime`/`formatDay` z `timeZone: 'Europe/Warsaw'`,
+  przy `timeKnown=false` godzina nie jest pokazywana. Bez błędu.
+- **Możliwe źródła „złych godzin” poza scraperem:**
+  1. **stara baza** – `EventSeeder.java:71-74` wczytuje `data/events_*.json` tylko do pustej bazy, więc po
+     przegenerowaniu danych lokalna baza dev zostaje przy starych wydarzeniach (trzeba wyczyścić bazę albo zrobić import);
+  2. **nieusuwane stare przedziały** – `EventImportService.findStale` (`EventImportService.java:129-139`) usuwa tylko
+     wydarzenia z `start` w zakresie paczki; przedział `trojmiasto-604228` (start 1.12) albo `gak-30067` (start 4.03)
+     zastąpiony wystąpieniami zostanie w bazie obok nich (duplikat bez godziny). Propozycja: warunek „trwa w zakresie”
+     (`start <= to AND coalesce(end, start) >= from`) – zgłoszone też w `scrapers/README.md`;
+  3. **tryb demo frontendu** – `frontend/src/services/eventsService.ts:58` przy pustym `VITE_API_URL`
+     (`apiConfig.ts:14`) czyta wbudowaną kopię `frontend/src/features/discover/data/events_gak.json` z 1.12 (27 wydarzeń,
+     10 bez godziny) zamiast aktualnych danych;
+  4. drobne: `frontend/src/utils/format.ts:13-28` (`formatDate`/`formatDateTime`) formatują w strefie przeglądarki –
+     dziś używane tylko dla dat konta i grup, nie wydarzeń.
+
+```bash
+python -m scrapers.trojmiasto --url 'https://www.trojmiasto.pl/kultura/Tonja-z-Glimmerdalen-s3792.html?imp=604228'
+python -m pytest -q scrapers/tests/test_hours.py
+jq '[.events[] | select(.openingHours)] | map({title, openingHours})' data/events_trojmiasto.json
+```

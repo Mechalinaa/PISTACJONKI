@@ -214,7 +214,9 @@ def test_weekly_rule_expanded_in_window():
     ev, _, w = run("606639", days, d, window=(date(2026, 12, 1), date(2026, 12, 8)))
     assert [e.start for e in ev] == ["2026-12-01T19:00:00+01:00", "2026-12-08T19:00:00+01:00"]
     assert all(e.seriesId == "trojmiasto-606639" and e.timeKnown for e in ev)
-    assert w == []
+    # opis: „01, 08, 15 grudnia | 19:00-20:00” → koniec z treści strony
+    assert [e.end for e in ev] == ["2026-12-01T20:00:00+01:00", "2026-12-08T20:00:00+01:00"]
+    assert [k for k, _ in w] == ["end-from-description"]
     # bez okna (tryb --url) – wszystkie wystąpienia z reguły: od daty z JSON-LD do 15.12
     ev, _, _ = run("606639", {}, d)
     assert [e.id[-10:] for e in ev] == ["2026-12-01", "2026-12-08", "2026-12-15"]
@@ -231,7 +233,7 @@ def test_weekly_list_mismatch_is_reported():
     days = {date(2026, 12, 12): card("607147", "w każdą sobotę (od 05.12 do 26.12.2026)", "Godz. 17:00")}
     ev, _, w = run("607147", days, d, window=(date(2026, 12, 5), date(2026, 12, 12)))
     assert [e.start for e in ev] == ["2026-12-12T17:00:00+01:00"]
-    assert [k for k, _ in w] == ["list-mismatch"]
+    assert [k for k, _ in w] == ["list-mismatch", "end-from-description"]
 
 
 def test_range_without_hour_is_one_span():

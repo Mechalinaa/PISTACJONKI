@@ -42,13 +42,13 @@ def month_from_name(name: str) -> int | None:
 
 # --- dni tygodnia (0 = poniedziałek) --------------------------------------
 _WEEKDAY_FORMS = {
-    0: ("poniedziałek", "poniedziałki", "poniedziałków", "pon"),
-    1: ("wtorek", "wtorki", "wtorków", "wt"),
+    0: ("poniedziałek", "poniedziałki", "poniedziałków", "poniedziałku", "pon"),
+    1: ("wtorek", "wtorki", "wtorków", "wtorku", "wt"),
     2: ("środa", "środy", "środę", "śr"),
-    3: ("czwartek", "czwartki", "czwartków", "czw"),
-    4: ("piątek", "piątki", "piątków", "pt"),
-    5: ("sobota", "soboty", "sobotę", "sob"),
-    6: ("niedziela", "niedziele", "niedzielę", "niedz", "nd"),
+    3: ("czwartek", "czwartki", "czwartków", "czwartku", "czw"),
+    4: ("piątek", "piątki", "piątków", "piątku", "pt"),
+    5: ("sobota", "soboty", "sobotę", "sobotach", "sob"),
+    6: ("niedziela", "niedziele", "niedzielę", "niedzieli", "niedzielach", "niedz", "nd"),
 }
 WEEKDAY_BY_NAME = {f: d for d, forms in _WEEKDAY_FORMS.items() for f in forms}
 
@@ -136,8 +136,18 @@ def _to_time(s: str) -> time:
 
 @dataclass
 class Slot:
+    """Godzina startu i (opcjonalnie) końca. `end < start` = koniec następnego dnia („19:00 - 02:00”)."""
     start: time
     end: time | None = None
+
+    @property
+    def overnight(self) -> bool:
+        return self.end is not None and self.end < self.start
+
+
+# Najpóźniejszy koniec, który przy `end < start` czytamy jako „po północy” (impreza 19:00 - 02:00).
+# „18:00 - 17:00” (koniec 17:00) to błąd źródła, nie noc – wtedy nie zgadujemy.
+OVERNIGHT_END_MAX = time(6, 0)
 
 
 @dataclass
@@ -172,8 +182,8 @@ def _parse_slots(text: str) -> list[Slot] | None:
             return None
         start = _to_time(m.group(1))
         end = _to_time(m.group(2)) if m.group(2) else None
-        if end is not None and end <= start:
-            return None  # przedział przez północ / błąd w źródle – nie zgadujemy
+        if end is not None and end <= start and not (end < start and end <= OVERNIGHT_END_MAX):
+            return None  # „18:00-17:00” / „18:00-18:00” – błąd w źródle, nie zgadujemy
         slots.append(Slot(start, end))
     return slots or None
 
@@ -227,22 +237,49 @@ def parse_time_text(text: str | None) -> TimeInfo:
 
 
 # --- harmonogram z opisu ---------------------------------------------------
-# Opisy GAK zawierają terminy w stylu:
+# Opisy zawierają terminy w stylu:
 #   „Kiedy: 24 marca 2026, godz. 12:00–14:00”, „17 i 24 listopada 2026, godz. 12:00–14:00”,
-#   „„Rzepka” 28 października, godz. 17:30”, „5 maja i 12 maja 2026, godz. 12:00–14:00”.
-# Bierzemy TYLKO pary „data → godz. HH:MM” stojące bezpośrednio obok siebie.
+#   „„Rzepka” 28 października, godz. 17:30”, „5 maja i 12 maja 2026, godz. 12:00–14:00”,
+#   „5 i 6 grudnia w godzinach 12:00-20:00”, „07.12 20:00 …, 14.12 20:30 …”, „Sobota, 5 grudnia, 10:00 lub 13:30”.
+# Bierzemy TYLKO pary „data → godzina” stojące bezpośrednio obok siebie (między nimi co najwyżej „r.”,
+# dzień tygodnia w nawiasie, przecinek i „godz.” / „o” / „w godzinach”) oraz kolejne godziny dopisane do tej
+# samej daty przez „i” / „lub” / „,”. Osobno: program dnia po dniu (`_PROGRAM_*`).
 _MONTH_WORDS = "|".join(sorted({re.escape(n) for n in MONTH_BY_NAME if len(n) > 3}, key=len, reverse=True))
-_SCHED_TIME = re.compile(rf"\bgodz(?:ina|\.)?\s*:?\s*({_T})(?:\s*–\s*({_T}))?")
+_WD_WORDS = "|".join(sorted({re.escape(n) for n in WEEKDAY_BY_NAME if len(n) > 3}, key=len, reverse=True))
+# godzina (opcjonalnie przedział); „12:0020:00” = przedział bez myślnika (źródło gubi znak „–”).
+# Nie łapiemy fragmentów dat („16.10.2026”) ani numerów („1.20”) – stąd warunki przed i po.
+_SCHED_TIME = re.compile(rf"(?<![\d.:])({_T})(?:\s*–\s*({_T})|({_T}))?(?![.:]?\d)")
 _DAY_ITEM = rf"\d{{1,2}}(?:\s+(?:{_MONTH_WORDS}))?"
+_NUM_DATE = r"(?<![\d.])(?P<nd>\d{1,2})\.(?P<nm>\d{1,2})(?:\.(?P<ny>\d{4}))?\.?"
+# łącznik daty z godziną: „, godz. ” / „ o godz. ” / „ w godzinach ” / „ (sobota), ” / „ r., ” / „ | ” / „ · ”
+_SCHED_GLUE = (rf"\s*(?:r\.)?\s*(?:\(\s*(?P<gwd>{_WD_WORDS})\s*\))?\s*[,|·]?\s*"
+               r"(?:(?:w\s+)?godz(?:in[aęy]|inach|inie|\.)?\s*:?\s*(?:od\s+)?|o\s+(?:godz(?:inie|\.)?\s*)?|od\s+)?$")
 _SCHED_DATE = re.compile(
-    rf"(?P<days>{_DAY_ITEM}(?:\s*(?:,|\bi\b|\boraz\b)\s*{_DAY_ITEM})*)"
-    rf"\s+(?P<month>{_MONTH_WORDS})?(?:\s+(?P<year>\d{{4}}))?\s*(?:r\.)?\s*,?\s*(?:od\s+)?$",
+    rf"(?:(?P<days>{_DAY_ITEM}(?:\s*(?:,|\bi\b|\boraz\b)\s*{_DAY_ITEM})*)"
+    rf"\s+(?P<month>{_MONTH_WORDS})?(?:\s+(?P<year>\d{{4}}))?|{_NUM_DATE}){_SCHED_GLUE}",
     re.I,
 )
+# kolejna godzina tej samej daty: „10:00 lub 13:30”, „11:00, i 15:00”, „17:00 i 19:00”
+_SCHED_MORE = re.compile(r"^\s*(?:,\s*)?(?:\bi\b|\boraz\b|\blub\b|,)\s*(?:godz\.?\s*)?$", re.I)
 # słowa, przy których data NIE jest terminem wydarzenia (zapisy, terminy zgłoszeń…)
 # Samo „Termin:” / „Terminy:” to zwykle data wydarzenia – wykluczamy tylko terminy zapisów/zgłoszeń
 # (łapane przez „zapis”/„zgłosz”/„nadsył”).
+# „w każdą środę do 16 grudnia 2026 w godzinach 18:00-20:00”, „każdy poniedziałek od 28 września, godz. 17:00” –
+# data jest granicą cyklu, a nie terminem (reguły cykliczne obsługuje core.hours)
+_SCHED_RANGE_END = re.compile(r"\d\.?–$")  # data jest końcem zakresu „29.11–1.12”, „5–6 grudnia”
+_SCHED_BOUND = re.compile(r"\b(?:do|od|po|aż\s+do)\s*$", re.I)
 _SCHED_EXCLUDE = re.compile(r"(zapis|zgłosz|rejestr|nadsył|do dnia|deadline|nabór|przyjmujemy)\w*\s*[^.\n]{0,25}$", re.I)
+
+# Program dzień po dniu: nagłówek dnia Z DNIEM TYGODNIA („4 grudnia (piątek)”, „Sobota, 5 grudnia 2026 r.”),
+# a po nim pozycje „16:15 – tytuł”, „godz. 12:30 - tytuł”, „10:00-11:00 - tytuł”. Dzień tygodnia jest warunkiem –
+# bez niego to zwykły tekst, a nie program; resolve_schedule sprawdza też, że pasuje do daty.
+_PROGRAM_HEAD = re.compile(
+    rf"(?:\b(?P<wd1>{_WD_WORDS})\s*,?\s+)?\b(?P<d>\d{{1,2}})\s+(?P<m>{_MONTH_WORDS})(?:\s+(?P<y>\d{{4}}))?"
+    rf"(?:\s*r\.)?(?:\s*\(\s*(?P<wd2>{_WD_WORDS})\s*\))?",
+    re.I,
+)
+_PROGRAM_ITEM = re.compile(rf"(?<![\d.:])(?:godz\.?\s*|od\s+)?({_T})(?:–({_T}))?\s*–\s*(?=[^\d\s])", re.I)
+_PROGRAM_GAP = 250  # maks. odległość pozycji od nagłówka / poprzedniej pozycji
 
 
 @dataclass
@@ -252,6 +289,64 @@ class ScheduleEntry:
     year: int | None
     slot: Slot
     text: str  # fragment źródła (do debugowania)
+    weekday: int | None = None  # dzień tygodnia podany przy dacie (program) – musi się zgadzać z datą
+    # godzina przy końcu zakresu dat („29.11-1.12.2026, 10:00”, „5-6 grudnia, godz. 10:00”): nie wiemy, czy
+    # dotyczy każdego dnia – taki wpis unieważnia cały harmonogram (inaczej zgubilibyśmy dni ze środka zakresu)
+    ambiguous: bool = False
+
+
+def _sched_slot(m: re.Match) -> Slot | None:
+    start = _to_time(m.group(1))
+    end_s = m.group(2) or (m.group(3) if m.re.groups >= 3 else None)
+    end = _to_time(end_s) if end_s else None
+    if end is not None and end <= start:
+        return None
+    return Slot(start, end)
+
+
+def _sched_dates(dm: re.Match) -> list[tuple[int, int]]:
+    """Dopasowanie `_SCHED_DATE` → [(dzień, miesiąc)]; dni bez miesiąca dziedziczą pierwszy miesiąc po nich."""
+    if dm.group("nd"):
+        return [(int(dm.group("nd")), int(dm.group("nm")))]
+    items = re.findall(rf"(\d{{1,2}})(?:\s+({_MONTH_WORDS}))?", dm.group("days"), re.I)
+    trailing = dm.group("month")
+    if trailing is None and items and items[-1][1]:
+        trailing = items[-1][1]
+    if trailing is None:
+        return []  # sam numer dnia bez miesiąca – nie zgadujemy
+    resolved: list[tuple[int, int]] = []
+    pending: list[int] = []
+    for day_s, mon_s in items:
+        pending.append(int(day_s))
+        if mon_s:
+            resolved += [(d, month_from_name(mon_s)) for d in pending]  # type: ignore[misc]
+            pending = []
+    if pending:
+        resolved += [(d, month_from_name(trailing)) for d in pending]  # type: ignore[misc]
+    return [(d, mo) for d, mo in resolved if mo and 1 <= d <= 31 and 1 <= mo <= 12]
+
+
+def _program_entries(t: str) -> list[ScheduleEntry]:
+    heads = [h for h in _PROGRAM_HEAD.finditer(t) if h.group("wd1") or h.group("wd2")]
+    out: list[ScheduleEntry] = []
+    for i, h in enumerate(heads):
+        wd_name = (h.group("wd2") or h.group("wd1")).lower()
+        wd = WEEKDAY_BY_NAME.get(wd_name)
+        if h.group("wd1") and h.group("wd2") and WEEKDAY_BY_NAME.get(h.group("wd1").lower()) != wd:
+            continue
+        stop = heads[i + 1].start() if i + 1 < len(heads) else len(t)
+        pos = h.end()
+        while True:
+            m = _PROGRAM_ITEM.search(t, pos, stop)
+            if m is None or m.start() - pos > _PROGRAM_GAP:
+                break
+            slot = _sched_slot(m)
+            if slot is not None:
+                year = int(h.group("y")) if h.group("y") else None
+                out.append(ScheduleEntry(int(h.group("d")), month_from_name(h.group("m")),  # type: ignore[arg-type]
+                                         year, slot, normalize_space(h.group(0) + " " + m.group(0)), wd))
+            pos = m.end()
+    return out
 
 
 def extract_schedule(text: str | None) -> list[ScheduleEntry]:
@@ -259,46 +354,47 @@ def extract_schedule(text: str | None) -> list[ScheduleEntry]:
 
     Rok bywa pominięty („28 października, godz. 17:30”) – wtedy `year=None`, a ustala go adapter
     na podstawie zakresu dat wydarzenia. Dni bez miesiąca biorą najbliższy następny („17 i 24 listopada”).
+    Daty liczbowe („07.12 20:00”) i program dnia po dniu – patrz komentarz nad `_SCHED_TIME`.
     """
     out: list[ScheduleEntry] = []
     if not text:
         return out
     t = normalize_dashes(text.replace("\xa0", " "))
+    prev_end = -1
+    prev_dates: list[tuple[int, int]] = []
+    prev_year: int | None = None
+    prev_frag = ""
+    prev_wd: int | None = None
+    prev_amb = False
     for tm in _SCHED_TIME.finditer(t):
-        start = _to_time(tm.group(1))
-        end = _to_time(tm.group(2)) if tm.group(2) else None
-        if end is not None and end <= start:
+        slot = _sched_slot(tm)
+        between = t[prev_end:tm.start()] if prev_end >= 0 else None
+        if between is not None and prev_dates and _SCHED_MORE.match(between):
+            # „Sobota, 5 grudnia, 10:00 lub 13:30” – druga godzina tej samej daty
+            if slot is not None:
+                frag = normalize_space(prev_frag + between + tm.group(0))
+                out += [ScheduleEntry(d, mo, prev_year, slot, frag, prev_wd, prev_amb) for d, mo in prev_dates]
+            prev_end = tm.end()
+            continue
+        prev_dates, prev_end = [], tm.end()
+        if slot is None:
             continue
         prefix = t[max(0, tm.start() - 90):tm.start()]
         dm = _SCHED_DATE.search(prefix)
         if not dm:
             continue
-        before = prefix[: dm.start()]
-        if _SCHED_EXCLUDE.search(before):
+        if _SCHED_EXCLUDE.search(prefix[: dm.start()]) or _SCHED_BOUND.search(prefix[: dm.start()]):
             continue
-        items = re.findall(rf"(\d{{1,2}})(?:\s+({_MONTH_WORDS}))?", dm.group("days"), re.I)
-        trailing = dm.group("month")
-        if trailing is None and items and items[-1][1]:
-            trailing = items[-1][1]
-        if trailing is None:
-            continue  # sam numer dnia bez miesiąca – nie zgadujemy
-        year = int(dm.group("year")) if dm.group("year") else None
-        # dni bez miesiąca dziedziczą pierwszy miesiąc stojący po nich
-        resolved: list[tuple[int, int]] = []
-        pending: list[int] = []
-        for day_s, mon_s in items:
-            pending.append(int(day_s))
-            if mon_s:
-                mon = month_from_name(mon_s)
-                resolved += [(d, mon) for d in pending]  # type: ignore[misc]
-                pending = []
-        if pending:
-            mon = month_from_name(trailing)
-            resolved += [(d, mon) for d in pending]  # type: ignore[misc]
+        dates = _sched_dates(dm)
+        if not dates:
+            continue
+        year = int(dm.group("ny") or dm.group("year")) if (dm.group("ny") or dm.group("year")) else None
         frag = normalize_space(t[max(0, tm.start() - len(dm.group(0))):tm.end()])
-        for d, mo in resolved:
-            if mo and 1 <= d <= 31:
-                out.append(ScheduleEntry(d, mo, year, Slot(start, end), frag))
+        ambiguous = bool(_SCHED_RANGE_END.search(prefix[: dm.start()]))
+        wd = WEEKDAY_BY_NAME.get(dm.group("gwd").lower()) if dm.group("gwd") else None
+        out += [ScheduleEntry(d, mo, year, slot, frag, wd, ambiguous) for d, mo in dates]
+        prev_dates, prev_year, prev_frag, prev_wd, prev_amb = dates, year, frag, wd, ambiguous
+    out += _program_entries(t)
     return out
 
 

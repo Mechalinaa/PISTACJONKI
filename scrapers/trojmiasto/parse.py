@@ -342,6 +342,9 @@ def _parse_spectacle_page(soup: BeautifulSoup, imp_id: str | None) -> dict[str, 
     canonical = soup.select_one('link[rel="canonical"]')
     og_img = soup.select_one('meta[property="og:image"]')
     desc = soup.select_one('meta[name="description"]')
+    # „czas trwania: 2 godziny (z przerwą)” w metryczce spektaklu (obok ceny i daty premiery)
+    info_text = _text(soup.select_one(".SpectacleInfo"))
+    dur = re.search(r"czas trwania:\s*(.+?)(?=\s+data premiery|\s+\d+(?:[.,]\d+)?\s+\d+\s+ocen|$)", info_text, re.I)
     item = items.get(imp_id or "") or {}
     return {
         "kind": "spectacle",
@@ -368,6 +371,7 @@ def _parse_spectacle_page(soup: BeautifulSoup, imp_id: str | None) -> dict[str, 
         "imageUrl": og_img.get("content") if og_img is not None else None,
         "ld": None,
         "scheduleIds": sorted(items),
+        "durationText": f"czas trwania: {dur.group(1)}" if dur else None,
     }
 
 
