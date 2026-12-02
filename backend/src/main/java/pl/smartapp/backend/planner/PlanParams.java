@@ -54,11 +54,6 @@ public record PlanParams(
         return needs.stream().anyMatch(Need::longerBuffer) ? LONGER_BUFFER_MIN : BUFFER_MIN;
     }
 
-    /** Osoba o coś prosiła (zainteresowania, grupa, język, dzieci) - wtedy wydarzenie "o niczym" jest mniej warte. */
-    public boolean hasPreferences() {
-        return !interests.isEmpty() || !audienceGroups.isEmpty() || !lang.isEmpty() || needs.contains(Need.FAMILY);
-    }
-
     public PlanParams withIndoorOnly(boolean value) {
         return new PlanParams(start, from, to, budget, interests, needs, maxDistanceKm, excludedIds, lang,
                 audienceGroups, value, maxEvents);

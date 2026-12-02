@@ -252,24 +252,6 @@ enum AgentText {
             "{0}: no data in the source, worth calling the organiser", "{0}: немає даних у джерелі, варто зателефонувати організаторові"),
     WARN_CHILDREN("czy dla dzieci: brak danych w źródle", "suitable for children: no data in the source",
             "чи для дітей: немає даних у джерелі"),
-    WARN_CHILDREN_ONLY("wg źródła dla dzieci/młodzieży – mniej pasuje do planu bez dzieci",
-            "for children/teenagers according to the source – less suitable for a plan without children",
-            "за даними джерела для дітей/підлітків – менше підходить для плану без дітей"),
-    WARN_SENIOR_AGE("wg źródła od {0} lat – mniej pasuje do planu dla seniorów",
-            "{0}+ according to the source – less suitable for a plan for seniors",
-            "за даними джерела від {0} років – менше підходить для плану для людей похилого віку"),
-    WARN_SENIOR_LATE("późnym wieczorem (wg godzin ze źródła) – mniej pasuje do planu dla seniorów",
-            "late in the evening (by the times given in the source) – less suitable for a plan for seniors",
-            "пізно ввечері (за часом із джерела) – менше підходить для плану для людей похилого віку"),
-    WARN_SENIOR_CLUB("wieczorna impreza taneczna (wg źródła) – mniej pasuje do planu dla seniorów",
-            "evening dance party (according to the source) – less suitable for a plan for seniors",
-            "вечірня танцювальна вечірка (за даними джерела) – менше підходить для плану для людей похилого віку"),
-    WARN_ADULTS_ONLY("wg źródła dla dorosłych – mniej pasuje do planu z dziećmi",
-            "for adults according to the source – less suitable for a plan with children",
-            "за даними джерела для дорослих – менше підходить для плану з дітьми"),
-    WARN_DEAF_ONLY("wg źródła dla osób g/Głuchych (PJM) – mniej pasuje, gdy nie zgłoszono potrzeby PJM",
-            "for Deaf people according to the source (Polish Sign Language) – less suitable when sign language was not requested",
-            "за даними джерела для глухих людей (польська жестова мова) – менше підходить, якщо не вказано потребу в жестовій мові"),
     WARN_LANGUAGE_UNKNOWN("język wydarzenia: brak danych w źródle", "event language: no data in the source",
             "мова події: немає даних у джерелі"),
     WARN_LANGUAGE("język wydarzenia: {0}", "event language: {0}", "мова події: {0}"),
@@ -289,12 +271,6 @@ enum AgentText {
     WARN_FLEXIBLE("trwa {0}–{1}; czas wizyty przyjęto ok. {2} min (szacunek)",
             "runs {0}–{1}; visit time assumed about {2} min (estimate)",
             "триває {0}–{1}; час відвідування прийнято приблизно {2} хв (орієнтовно)"),
-    WARN_OPENING_HOURS("godziny otwarcia wg źródła: {0}–{1}; czas wizyty przyjęto ok. {2} min (szacunek)",
-            "opening hours according to the source: {0}–{1}; visit time assumed about {2} min (estimate)",
-            "години роботи за даними джерела: {0}–{1}; час відвідування прийнято приблизно {2} хв (орієнтовно)"),
-    WARN_OPENING_DAYS_UNKNOWN("godziny wg źródła – sprawdź, czy tego dnia otwarte",
-            "hours according to the source – check whether it is open that day",
-            "години за даними джерела – перевір, чи відчинено цього дня"),
     NEED_FAMILY("dla dzieci/rodzin", "for children/families", "для дітей/родин"),
     NEED_STROLLER("bez schodów (wózek dziecięcy)", "step-free (pushchair)", "без сходів (дитячий візок)"),
     NEED_SLOW_WALK("wolniejsze tempo", "slower pace", "повільніший темп"),
@@ -470,8 +446,7 @@ enum AgentText {
 
     /** Słowa, które planner wstawia do swoich zdań (etykiety potrzeb, nazwy języków, "duże"/"średnie"). */
     private static final List<AgentText> WORDS = List.of(
-            ACC_WHEELCHAIR, ACC_STEP_FREE, ACC_INDUCTION_LOOP, ACC_TOILET, ACC_SIGN_LANGUAGE, NEED_FAMILY, NEED_STROLLER,
-            NEED_SLOW_WALK,
+            ACC_WHEELCHAIR, ACC_STEP_FREE, ACC_INDUCTION_LOOP, ACC_TOILET, NEED_FAMILY, NEED_STROLLER, NEED_SLOW_WALK,
             LANG_PL, LANG_EN, LANG_UK, LANG_DE, LANG_RU, RISK_HIGH, RISK_MEDIUM);
 
     /** Wzorce z polskich szablonów: części stałe dosłownie, {n} -> grupa. Leniwie, raz na klucz. */

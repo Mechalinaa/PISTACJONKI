@@ -24,7 +24,7 @@ Planer odpowiada na pytanie „mam trochę czasu – co mogę dziś zrobić w Gd
 
 - **Tylko prawdziwe dane.** Każde wydarzenie w planie pochodzi z bazy i ma `url` (link do źródła). Planer nie wymyśla wydarzeń, cen, godzin, udogodnień ani lokali (przerwa na posiłek to tylko czas, bez wskazania miejsca).
 - **`null` = źródło nie podaje.** Pokazujemy „brak danych”, nigdy „nie” ani „0 zł”. Braki danych **obniżają ocenę i dodają ostrzeżenie** (`warnings`); wydarzenie odpada tylko wtedy, gdy dane **wprost** kłócą się z wymaganiem (np. `accessibility.wheelchair: false` przy `needs: ["wheelchair"]`).
-- **Szacunki są oznaczone.** Dojazd (`travel`, zawsze `estimated: true`), koniec wydarzenia, którego źródło nie podaje (`endEstimated: true`), i czas wizyty na wystawie trwającej cały dzień albo w godzinach otwarcia (`flexible: true`, w `warnings` „czas wizyty przyjęto ok. 75 min (szacunek)”) to szacunki. Pole `note` w odpowiedzi o tym przypomina.
+- **Szacunki są oznaczone.** Dojazd (`travel`, zawsze `estimated: true`), koniec wydarzenia, którego źródło nie podaje (`endEstimated: true`), i czas wizyty na wystawie trwającej cały dzień (`flexible: true`) to szacunki. Pole `note` w odpowiedzi o tym przypomina.
 - **Bezstanowo.** Nic nie zapisujemy. Odpowiedź zawiera znormalizowane żądanie (`request`); zmiana planu = wysłanie go ponownie ze zmianą (albo `POST /api/plans/adjust` z poleceniem).
 - **Bez logowania.** Oba endpointy są publiczne. Daty w strefie `Europe/Warsaw` z offsetem (`2026-12-01T14:00:00+01:00`).
 
@@ -41,7 +41,7 @@ Body JSON; **każde pole jest opcjonalne** (puste body `{}` albo brak body = pla
 | `to` | ISO 8601 | 22:00 dnia `from` (gdy `from` ≥ 22:00 – północ) | Koniec okna. Okno najwyżej 24 h. |
 | `budget` | liczba (zł) | bez limitu | **Suma** `price.min` wydarzeń ≤ budżet. `0` = tylko potwierdzone darmowe (`price.isFree: true`). Przy budżecie wydarzenia z nieznaną ceną odpadają (`unknownPrice`). |
 | `interests` | string[] | `[]` | Słowa po polsku: kategorie i synonimy jak w `search_events` (`muzyka`, `koncert`, `kino`, `joga`, `spektakl`…) albo dowolne słowa porównywane z tytułem i tagami (`ceramika`, `jazz`). Nieznane słowo nie jest błędem. |
-| `needs` | string[] | `[]` | `wheelchair`, `stepFree`, `inductionLoop`, `family`, `stroller`, `slowWalk`, `toilet`, `signLanguage` (polski język migowy). Rozumie też proste aliasy: `laska` → `slowWalk`, `wózek dziecięcy` → `stroller`, `dzieci` → `family`, `toaleta` → `toilet`, `pjm` / `język migowy` → `signLanguage`. |
+| `needs` | string[] | `[]` | `wheelchair`, `stepFree`, `inductionLoop`, `family`, `stroller`, `slowWalk`, `toilet`. Rozumie też proste aliasy: `laska` → `slowWalk`, `wózek dziecięcy` → `stroller`, `dzieci` → `family`, `toaleta` → `toilet`. |
 | `maxDistanceKm` | liczba | 10 (gdy jest `start`) | Maks. odległość w linii prostej od startu. |
 | `excludeEventIds` | string[] | `[]` | Wydarzenia, których nie chcemy („bez tego”). |
 | `lang` | string[] | `[]` | Preferowane języki (`uk`, `en`, `pl`) – **podnoszą ocenę, nie wykluczają**. Źródła rzadko podają język (`languages: []`) – wtedy ostrzeżenie „język wydarzenia: brak danych”. |
@@ -85,10 +85,9 @@ Przykład (pani Krystyna, Orunia, chodzi o lasce, do 20 zł):
 |---|---|
 | `start`, `end` | Czas pobytu w planie. Dla zwykłego wydarzenia = godziny ze źródła (z szacowanym końcem, gdy `endEstimated`). |
 | `eventId`, `title`, `category` | Z bazy. Szczegóły: `GET /api/events/{eventId}`. |
-| `eventStart`, `eventEnd` | Godziny wydarzenia **ze źródła**; `eventEnd: null` = źródło nie podaje końca. Przy `openingHours` – godziny otwarcia w dniu planu. |
+| `eventStart`, `eventEnd` | Godziny wydarzenia **ze źródła**; `eventEnd: null` = źródło nie podaje końca. |
 | `endEstimated` | `true` = koniec przyjęty z tabeli długości ([§4](#4-jak-układamy-plan)) – pokaż „ok.”. |
-| `flexible` | `true` = wydarzenie trwa dłużej (np. wystawa 10–18) albo to wystawa z godzinami otwarcia; `start`/`end` to proponowana wizyta 60–75 min (szacunek). |
-| `openingHours` | **Pole addytywne.** Godziny otwarcia wystawy ze źródła `{from, to, days, text}` ([EVENTS_API.md](EVENTS_API.md#1-najważniejsze-zasady)), gdy wizyta jest w nich ułożona; wtedy `eventStart`/`eventEnd` = godziny otwarcia **tego dnia**. `null` = zwykłe wydarzenie. |
+| `flexible` | `true` = wydarzenie trwa dłużej (np. wystawa 10–18); `start`/`end` to proponowana wizyta 60–75 min. |
 | `venue` | `{name, address, district, lat, lng}` jak w źródle. |
 | `price` | `{text, min, max, isFree, raw}`; `text`: `bezpłatne` / `30 zł` / `20–30 zł` / `do 45 zł` / `płatne, brak danych o cenie` / `brak danych o cenie`. |
 | `indoor`, `registrationRequired` | Jak w źródle (`null` = brak danych). |
@@ -177,43 +176,30 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 | Powód | Kiedy |
 |---|---|
 | `excluded` | id jest w `excludeEventIds` |
-| `unknownTime` | `timeKnown: false` bez `openingHours` – źródło podaje tylko datę; takie wydarzenie **nigdy** nie trafia do harmonogramu |
+| `unknownTime` | `timeKnown: false` – źródło podaje tylko datę; takie wydarzenie **nigdy** nie trafia do harmonogramu |
 | `online` | `isOnline: true` |
 | `noCoordinates` | brak `venue.lat/lng` – nie da się policzyć dojazdu |
-| `outsideWindow` | zaczyna się przed `from` albo kończy (także szacunkowo) po `to`; nie dotyczy elastycznych. Wystawa z `openingHours`: nieczynna w dniu planu (poza okresem wystawy albo dzień tygodnia spoza `days`) albo w oknie zostaje < 30 min jej godzin otwarcia |
+| `outsideWindow` | zaczyna się przed `from` albo kończy (także szacunkowo) po `to`; nie dotyczy elastycznych |
 | `tooFar` | dalej niż `maxDistanceKm` od startu (linia prosta) |
 | `overBudget` | cena ponad budżet (przy `budget: 0` – wszystko, co nie jest potwierdzone jako darmowe, a jest płatne) |
 | `unknownPrice` | podano budżet, a źródło nie podaje ceny |
-| `needsNotMet` | potwierdzone `false` dla potrzeby (np. `wheelchair: false`, `stepFree: false` przy wózku dziecięcym, `signLanguage: false` przy `signLanguage`, `familyFriendly: false` lub wiek min. ≥ 13 przy `family`) |
+| `needsNotMet` | potwierdzone `false` dla potrzeby (np. `wheelchair: false`, `stepFree: false` przy wózku dziecięcym, `familyFriendly: false` lub wiek min. ≥ 13 przy `family`) |
 | `notIndoor` | przy „pod dachem”: patrz [§5](#5-pogoda-i-plan-b) |
 
 **Długość wydarzenia bez `end`** (zawsze `endEstimated: true`): film, muzyka, teatr, taniec – 120 min; spotkanie, warsztaty, nauka, literatura, spacer, inne – 90 min; sport, wystawa – 60 min.
 
 **Elastyczne sloty:** wydarzenie ze znanym końcem, które trwa ≥ 4 h albo obejmuje całe okno (wystawa 10–18), to wizyta 75 min (wystawa) lub 60 min, wstawiana w dowolną lukę (`flexible: true`).
 
-**Wystawy z godzinami otwarcia (`openingHours`, EVENT_SCHEMA v4):** wystawa ma `timeKnown: false` (start/end = cały okres), ale gdy źródło podaje godziny otwarcia, planner układa **wizytę o elastycznej porze** w oknie `from`–`to` tego dnia (część wspólna z oknem planu). Warunki: dzień planu mieści się w okresie wystawy i – gdy źródło podaje `days` – jest na tej liście (`mon`…`sun`). Wizyta trwa 75 min (wystawa) albo 60 min – **szacunek**, w `warnings`: „godziny otwarcia wg źródła: 10:00–17:00; czas wizyty przyjęto ok. 75 min (szacunek)”. Przy `days: null` dodatkowo „godziny wg źródła – sprawdź, czy tego dnia otwarte”. Element ma `flexible: true`, `openingHours` ze źródła, a `eventStart`/`eventEnd` = godziny otwarcia tego dnia. Ocena jak dla slotu elastycznego (−1).
-
 **Harmonogram:**
 - bez nakładania się: koniec poprzedniego + dojazd + **bufor 10 min** (15 min przy `wheelchair`, `stroller`, `slowWalk`) ≤ start następnego; ten sam bufor przed pierwszym wydarzeniem, gdy jest start;
-- najwyżej `maxEvents` (domyślnie 4, max 5) wydarzeń, **jedno wystąpienie serii** (`seriesId`) i jedno wydarzenie o tym samym tytule (np. ten sam film w dwóch kinach, ta sama wystawa z dwóch ogłoszeń);
+- najwyżej `maxEvents` (domyślnie 4, max 5) wydarzeń i **jedno wystąpienie serii** (`seriesId`);
 - suma `price.min` ≤ `budget`;
 - **przerwy:** luka ≥ 45 min to element `break`. Gdy plan przechodzi przez porę obiadu (wydarzenie kończy się przed 14:30, a następne zaczyna po 13:00), między nimi musi być przerwa ≥ 45 min. Blok bez przerwy ≥ 45 min trwa najwyżej ok. 3–4 h (od początku pierwszego wydarzenia bloku, limit 240 min);
-- wybór: maksymalna suma punktów wydarzeń minus koszt dojazdu (przeszukiwanie wiązkowe po slotach czasu). **Deterministycznie** – remisy rozstrzyga wcześniejszy start, potem mniejsze id;
-- **wyraźna preferencja wygrywa:** gdy podano `lang` albo `audience` i choć jedno pasujące wydarzenie (w języku z `lang` / z grupą z `audience`) mieści się w oknie, wybieramy najlepszy plan, który je zawiera – jedno trafione wydarzenie nie przegrywa już z dwoma przeciętnymi;
-- **wydarzenia dla innej grupy** (kary −6 z tabeli niżej) trafiają do planu i zamienników tylko wtedy, gdy bez nich plan byłby pusty.
+- wybór: maksymalna suma punktów wydarzeń minus koszt dojazdu (przeszukiwanie wiązkowe po slotach czasu). **Deterministycznie** – remisy rozstrzyga wcześniejszy start, potem mniejsze id.
 
 **Dojazd (szacunek, `TravelEstimator`):** droga = odległość w linii prostej × 1,3. Do 1,2 km drogi – pieszo 4,5 km/h (3 km/h przy `slowWalk`, `wheelchair`, `stroller`, `family`). Dalej – komunikacją: 18 km/h + 8 min na dojście i czekanie. Ten sam punkt (< 50 m) – bez odcinka.
 
-**Ocena (punkty)** – im więcej, tym chętniej planujemy: dopasowanie do `interests` (kategoria +6, słowo w tytule/tagach +3, a przy trafionej kategorii słowo już tylko +1; brak dopasowania przy podanych zainteresowaniach −2, chyba że pasuje język), darmowe +3, tanie względem budżetu do +2, nieznana cena −1, odległość −0,5/km (−0,8/km przy wolnym tempie), potrzeba potwierdzona +2 / brak danych −1, `audience` +5, język z `lang` +6 / brak danych −1 / inny −3, przy deszczu: pod dachem +3 / brak danych −1 / plener −5, szacowany koniec −0,5, slot elastyczny −1. Każde wydarzenie w planie dostaje +5 (dalekie wydarzenie jest lepsze niż pusty plan), a gdy osoba o coś prosiła (`interests`, `audience`, `lang`, `family`), wydarzenie, które nie pasuje do niczego z tego, tylko +2, każda minuta dojazdu −0,08 (przy `slowWalk`, `wheelchair`, `stroller`, `family`: −0,15 i dodatkowo −1,5 za każdy odcinek komunikacją – mniej przesiadek).
-
-**Kary za niedopasowanie do osoby** (zawsze z ostrzeżeniem w `warnings`, nigdy wykluczenie – gdy nie ma nic innego, wydarzenie zostaje):
-
-| Kara | Kiedy | Nie dotyczy |
-|---|---|---|
-| −6 „dla dzieci/młodzieży” | wydarzenie **skierowane** do młodych: `audience.groups` tylko z `dzieci`/`mlodziez`/`rodziny` **i** jeden ze śladów: grupa `mlodziez` lub `rodziny`, tag `audience:<grupa>:text` (fraza w opisie), tag `wiek:X-Y` z Y < 18, `audience.ageMin` podany przez źródło, `sourceCategory` „dla dzieci/młodzieży”. Samo `dzieci` bez śladów (np. ikona Trojmiasto.pl przy wystawie muzealnej) = „można z dziećmi” – bez kary | plan z `family`/`stroller` albo `audience` dzieci/rodziny/mlodziez (tam takie wydarzenia mają premię) |
-| −6 „dla osób g/Głuchych” | `audience.groups` = `[gluchi]` (np. oprowadzanie w PJM). Wydarzenie z tłumaczeniem PJM, ale z innymi grupami odbiorców, nie jest karane | `needs` z `signLanguage` lub `inductionLoop`, `audience: gluchi` |
-| −6 „dla dorosłych” | plan z dziećmi (`family`/`stroller`, `audience` dzieci/rodziny/mlodziez), a `audience.groups` bez `dzieci`/`mlodziez`/`rodziny` (np. `[dorosli]`) | `familyFriendly: true` |
-| −6 „mniej pasuje do planu dla seniorów” | tylko przy `audience: seniorzy`: `ageMin` 16–49 („18+”), start od 21:00 lub koniec po 23:00 (także szacowany), impreza taneczna (`taniec`) od 19:00. Jedna kara niezależnie od liczby powodów | wydarzenia z grupą `seniorzy` / `seniorFriendly: true` |
+**Ocena (punkty)** – im więcej, tym chętniej planujemy: dopasowanie do `interests` (kategoria +6, słowo w tytule/tagach +3, a przy trafionej kategorii słowo już tylko +1; brak dopasowania przy podanych zainteresowaniach −2, chyba że pasuje język), darmowe +3, tanie względem budżetu do +2, nieznana cena −1, odległość −0,5/km (−0,8/km przy wolnym tempie), potrzeba potwierdzona +2 / brak danych −1, `audience` +3, język z `lang` +6 / brak danych −1 / inny −3, wydarzenie wg źródła tylko dla dzieci/młodzieży/rodzin (`audience.groups`), gdy plan nie jest dla rodziny (brak `family`/`stroller` i `audience` dzieci/rodziny/mlodziez) −6 i ostrzeżenie, przy deszczu: pod dachem +3 / brak danych −1 / plener −5, szacowany koniec −0,5, slot elastyczny −1. Każde wydarzenie w planie dostaje +5 (dalekie wydarzenie jest lepsze niż pusty plan), każda minuta dojazdu −0,08.
 
 ---
 
@@ -227,12 +213,11 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 - główny plan woli wydarzenia pod dachem (punkty wyżej), a plenerowe mają ostrzeżenie „na zewnątrz (wg źródła), a prognoza zapowiada opady”;
 - `planB.rainVariant` = pełny plan tylko z `indoor: true` (`indoorConfirmed: true`). Gdy takich nie ma – plan z wydarzeń **niepotwierdzonych jako plenerowe** (`indoor: null`), `indoorConfirmed: false` i ostrzeżenie „brak danych, czy pod dachem” przy każdym;
 - `rainVariant: null`, gdy plan już jest w całości pod dachem;
-- zamienniki pomijają wydarzenia potwierdzone jako plenerowe;
-- wystawy z `openingHours` i `indoor: true` są dobrymi zamiennikami i składnikami wariantu na deszcz: wizytę da się przesunąć w dowolne miejsce ich godzin otwarcia.
+- zamienniki pomijają wydarzenia potwierdzone jako plenerowe.
 
 **`indoorOnly: true`** (polecenie „pod dachem”) działa tak samo: najpierw tylko `indoor: true`; gdy nic się nie mieści – wydarzenia nie oznaczone jako plenerowe, a `message` mówi to wprost.
 
-**`planB.replacements`:** dla każdego wydarzenia 1–2 zamienniki, które zaczynają się najwyżej 2 h przed/po nim i mieszczą się w tym samym miejscu planu (z dojazdami, buforem i budżetem); najpierw `indoor: true`, potem wyższa ocena. **Nie jest zamiennikiem:** wydarzenie już obecne w planie, inne wystąpienie tej samej serii (`seriesId`) ani to samo wydarzenie z innego źródła lub w innym miejscu (podobny tytuł: ≥ 80% słów krótszego tytułu w dłuższym, jednowyrazowy – identyczny). Dwa zamienniki jednego wydarzenia to zawsze dwa różne wydarzenia. Ta sama reguła obowiązuje w samym planie: jedno wydarzenie (np. ten sam film w dwóch kinach) najwyżej raz.
+**`planB.replacements`:** dla każdego wydarzenia 1–2 zamienniki, które zaczynają się najwyżej 2 h przed/po nim i mieszczą się w tym samym miejscu planu (z dojazdami, buforem i budżetem); najpierw `indoor: true`, potem wyższa ocena. Inne wystąpienie tej samej serii nie jest zamiennikiem.
 
 ---
 
@@ -322,7 +307,7 @@ Opcjonalne pola `profileIds` / `groupId` mają **to samo znaczenie co w `POST /a
 
 | Pole | Reguła |
 |---|---|
-| `needs` | **Suma**: potrzeby z żądania ∪ potrzeby z profilu. Mapowanie etykiet: `need.wheelchair` → `wheelchair`, `need.step_free` → `stepFree`, `need.induction_loop` → `inductionLoop`, `need.accessible_toilet` → `toilet`, `need.stroller` → `stroller`, `need.sign_language` → `signLanguage`. Pozostałe (winda, dieta, cisza, prosty język) nie mają odpowiednika w planerze – pomijamy. Potrzeby są w profilu tylko po zgodzie na dane o zdrowiu. |
+| `needs` | **Suma**: potrzeby z żądania ∪ potrzeby z profilu. Mapowanie etykiet: `need.wheelchair` → `wheelchair`, `need.step_free` → `stepFree`, `need.induction_loop` → `inductionLoop`, `need.accessible_toilet` → `toilet`, `need.stroller` → `stroller`. Pozostałe (winda, PJM, dieta, cisza, prosty język) nie mają odpowiednika w planerze – pomijamy. Potrzeby są w profilu tylko po zgodzie na dane o zdrowiu. |
 | `interests` | Tylko gdy żądanie ich nie ma: słowa z `eventMapping` etykiet (`category`, `tags`, także w `anyOf`) – najpierw zainteresowania wspólne, potem pozostałe. |
 | `lang` | Tylko gdy pusty: wspólne języki osób (gdy są). |
 | `audience` | Tylko gdy pusty i w składzie jest dziecko (podopieczny z `relation: CHILD` albo znany wiek < 13) → `dzieci` (planner łapie też rodzinne). `family` w `needs` **nie** jest dodawane – żadna etykieta profilu tego nie mówi. |

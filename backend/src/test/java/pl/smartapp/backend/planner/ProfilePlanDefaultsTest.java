@@ -50,13 +50,6 @@ class ProfilePlanDefaultsTest {
     }
 
     @Test
-    void signLanguageLabelMapsToPlannerNeed() {
-        CombinedProfileDto profile = profile(List.of(ANIA), List.of(need("need.sign_language", true)), null, null, null);
-
-        assertThat(ProfilePlanDefaults.apply(PlanRequest.empty(), profile).request().needs()).containsExactly("signLanguage");
-    }
-
-    @Test
     void profileInterestsOnlyWhenRequestHasNone_commonFirst() {
         Interests interests = new Interests(List.of("interest.teatr"), List.of(
                 interest("interest.muzyka", 2, Map.of("category", List.of("muzyka"))),

@@ -222,7 +222,7 @@ Układa **plan dnia** z prawdziwych wydarzeń: godziny, dojazd (szacunek), przer
 | `toHour` | string | Do której godziny (`24` = północ). Domyślnie 22. | `19` |
 | `budget` | number | Ile łącznie może wydać, w zł. `0` = tylko bezpłatne. Pomiń, gdy rozmówca nie mówił o pieniądzach. | `20` |
 | `interests` | string | Co lubi, słowa po przecinku: kategorie (`muzyka`, `teatr`, `film`, `spacer`, `spotkanie`…), synonimy (`koncert`, `kino`, `joga`) albo dowolne słowa (`ceramika`). | `spacer,spotkanie` |
-| `needs` | string | Potrzeby po przecinku: `wheelchair` (wózek inwalidzki), `stepFree` (bez schodów), `inductionLoop` (pętla indukcyjna), `family` (małe dzieci), `stroller` (wózek dziecięcy), `slowWalk` (laska, wolne tempo), `toilet` (dostępna toaleta), `signLanguage` (polski język migowy). | `slowWalk` |
+| `needs` | string | Potrzeby po przecinku: `wheelchair` (wózek inwalidzki), `stepFree` (bez schodów), `inductionLoop` (pętla indukcyjna), `family` (małe dzieci), `stroller` (wózek dziecięcy), `slowWalk` (laska, wolne tempo), `toilet` (dostępna toaleta). | `slowWalk` |
 | `audience` | string | Grupa: `dzieci`, `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi`. | `seniorzy` |
 | `lang` | string | Preferowany język WYDARZEŃ, kody po przecinku: `uk`, `en`, `pl`. Podnosi ocenę pasujących, nie wyklucza innych. Podawaj tylko, gdy rozmówca chce wydarzeń w swoim języku (nie ustawia się sam z `replyLang`). | `uk,en` |
 | `replyLang` | string | Język rozmowy: `pl`, `en`, `uk`. Nasze teksty (`spoken`, `items`, `planB`, `weather`, `adjustments`, `note`) przyjdą w tym języku; tytuły i miejsca w oryginale. Nie zmienia doboru wydarzeń. Wraca w `nextParams`. | `uk` |
@@ -293,7 +293,7 @@ Znaczenie pól:
           "toHour":          { "type": "string",  "description": "Do której godziny, np. 19; 24 = północ. Domyślnie 22." },
           "budget":          { "type": "number",  "description": "Łączny budżet w zł; 0 = tylko bezpłatne. Pomiń, jeśli rozmówca nie mówił o pieniądzach." },
           "interests":       { "type": "string",  "description": "Co lubi, po przecinku: muzyka, teatr, film, wystawa, warsztaty, sport, spacer, spotkanie, nauka, taniec, literatura (też koncert, kino, joga) albo dowolne słowa." },
-          "needs":           { "type": "string",  "description": "Potrzeby po przecinku: wheelchair, stepFree, inductionLoop, family, stroller, slowWalk, toilet, signLanguage." },
+          "needs":           { "type": "string",  "description": "Potrzeby po przecinku: wheelchair, stepFree, inductionLoop, family, stroller, slowWalk, toilet." },
           "audience":        { "type": "string",  "description": "Grupa: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi." },
           "lang":            { "type": "string",  "description": "Preferowany język SAMYCH WYDARZEŃ, kody po przecinku: uk, en, pl. Tylko gdy rozmówca chce wydarzeń w swoim języku. To nie jest język rozmowy (do tego replyLang)." },
           "replyLang":       { "type": "string",  "description": "Język rozmowy: pl, en albo uk. Teksty odpowiedzi przyjdą w tym języku; tytuły i miejsca zostają w oryginale. Przepisuj z nextParams.", "enum": ["pl", "en", "uk"] },

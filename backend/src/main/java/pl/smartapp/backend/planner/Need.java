@@ -32,10 +32,7 @@ public enum Need {
     SLOW_WALK("slowWalk", "wolniejsze tempo", null, true, true,
             "laska", "o lasce", "cane", "wolno", "wolne tempo"),
     TOILET("toilet", "toaleta dostępna", AccessibilityDto::accessibleToilet, false, false,
-            "toaleta", "wc", "accessible toilet"),
-    /** Polski język migowy: accessibility.signLanguage, a bez niego grupa "gluchi" (EventScorer.needValue). */
-    SIGN_LANGUAGE("signLanguage", "tłumaczenie PJM", AccessibilityDto::signLanguage, false, false,
-            "pjm", "jezyk migowy", "polski jezyk migowy", "sign language", "migowy");
+            "toaleta", "wc", "accessible toilet");
 
     private final String code;
     private final String label;

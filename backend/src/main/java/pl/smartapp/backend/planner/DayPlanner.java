@@ -22,14 +22,13 @@ import pl.smartapp.backend.weather.WeatherInfo;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,10 +43,6 @@ import java.util.stream.Collectors;
  *     najwyżej maxEvents wydarzeń, jedno wystąpienie serii (seriesId), suma cen w budżecie,
  *     najwyżej ok. 3-4 h bez przerwy >= 45 min i przerwa >= 45 min, gdy plan przechodzi przez porę obiadu (13:00-14:30).
  *  4. Wygrywa plan z największą sumą punktów minus koszt dojazdu; remis - wcześniejszy start, potem mniejsze id.
- *     Gdy osoba podała język (lang) albo grupę (audience) i choć jedno pasujące wydarzenie mieści się w oknie,
- *     wygrywa najlepszy plan, który ma takie wydarzenie (bez tego dwa przeciętne wydarzenia biły jedno trafione).
- *  5. Wydarzenia skierowane wg źródła do innej grupy (Candidate.mismatch) biorą udział tylko wtedy, gdy bez nich
- *     plan byłby pusty - także w zamiennikach.
  */
 public final class DayPlanner {
 
@@ -55,21 +50,10 @@ public final class DayPlanner {
     static final int FLEXIBLE_STEP_MIN = 30;
     static final double TRAVEL_PENALTY_PER_MIN = 0.08;
     /**
-     * Wolniejsze tempo (laska, wózek, małe dzieci): każda minuta drogi kosztuje prawie dwa razy więcej, a każdy odcinek
-     * komunikacją (dojście do przystanku, czekanie, wsiadanie) ma stały koszt - plan woli bliższe punkty i mniej przesiadek.
-     */
-    static final double TRAVEL_PENALTY_PER_MIN_SLOW = 0.15;
-    static final double TRANSIT_LEG_SLOW = 1.5;
-    /**
      * Stały plus za każde wydarzenie w planie: dalekie, słabo dopasowane wydarzenie i tak jest lepsze niż pusty plan
      * (bez tego np. 9 km dojazdu "zjadało" całą ocenę i wygrywał plan bez niczego).
      */
     static final double EVENT_BONUS = 5;
-    /**
-     * Premia za wydarzenie, które nie pasuje do niczego, o co osoba prosiła (zainteresowania, grupa, język, dzieci).
-     * Nadal dodatnia - wypełniacz jest lepszy niż pusty plan - ale nie przeważa nad wydarzeniem trafionym.
-     */
-    static final double EVENT_BONUS_UNMATCHED = 2;
     static final int BREAK_MIN = 45;
     /**
      * "Ok. 3 h bez przerwy": blok od początku pierwszego wydarzenia (bez dojazdu z domu) do końca ostatniego,
@@ -91,7 +75,7 @@ public final class DayPlanner {
 
     /** Częściowy plan: lista jednokierunkowa od ostatniego slotu (count <= 5, więc przechodzenie po niej jest tanie). */
     private record State(State prev, Slot slot, Travel travelIn, double score, int count, BigDecimal cost,
-                         ZonedDateTime busyStart, boolean crossedLunch, boolean lunchOk, int keys, String key) {
+                         ZonedDateTime busyStart, boolean crossedLunch, boolean lunchOk, String key) {
 
         boolean valid() {
             return !crossedLunch || lunchOk;
@@ -113,14 +97,9 @@ public final class DayPlanner {
     private static final Comparator<State> BEST_FIRST = Comparator.comparingDouble(State::rank).reversed()
             .thenComparing(State::key);
 
-    /**
-     * Wynik jednego przebiegu układania (dla danego trybu "pod dachem").
-     *
-     * @param candidates wszystkie wydarzenia, które przeszły odrzucenia (do stats)
-     * @param pool       te, z których układaliśmy plan i szukamy zamienników (bez "mismatch", chyba że inaczej pusto)
-     */
+    /** Wynik jednego przebiegu układania (dla danego trybu "pod dachem"). */
     private record Schedule(List<State> chosen, List<Evaluation> evaluations, List<Candidate> candidates,
-                            List<Candidate> pool, Map<String, List<Slot>> slotsByEvent) {
+                            Map<String, List<Slot>> slotsByEvent) {
     }
 
     public DayPlan plan(List<EventDto> events, PlanParams params, WeatherInfo weather) {
@@ -158,18 +137,9 @@ public final class DayPlanner {
         List<Evaluation> evaluations = events.stream().map(scorer::evaluate).toList();
         List<Candidate> candidates = evaluations.stream()
                 .filter(Candidate.class::isInstance).map(Candidate.class::cast).toList();
-        List<Candidate> matching = candidates.stream().filter(c -> !c.mismatch()).toList();
-        Schedule result = search(evaluations, candidates, matching, params);
-        if (result.chosen().isEmpty() && matching.size() < candidates.size()) {
-            result = search(evaluations, candidates, candidates, params); // nic innego się nie mieści
-        }
-        return result;
-    }
 
-    private Schedule search(List<Evaluation> evaluations, List<Candidate> candidates, List<Candidate> pool,
-                            PlanParams params) {
         List<Slot> slots = new ArrayList<>();
-        for (Candidate candidate : pool) {
+        for (Candidate candidate : candidates) {
             slots.addAll(slotsOf(candidate));
         }
         slots.sort(Comparator.comparing((Slot s) -> s.start().toInstant())
@@ -178,10 +148,9 @@ public final class DayPlanner {
         Map<String, List<Slot>> slotsByEvent = slots.stream()
                 .collect(Collectors.groupingBy(s -> s.candidate().id(), LinkedHashMap::new, Collectors.toList()));
 
-        State empty = new State(null, null, null, 0, 0, BigDecimal.ZERO, null, false, false, 0, "");
+        State empty = new State(null, null, null, 0, 0, BigDecimal.ZERO, null, false, false, "");
         List<State> beam = new ArrayList<>(List.of(empty));
         State best = empty;
-        State bestWithKey = null; // najlepszy plan z wydarzeniem w języku z lang / dla grupy z audience
         for (Slot slot : slots) {
             List<State> added = new ArrayList<>();
             for (State state : beam) {
@@ -190,9 +159,6 @@ public final class DayPlanner {
                     added.add(next);
                     if (next.valid() && isBetter(next, best)) {
                         best = next;
-                    }
-                    if (next.valid() && next.keys() > 0 && (bestWithKey == null || isBetter(next, bestWithKey))) {
-                        bestWithKey = next;
                     }
                 }
             }
@@ -206,8 +172,7 @@ public final class DayPlanner {
                 beam = kept;
             }
         }
-        State chosen = bestWithKey != null ? bestWithKey : best;
-        return new Schedule(chosen.chain(), evaluations, candidates, pool, slotsByEvent);
+        return new Schedule(best.chain(), evaluations, candidates, slotsByEvent);
     }
 
     private static boolean isBetter(State candidate, State best) {
@@ -239,8 +204,8 @@ public final class DayPlanner {
             return null;
         }
         for (State s = state; s.slot() != null; s = s.prev()) {
-            if (s.slot().candidate().sameAs(c)) {
-                return null; // to samo wydarzenie (inny slot, inne źródło, inne kino) albo inne wystąpienie serii
+            if (s.slot().candidate().id().equals(c.id()) || s.slot().candidate().seriesKey().equals(c.seriesKey())) {
+                return null; // to samo wydarzenie (inny slot elastyczny) albo inne wystąpienie tej samej serii
             }
         }
         BigDecimal cost = state.cost().add(c.cost() == null ? BigDecimal.ZERO : c.cost());
@@ -276,23 +241,9 @@ public final class DayPlanner {
             }
         }
 
-        double score = state.score() + c.score() + (c.matched() ? EVENT_BONUS : EVENT_BONUS_UNMATCHED)
-                - travelCost(travel, params);
+        double score = state.score() + c.score() + EVENT_BONUS - TRAVEL_PENALTY_PER_MIN * travelMin;
         String key = state.key() + slot.start().toOffsetDateTime() + "|" + c.id() + ";";
-        return new State(state, slot, travel, score, state.count() + 1, cost, busyStart, crossedLunch, lunchOk,
-                state.keys() + (c.keyMatch() ? 1 : 0), key);
-    }
-
-    /** Koszt dojazdu w punktach (null = brak startu, bez kosztu). */
-    static double travelCost(Travel travel, PlanParams params) {
-        if (travel == null) {
-            return 0;
-        }
-        if (!params.slowWalking()) {
-            return TRAVEL_PENALTY_PER_MIN * travel.minutes();
-        }
-        return TRAVEL_PENALTY_PER_MIN_SLOW * travel.minutes()
-                + (travel.mode() == TravelEstimator.Mode.TRANSIT ? TRANSIT_LEG_SLOW : 0);
+        return new State(state, slot, travel, score, state.count() + 1, cost, busyStart, crossedLunch, lunchOk, key);
     }
 
     /** Dojazd z poprzedniego wydarzenia albo z punktu startu; null = brak startu (pierwsze wydarzenie). */
@@ -366,17 +317,12 @@ public final class DayPlanner {
                 p == null ? null : p.min(), p == null ? null : p.max(), p == null ? null : p.isFree(), p == null ? null : p.raw());
         VenueInfo venue = new VenueInfo(e.venue().name(), e.venue().address(), e.venue().district(),
                 e.venue().lat(), e.venue().lng());
-        // Wystawa z godzinami otwarcia: eventStart/eventEnd = godziny otwarcia tego dnia (ze źródła), a nie sztuczne
-        // 00:00 początku wystawy; pełne openingHours (z text i days) w osobnym polu.
-        ZoneId zone = slot.start().getZone();
-        OffsetDateTime eventStart = c.opening() != null ? c.opening().open().toOffsetDateTime()
-                : e.start().atZoneSameInstant(zone).toOffsetDateTime();
-        OffsetDateTime eventEnd = c.opening() != null ? c.opening().close().toOffsetDateTime()
-                : e.end() == null ? null : e.end().atZoneSameInstant(zone).toOffsetDateTime();
         return new EventItem(slot.start().toOffsetDateTime(), slot.end().toOffsetDateTime(), e.id(), e.title(),
-                e.category(), c.endEstimated(), c.flexible(), eventStart, eventEnd,
+                e.category(), c.endEstimated(), c.flexible(),
+                e.start().atZoneSameInstant(slot.start().getZone()).toOffsetDateTime(),
+                e.end() == null ? null : e.end().atZoneSameInstant(slot.start().getZone()).toOffsetDateTime(),
                 venue, price, e.indoor(), e.registrationRequired(), e.url(), e.bookingUrl(),
-                why(c), c.warnings(), c.opening() == null ? null : e.openingHours());
+                why(c), c.warnings());
     }
 
     static String why(Candidate c) {
@@ -392,19 +338,19 @@ public final class DayPlanner {
     private static List<Replacement> replacements(Schedule schedule, PlanParams params, boolean rain) {
         List<State> chosen = schedule.chosen();
         List<Replacement> result = new ArrayList<>();
-        List<Candidate> chosenCandidates = chosen.stream().map(s -> s.slot().candidate()).toList();
+        Set<String> chosenIds = chosen.stream().map(s -> s.slot().candidate().id()).collect(Collectors.toSet());
         BigDecimal total = chosen.isEmpty() ? BigDecimal.ZERO : chosen.getLast().cost();
 
         for (int k = 0; k < chosen.size(); k++) {
             Slot current = chosen.get(k).slot();
             Slot before = k > 0 ? chosen.get(k - 1).slot() : null;
             Slot after = k + 1 < chosen.size() ? chosen.get(k + 1).slot() : null;
+            Set<String> blockedSeries = chosen.stream().map(s -> s.slot().candidate().seriesKey()).collect(Collectors.toSet());
             BigDecimal othersCost = total.subtract(costOf(current.candidate()));
 
             List<Slot> options = new ArrayList<>();
-            for (Candidate candidate : schedule.pool()) {
-                // Nie zamiennik: wydarzenie z planu, inne wystąpienie jego serii, to samo wydarzenie z innego źródła.
-                if (chosenCandidates.stream().anyMatch(candidate::sameAs)
+            for (Candidate candidate : schedule.candidates()) {
+                if (chosenIds.contains(candidate.id()) || blockedSeries.contains(candidate.seriesKey())
                         || (rain && Boolean.FALSE.equals(candidate.event().indoor()))) {
                     continue;
                 }
@@ -421,14 +367,7 @@ public final class DayPlanner {
                     .thenComparing(Comparator.comparingDouble((Slot s) -> s.candidate().score()).reversed())
                     .thenComparing(s -> s.start().toInstant())
                     .thenComparing(s -> s.candidate().id()));
-            List<Slot> distinct = new ArrayList<>();
-            for (Slot option : options) { // dwa zamienniki to dwa różne wydarzenia, nie ta sama seria / ten sam tytuł
-                if (distinct.size() < MAX_ALTERNATIVES
-                        && distinct.stream().noneMatch(d -> d.candidate().sameAs(option.candidate()))) {
-                    distinct.add(option);
-                }
-            }
-            List<Alternative> alternatives = distinct.stream().map(DayPlanner::alternative).toList();
+            List<Alternative> alternatives = options.stream().limit(MAX_ALTERNATIVES).map(DayPlanner::alternative).toList();
             if (!alternatives.isEmpty()) {
                 result.add(new Replacement(current.candidate().id(), alternatives));
             }
