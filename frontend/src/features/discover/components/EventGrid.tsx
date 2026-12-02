@@ -9,10 +9,11 @@ type EventGridProps = {
     isSaved: (id: string) => boolean
     onToggleSave: (id: string) => void
     onOpenDetails: (event: Event) => void
+    planB?: boolean // zakładka Plan B (plakietka INDOOR, etykiety przycisku zapisu)
 }
 
 // Responsywna siatka kart wydarzeń
-function EventGrid({ events, matches, isGroup, isSaved, onToggleSave, onOpenDetails }: EventGridProps) {
+function EventGrid({ events, matches, isGroup, isSaved, onToggleSave, onOpenDetails, planB }: EventGridProps) {
     return (
         <div className="discover-grid">
             {events.map((event) => (
@@ -24,6 +25,7 @@ function EventGrid({ events, matches, isGroup, isSaved, onToggleSave, onOpenDeta
                     isSaved={isSaved(event.id)}
                     onToggleSave={onToggleSave}
                     onOpenDetails={onOpenDetails}
+                    planB={planB}
                 />
             ))}
         </div>

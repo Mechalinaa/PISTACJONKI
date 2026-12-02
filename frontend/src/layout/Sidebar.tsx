@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarDays, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
+import { CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
 
 import type { PageName } from '../routes'
 import './layout.css'
@@ -18,6 +18,7 @@ const navigation: { name: PageName; icon: typeof Compass; hint: string }[] = [
     { name: 'Odkrywaj', icon: Compass, hint: 'Wydarzenia dopasowane do Ciebie' },
     { name: 'Zaplanuj', icon: CalendarDays, hint: 'Plan dnia z agentem lub wyszukiwanie' },
     { name: 'Mój dzień', icon: CalendarCheck, hint: 'Wydarzenia, na które się wybierasz' },
+    { name: 'Plan B', icon: CloudRain, hint: 'Alternatywny plan pod dachem na wypadek deszczu' },
     { name: 'Preferencje', icon: SlidersHorizontal, hint: 'Twoje zainteresowania i filtry' },
     { name: 'Mapa', icon: Map, hint: 'Wydarzenia na mapie' },
     { name: 'Grupy', icon: Users, hint: 'Bliscy i wspólne wyjścia' },

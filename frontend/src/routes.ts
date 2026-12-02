@@ -7,6 +7,7 @@ export type PageName =
     // Menu główne po zalogowaniu (Sidebar)
     | 'Odkrywaj'
     | 'Zaplanuj'
+    | 'Plan B'
     | 'Preferencje'
     | 'Mapa'
     | 'Grupy'
@@ -32,6 +33,7 @@ const PATHS: Record<PageName, string> = {
     Odkrywaj: '/',
     Zaplanuj: '/zaplanuj',
     'Mój dzień': '/moj-dzien',
+    'Plan B': '/plan-b',
     Preferencje: '/preferencje',
     Mapa: '/mapa',
     Grupy: '/grupy',
@@ -55,6 +57,7 @@ const LEGACY_PATHS: Record<string, PageName> = {
 export const PROTECTED_PAGES: PageName[] = [
     'Zaplanuj',
     'Mój dzień',
+    'Plan B',
     'Preferencje',
     'Grupy',
     'Mój plan',

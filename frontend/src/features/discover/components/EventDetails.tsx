@@ -34,6 +34,7 @@ type EventDetailsProps = {
     isSaved: boolean
     onToggleSave: (id: string) => void
     onClose: () => void
+    planB?: boolean // zakładka Plan B: zapis do Planu B zamiast Planu dnia
 }
 
 const NO_DATA = 'brak danych'
@@ -64,7 +65,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 // Okno ze szczegółami wydarzenia
-function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose }: EventDetailsProps) {
+function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, planB = false }: EventDetailsProps) {
     // Zamknięcie klawiszem Escape
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
@@ -139,7 +140,7 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose }:
                             aria-pressed={isSaved}
                         >
                             {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-                            {isSaved ? 'Zapisane' : 'Zapisz'}
+                            {planB ? (isSaved ? 'W Planie B' : 'Dodaj do Planu B') : isSaved ? 'Zapisane' : 'Zapisz'}
                         </button>
 
                         <GoingButton eventId={event.id} />
