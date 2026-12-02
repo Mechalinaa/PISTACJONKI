@@ -1,9 +1,102 @@
-# PISTACJONKI
+# PISTACJONKI – GdańskSięDzieje
+
+Aplikacja z wydarzeniami w Gdańsku: odkrywanie i wyszukiwanie wydarzeń, plan dnia, „Mój dzień” i agent głosowy (ElevenLabs).
+
+- `backend/` – Spring Boot (Java 21) + PostgreSQL, port **8080**
+- `frontend/` – React + Vite, port **5173**
+- `data/` – wydarzenia ze scraperów (`events_*.json`), wczytywane do pustej bazy przy starcie backendu
+- `scrapers/` – skrypty pobierające wydarzenia (opcjonalne, dane są już w `data/`)
+- `docs/` – dokumentacja API i konfiguracji agenta
+
+## Uruchomienie krok po kroku
+
+### 1. Wymagania (jednorazowo)
+
+- **Java 21** (JDK) – `java -version`
+- **Node.js 20+** z npm – `node -v`
+- **Docker Desktop** (uruchomiony) – `docker version`
+
+Mavena nie trzeba instalować – backend ma wrapper `mvnw`.
+
+### 2. Konfiguracja backendu (jednorazowo)
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+```
+
+Uzupełnij w `backend/.env`:
+
+| Zmienna | Co wpisać |
+|---|---|
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | np. `smartapp` / `smartapp` / `smartapp` |
+| `DB_HOST`, `DB_PORT` | `localhost` i port bazy (np. `5432`; jeśli jest zajęty – inny, np. `5434`) |
+| `JWT_SECRET` | losowy tekst, min. 32 znaki (logowanie) |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` | tylko jeśli chcesz agenta głosowego |
+| `GOOGLE_CLIENT_ID` | tylko dla „Zaloguj przez Google” |
+
+`IMPORT_TOKEN` jest potrzebny tylko do importu ze scraperów. Plik `.env` nie trafia do repozytorium.
+
+### 3. Baza danych
+
+Z katalogu `backend/`:
+
+```powershell
+docker compose up -d
+```
+
+Uruchamia PostgreSQL w kontenerze `smartapp-postgres`. Dane zostają w wolumenie między uruchomieniami.
+
+### 4. Backend
+
+Z katalogu `backend/`:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+(macOS/Linux: `./mvnw spring-boot:run`). Domyślny profil to `dev`. Przy pierwszym starcie:
+
+- Flyway zakłada tabele (migracje w `backend/src/main/resources/db/migration`),
+- pusta tabela wydarzeń jest wypełniana plikami `data/events_*.json`.
+
+Backend działa, gdy `http://localhost:8080/api/events` zwraca listę wydarzeń w JSON.
+
+### 5. Frontend
+
+W nowym oknie, z katalogu `frontend/`:
+
+```powershell
+Copy-Item .env.example .env.local
+npm install
+npm run dev
+```
+
+W `frontend/.env.local` ustaw `VITE_API_URL=http://localhost:8080` (puste = frontend pokazuje tylko dane demo bez backendu). `VITE_GOOGLE_CLIENT_ID` – opcjonalnie, ten sam co `GOOGLE_CLIENT_ID` w backendzie.
+
+Otwórz **http://localhost:5173**. Załóż konto przyciskiem „Załóż konto”, żeby zobaczyć Preferencje, Zaplanuj, Mój dzień i Grupy.
+
+### 6. Agent głosowy (opcjonalnie)
+
+Bez tego kroku aplikacja działa, tylko rozmowa z agentem nie wyszuka wydarzeń. Agent działa na serwerach ElevenLabs, więc backend musi być dostępny publicznie – patrz [Tunel Cloudflare](#tunel-cloudflare-dla-agenta-elevenlabs-development) poniżej.
+
+### Testy
+
+```powershell
+cd backend; .\mvnw.cmd test       # testy backendu (wymagają działającego Dockera – Testcontainers)
+cd frontend; npm test             # testy frontendu (Vitest)
+cd frontend; npm run build        # sprawdzenie typów i build produkcyjny
+```
+
+### Najczęstsze problemy
+
+- **Port bazy zajęty** – zmień `DB_PORT` w `backend/.env`, zatrzymaj kontener (`docker compose down`) i uruchom ponownie.
+- **Backend nie łączy się z bazą** – sprawdź, czy Docker Desktop działa i `docker ps` pokazuje `smartapp-postgres`.
+- **Frontend pokazuje „wymaga serwera” / brak logowania** – brak `VITE_API_URL` w `frontend/.env.local`; po zmianie zrestartuj `npm run dev`.
 
 ## Tunel Cloudflare dla agenta ElevenLabs (development)
 
-Agent głosowy działa na serwerach ElevenLabs i pobiera wydarzenia narzędziem typu **Webhook** (`search_events` → `GET /api/events`).
-Serwery ElevenLabs nie widzą `localhost`, dlatego podczas developmentu wystawiamy lokalny backend przez darmowy tunel Cloudflare (bez konta).
+Agent głosowy działa na serwerach ElevenLabs i woła backend przez narzędzia typu **Webhook**. Serwery ElevenLabs nie widzą `localhost`, dlatego podczas developmentu wystawiamy lokalny backend przez darmowy tunel Cloudflare (bez konta).
 
 ### Instalacja (jednorazowo)
 
@@ -16,7 +109,7 @@ Po instalacji otwórz nowe okno PowerShella. W starym oknie polecenie `cloudflar
 
 ### Uruchomienie
 
-1. Uruchom bazę i backend (`backend/`: `docker compose up -d`, potem aplikacja na porcie 8080).
+1. Uruchom bazę i backend (kroki 3–4 powyżej).
 2. W osobnym oknie uruchom tunel i zostaw je otwarte:
 
    ```powershell
@@ -31,13 +124,20 @@ Po instalacji otwórz nowe okno PowerShella. W starym oknie polecenie `cloudflar
    ```
 
 4. Sprawdź w przeglądarce `https://<adres>/api/events` – powinna pojawić się lista wydarzeń w JSON.
-5. W panelu ElevenLabs: agent → *Tools* → narzędzie `search_events` (typ **Webhook**, nie Client), metoda GET, URL `https://<adres>/api/events`. Zapisz agenta.
-   Parametry zapytania i opis narzędzia: [`docs/EVENTS_API.md`](docs/EVENTS_API.md), §2 i §7.
+5. Ustaw adres w narzędziach agenta – dwoma skryptami z katalogu głównego repo (klucz i id agenta czytają z `backend/.env`, istniejące narzędzia są aktualizowane, a nie dublowane):
+
+   ```powershell
+   node docs/elevenlabs/create-day-plan-tools.mjs https://<adres> --attach
+   node docs/elevenlabs/update-agent-prompt.mjs https://<adres>
+   ```
+
+   Pierwszy tworzy/aktualizuje narzędzia planu dnia, „Mój dzień” i planu gościa; drugi przestawia `search_events` na nowy adres i uzupełnia prompt oraz zmienne dynamiczne. Szczegóły: [`docs/ELEVENLABS_AGENT.md`](docs/ELEVENLABS_AGENT.md) (§11) i [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
 
 ### Ważne
 
-- **Adres zmienia się przy każdym uruchomieniu tunelu** – po restarcie trzeba go podmienić w narzędziu agenta.
+- **Adres zmienia się przy każdym uruchomieniu tunelu** – po restarcie uruchom ponownie oba skrypty z kroku 5.
 - Tunel działa tylko, dopóki okno jest otwarte (zatrzymanie: `Ctrl+C`).
 - Tunel wystawia lokalny backend publicznie. Nie zostawiaj go włączonego, gdy go nie używasz.
+- Rozmowa bierze nowy prompt i narzędzia dopiero przy starcie – po zmianach zacznij nową rozmowę.
 - Błąd agenta `Client tool with name search_events is not defined on client` oznacza, że narzędzie ma typ **Client** – usuń je i dodaj ponownie jako **Webhook**.
-- Agent korzysta z tej samej bazy co lokalny backend (kontener `smartapp-postgres`). Na profilu `dev` są tam dane testowe `mock-*`.
+- Agent korzysta z tej samej bazy co lokalny backend (kontener `smartapp-postgres`).
