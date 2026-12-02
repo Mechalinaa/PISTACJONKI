@@ -133,15 +133,18 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose, p
                             </a>
                         )}
 
-                        <button
-                            type="button"
-                            className={`discover-outline-button ${isSaved ? 'active' : ''}`}
-                            onClick={() => onToggleSave(event.id)}
-                            aria-pressed={isSaved}
-                        >
-                            {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-                            {planB ? (isSaved ? 'W Planie B' : 'Dodaj do Planu B') : isSaved ? 'Zapisane' : 'Zapisz'}
-                        </button>
+                        {/* „Zapisz” usunięte ze szczegółów – zostaje „Wybieram się”. W Planie B przycisk dodaje do Planu B. */}
+                        {planB && (
+                            <button
+                                type="button"
+                                className={`discover-outline-button ${isSaved ? 'active' : ''}`}
+                                onClick={() => onToggleSave(event.id)}
+                                aria-pressed={isSaved}
+                            >
+                                {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                                {isSaved ? 'W Planie B' : 'Dodaj do Planu B'}
+                            </button>
+                        )}
 
                         <GoingButton eventId={event.id} />
                     </div>
