@@ -1,6 +1,7 @@
 package pl.smartapp.backend.planner;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,9 @@ import pl.smartapp.backend.events.dto.EventFilter;
 import pl.smartapp.backend.events.dto.EventSearchResultDto;
 import pl.smartapp.backend.planner.PlanRequest.StartPoint;
 import pl.smartapp.backend.planner.PlanRequestNormalizer.Normalized;
+import pl.smartapp.backend.labels.LabelLanguage;
+import pl.smartapp.backend.profiles.CombinedProfileService;
+import pl.smartapp.backend.profiles.dto.CombinedProfileRequest;
 import pl.smartapp.backend.weather.WeatherAssessor;
 import pl.smartapp.backend.weather.WeatherInfo;
 import pl.smartapp.backend.weather.WeatherProvider;
@@ -21,6 +25,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Plan dnia: jedyna część plannera, która zna Springa. Pobiera dane i woła czystą logikę:
@@ -30,6 +35,7 @@ import java.util.Map;
  *     i timeKnown; odrzuca je DayPlanner, żeby stats pokazały, ile i dlaczego odpadło,
  *  4. pogoda (WeatherProvider; awaria = plan bez pogody),
  *  5. DayPlanner + AdjustmentSuggester.
+ * Z profileIds/groupId (tylko zalogowany): najpierw scalenie z profilem połączonym (ProfilePlanDefaults).
  * Bezstanowo: nic nie zapisujemy; zmiana planu = ponowne wyliczenie ze zmienionym żądaniem.
  */
 @Slf4j
@@ -43,10 +49,19 @@ public class PlanService {
     private final WeatherProvider weatherProvider;
     private final PlanRequestNormalizer normalizer;
     private final AdjustCommandParser commands;
+    private final CombinedProfileService combinedProfiles;
     private final DayPlanner planner = new DayPlanner();
 
+    /** Planner bez profili (testy, użycie poza Springiem): żądanie z profileIds/groupId zakończy się błędem. */
     public PlanService(EventQueryService events, DistrictResolver districts, WeatherProvider weatherProvider, Clock clock,
-                @Value("${app.time-zone}") ZoneId zone) {
+                ZoneId zone) {
+        this(events, districts, weatherProvider, clock, zone, null);
+    }
+
+    @Autowired
+    public PlanService(EventQueryService events, DistrictResolver districts, WeatherProvider weatherProvider, Clock clock,
+                @Value("${app.time-zone}") ZoneId zone, CombinedProfileService combinedProfiles) {
+        this.combinedProfiles = combinedProfiles;
         this.events = events;
         this.districts = districts;
         this.weatherProvider = weatherProvider;
@@ -54,22 +69,33 @@ public class PlanService {
         this.commands = new AdjustCommandParser(zone);
     }
 
+    /** Plan anonimowy (np. agent głosowy). Żądanie z profileIds/groupId bez użytkownika = 401. */
     public PlanResponse plan(PlanRequest request) {
-        return compute(request == null ? PlanRequest.empty() : request).response();
+        return plan(request, null);
+    }
+
+    /** @param userId zalogowany użytkownik albo null (anonimowo) */
+    public PlanResponse plan(PlanRequest request, UUID userId) {
+        return compute(request == null ? PlanRequest.empty() : request, userId).response();
+    }
+
+    public PlanResponse adjust(PlanRequest request, String command) {
+        return adjust(request, command, null);
     }
 
     /** Zmiana planu poleceniem: liczymy obecny plan (kontekst: tytuły, odległości, ceny), zmieniamy żądanie, liczymy nowy. */
-    public PlanResponse adjust(PlanRequest request, String command) {
-        Computed current = compute(request == null ? PlanRequest.empty() : request);
+    public PlanResponse adjust(PlanRequest request, String command, UUID userId) {
+        Computed current = compute(request == null ? PlanRequest.empty() : request, userId);
         PlanRequest changed = translated(() -> commands.apply(current.normalized().request(), command, current.plan()));
-        return compute(changed).response();
+        return compute(changed, userId).response();
     }
 
     private record Computed(Normalized normalized, DayPlan plan, PlanResponse response) {
     }
 
-    private Computed compute(PlanRequest raw) {
-        PlanRequest request = withProfileDefaults(raw);
+    private Computed compute(PlanRequest raw, UUID userId) {
+        ProfilePlanDefaults.Result personalized = withProfileDefaults(raw, userId);
+        PlanRequest request = personalized.request();
         StartLocation start = resolveStart(request.start());
         Normalized normalized = translated(() -> normalizer.normalize(request, start));
         PlanParams params = normalized.params();
@@ -87,16 +113,30 @@ public class PlanService {
         }
         PlanResponse response = new PlanResponse(message, plan.items(), plan.planB(), plan.weather(),
                 plan.stats().withTruncated(found.size() >= FETCH_LIMIT), normalized.request(),
-                AdjustmentSuggester.suggest(params, plan), PlanResponse.NOTE);
+                AdjustmentSuggester.suggest(params, plan), PlanResponse.NOTE, personalized.personalizedFor());
         return new Computed(normalized, plan, response);
     }
 
     /**
-     * Miejsce na profil połączony (etap "później"): tu dołożyć needs i interests z profilu użytkownika/grupy,
-     * np. request.withNeeds(suma(request.needs(), profil.needs())). Na razie plan jest anonimowy - bez zmian.
+     * Plan dla profilu/grupy: profil połączony (te same zasady widoczności co POST /api/profiles/combined -
+     * cudzy profil = 404; potrzeby zdrowotne są w profilu tylko za zgodą) scalony z żądaniem.
+     * Bez profileIds/groupId - żądanie bez zmian, personalizedFor = null.
+     * Endpoint jest publiczny i ignoruje wygasły token, dlatego brak użytkownika sprawdzamy tutaj (401).
      */
-    private PlanRequest withProfileDefaults(PlanRequest request) {
-        return request;
+    private ProfilePlanDefaults.Result withProfileDefaults(PlanRequest request, UUID userId) {
+        if (!request.hasProfileSelection()) {
+            return new ProfilePlanDefaults.Result(request, null);
+        }
+        if (userId == null) {
+            throw ApiException.unauthorized("LOGIN_REQUIRED",
+                    "Plan dla profilu lub grupy wymaga zalogowania. Bez profileIds/groupId plan działa anonimowo.");
+        }
+        if (combinedProfiles == null) {
+            throw new IllegalStateException("PlanService bez CombinedProfileService nie obsługuje planów dla profilu");
+        }
+        var profile = combinedProfiles.combine(userId,
+                new CombinedProfileRequest(request.profileIds(), request.groupId()), LabelLanguage.fromParam(null));
+        return ProfilePlanDefaults.apply(request, profile);
     }
 
     private StartLocation resolveStart(StartPoint start) {

@@ -78,3 +78,24 @@ Jedno polecenie scrapuje wszystkie źródła i (z `--push`) importuje je do dzia
 - [ ] Test narzędzi w panelu: rozmowa „Jestem na Zaspie, co dziś za darmo?”. W *Conversations → Tool calls* widać `search_events` z `district=Zaspa`, `free=true`, a odpowiedź ma status 200.
 - [ ] Test „00:00”: pytanie o wydarzenie z `timeKnown: false` – agent mówi „brak danych o godzinie”.
 - [ ] Test z frontendu: przycisk mikrofonu → rozmowa startuje (signed URL), `showEventsOnMap` podświetla wydarzenia.
+
+## (d) Kontrola przed demo
+
+Jedna komenda, kilkanaście sekund: czy backend żyje i ma świeże dane. Skrypt tylko czyta (plany są bezstanowe, nic nie zapisuje). Wymaga `curl` i `jq` (`brew install jq` / `sudo apt install jq`). Działa na macOS i Linuksie.
+
+```bash
+scripts/smoke_test.sh                                   # http://localhost:8080
+scripts/smoke_test.sh https://<nazwa>.up.railway.app    # wdrożony backend (albo BASE_URL=...)
+FRONTEND_ORIGIN=https://<adres-frontendu> scripts/smoke_test.sh <url>   # + test CORS
+scripts/smoke_test.sh -v <url>                          # przy błędzie pokaż body odpowiedzi
+```
+
+Sprawdza po kolei: health, źródła danych (`gak`, `trojmiasto`, `wbp`: liczba wydarzeń, dziś/jutro, do kiedy sięgają, kiedy pobrane), wydarzenia na dziś bez `fallback`, dzielnice person, plany dla 4 person (Krystyna, Kuba, Nowakowie, Olena), `adjust` „bliżej”, webhooki agenta (`search_events`, `make_plan`), signed URL (**dokładnie jedno** wywołanie, bo jest limit na IP) i opcjonalnie CORS.
+
+| Znak | Znaczenie | Co zrobić |
+|---|---|---|
+| ✅ | działa | – |
+| ⚠️ | demo przejdzie, ale coś jest nie tak: dane źródła kończą się przed pojutrzem albo scraper nie chodził > 2 dni, pusty plan dla persony (powód z `stats` jest wypisany), 503 z signed URL (brak klucza ElevenLabs), 429 (wyczerpany limit), w bazie są inne źródła niż trzy prawdziwe (np. `mock`) | uruchomić scrapery i przeładować dane, uzupełnić sekrety, zmienić personę/okno w scenariuszu demo |
+| ❌ | krytyczne: backend nie odpowiada, źródło nie ma wydarzeń na dziś i jutro, `GET /api/events` na dziś jest puste lub jest zastępstwem (`fallback: true`), błąd HTTP w planie/agencie, CORS nie przepuszcza frontendu | nie zaczynać demo, naprawić |
+
+Kod wyjścia: `0` = brak ❌ (ostrzeżenia dozwolone), `1` = jest ❌, `2` = brak `curl`/`jq` albo zły argument. Można więc użyć go w CI lub przed `scripts/tunnel.sh`: `scripts/smoke_test.sh && scripts/tunnel.sh`.

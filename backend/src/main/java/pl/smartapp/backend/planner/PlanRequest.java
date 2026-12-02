@@ -7,10 +7,12 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Żądanie planu dnia (POST /api/plans) - i jednocześnie jego znormalizowana kopia w odpowiedzi (pole "request").
@@ -31,6 +33,8 @@ import java.util.List;
  * @param audience        grupa: dzieci, rodziny, mlodziez, dorosli, seniorzy, gluchi - podnosi ocenę
  * @param indoorOnly      true = tylko pod dachem (polecenie "pod dachem")
  * @param maxEvents       maks. liczba wydarzeń 1-5 (domyślnie 4; polecenie "krócej" zmniejsza)
+ * @param profileIds      plan dla wybranych profili (jak w POST /api/profiles/combined); wymaga logowania
+ * @param groupId         plan dla grupy (wszyscy członkowie albo podzbiór z profileIds); wymaga logowania
  */
 public record PlanRequest(
         @Valid StartPoint start,
@@ -44,7 +48,9 @@ public record PlanRequest(
         List<String> lang,
         String audience,
         Boolean indoorOnly,
-        @Min(1) @Max(PlanRequest.MAX_EVENTS) Integer maxEvents
+        @Min(1) @Max(PlanRequest.MAX_EVENTS) Integer maxEvents,
+        @Size(max = 50) List<UUID> profileIds,
+        UUID groupId
 ) {
 
     public static final int MAX_EVENTS = 5;
@@ -57,54 +63,81 @@ public record PlanRequest(
     ) {
     }
 
+    /**
+     * Konstruktor bez pól profilu - plan anonimowy. Zostaje dla zgodności (agent głosowy, testy),
+     * żeby dodanie profileIds/groupId nie psuło istniejących wywołań.
+     */
+    public PlanRequest(StartPoint start, OffsetDateTime from, OffsetDateTime to, BigDecimal budget,
+                       List<String> interests, List<String> needs, Double maxDistanceKm,
+                       List<String> excludeEventIds, List<String> lang, String audience,
+                       Boolean indoorOnly, Integer maxEvents) {
+        this(start, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang, audience,
+                indoorOnly, maxEvents, null, null);
+    }
+
     public static PlanRequest empty() {
         return new PlanRequest(null, null, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    /** true = żądanie dotyczy profilu/grupy (wymaga zalogowanego użytkownika). */
+    public boolean hasProfileSelection() {
+        return (profileIds != null && !profileIds.isEmpty()) || groupId != null;
     }
 
     // ---- kopie z jedną zmianą (polecenia /adjust) ----
 
     public PlanRequest withFrom(OffsetDateTime value) {
         return new PlanRequest(start, value, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withTo(OffsetDateTime value) {
         return new PlanRequest(start, from, value, budget, interests, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withBudget(BigDecimal value) {
         return new PlanRequest(start, from, to, value, interests, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withMaxDistanceKm(Double value) {
         return new PlanRequest(start, from, to, budget, interests, needs, value, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withExcludeEventIds(List<String> value) {
         return new PlanRequest(start, from, to, budget, interests, needs, maxDistanceKm, value, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withIndoorOnly(Boolean value) {
         return new PlanRequest(start, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, value, maxEvents);
+                audience, value, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withMaxEvents(Integer value) {
         return new PlanRequest(start, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, value);
+                audience, indoorOnly, value, profileIds, groupId);
     }
 
     public PlanRequest withNeeds(List<String> value) {
         return new PlanRequest(start, from, to, budget, interests, value, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
+    }
+
+    public PlanRequest withLang(List<String> value) {
+        return new PlanRequest(start, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, value,
+                audience, indoorOnly, maxEvents, profileIds, groupId);
+    }
+
+    public PlanRequest withAudience(String value) {
+        return new PlanRequest(start, from, to, budget, interests, needs, maxDistanceKm, excludeEventIds, lang,
+                value, indoorOnly, maxEvents, profileIds, groupId);
     }
 
     public PlanRequest withInterests(List<String> value) {
         return new PlanRequest(start, from, to, budget, value, needs, maxDistanceKm, excludeEventIds, lang,
-                audience, indoorOnly, maxEvents);
+                audience, indoorOnly, maxEvents, profileIds, groupId);
     }
 }

@@ -15,6 +15,8 @@ Planer odpowiada na pytanie „mam trochę czasu – co mogę dziś zrobić w Gd
 7. [Statystyki i pusty plan](#7-statystyki-i-pusty-plan)
 8. [Błędy](#8-błędy)
 9. [Wskazówki dla frontendu](#9-wskazówki-dla-frontendu)
+10. [Plan dla profilu lub grupy](#10-plan-dla-profilu-lub-grupy)
+11. [`POST /api/plans/text` – plan jako zwykły tekst](#11-post-apiplanstext--plan-jako-zwykły-tekst)
 
 ---
 
@@ -46,6 +48,8 @@ Body JSON; **każde pole jest opcjonalne** (puste body `{}` albo brak body = pla
 | `audience` | string | brak | `dzieci` (łapie też rodzinne), `rodziny`, `mlodziez`, `dorosli`, `seniorzy`, `gluchi` – podnosi ocenę pasujących wydarzeń. |
 | `indoorOnly` | bool | `false` | Tylko pod dachem (polecenie „pod dachem”), patrz [§5](#5-pogoda-i-plan-b). |
 | `maxEvents` | 1–5 | 4 | Maks. liczba wydarzeń (polecenie „krócej” zmniejsza). |
+| `profileIds` | UUID[] (≤ 50) | brak | Plan dla wybranych profili – **wymaga logowania**, patrz [§10](#10-plan-dla-profilu-lub-grupy). |
+| `groupId` | UUID | brak | Plan dla grupy (wszyscy członkowie albo podzbiór z `profileIds`) – **wymaga logowania**, patrz [§10](#10-plan-dla-profilu-lub-grupy). |
 
 Przykład (pani Krystyna, Orunia, chodzi o lasce, do 20 zł):
 ```json
@@ -74,6 +78,7 @@ Przykład (pani Krystyna, Orunia, chodzi o lasce, do 20 zł):
 | `request` | Znormalizowane żądanie – wszystkie wartości domyślne wpisane, dzielnica rozwiązana na nazwę i punkt. **To wysyłasz przy zmianie planu.** |
 | `adjustments[]` | Gotowe przyciski: `{label, command, eventId}` – `command` do `POST /api/plans/adjust`. Tylko warianty, które coś zmienią. |
 | `note` | Przypomnienie, co jest szacunkiem. |
+| `personalizedFor` | Imiona osób, dla których dopasowano plan (`["Ania", "Zosia"]`) – do „Plan dla: …”. `null` = plan anonimowy. |
 
 ### `type: "event"`
 | Pole | Znaczenie |
@@ -288,11 +293,58 @@ Gdy w oknie nie ma żadnych wydarzeń, a później w bazie są – `message` pod
 - **Plan B:** przy `planB.rainVariant` pokaż przełącznik „Wariant na deszcz”; przy `indoorConfirmed: false` – wyraźnie „brak danych, czy pod dachem”. Zamienniki (`replacements`) – „Zamiast tego…” przy wydarzeniu.
 - **Pogoda:** `weather.summary` + link `weather.source`; `weather: null` → nic nie pokazuj (nie „brak deszczu”).
 - **Pusty plan:** pokaż `message`; nie ma przycisków `adjustments`.
-- **Wersja tekstowa (SMS / wydruk):** ten sam plan jako `text/plain` – `POST /api/plans/text?format=sms|print`, patrz [§10](#10-post-apiplanstext--plan-jako-zwykły-tekst).
+- **Wersja tekstowa (SMS / wydruk):** ten sam plan jako `text/plain` – `POST /api/plans/text?format=sms|print`, patrz [§11](#11-post-apiplanstext--plan-jako-zwykły-tekst).
 
 ---
 
-## 10. `POST /api/plans/text` – plan jako zwykły tekst
+## 10. Plan dla profilu lub grupy
+
+Opcjonalne pola `profileIds` / `groupId` mają **to samo znaczenie co w `POST /api/profiles/combined`** ([PROFILES_API.md](PROFILES_API.md)): same `profileIds` – wybrane widoczne profile; sam `groupId` – cała grupa; oba – podzbiór członków grupy. Bez tych pól plan działa jak dotąd – anonimowo, bez tokenu.
+
+**Logowanie.** Z `profileIds`/`groupId` potrzebny jest ważny `Authorization: Bearer <JWT>`. Brak, zły albo wygasły token → `401` z `code: "LOGIN_REQUIRED"` (endpoint jest publiczny, więc zły token sam w sobie nie daje 401 – dopiero prośba o profil). Cudzy profil lub grupa → `404`, jak w combined.
+
+**Jak scalamy profil z żądaniem** – żądanie wygrywa tam, gdzie coś podano:
+
+| Pole | Reguła |
+|---|---|
+| `needs` | **Suma**: potrzeby z żądania ∪ potrzeby z profilu. Mapowanie etykiet: `need.wheelchair` → `wheelchair`, `need.step_free` → `stepFree`, `need.induction_loop` → `inductionLoop`, `need.accessible_toilet` → `toilet`, `need.stroller` → `stroller`. Pozostałe (winda, PJM, dieta, cisza, prosty język) nie mają odpowiednika w planerze – pomijamy. Potrzeby są w profilu tylko po zgodzie na dane o zdrowiu. |
+| `interests` | Tylko gdy żądanie ich nie ma: słowa z `eventMapping` etykiet (`category`, `tags`, także w `anyOf`) – najpierw zainteresowania wspólne, potem pozostałe. |
+| `lang` | Tylko gdy pusty: wspólne języki osób (gdy są). |
+| `audience` | Tylko gdy pusty i w składzie jest dziecko (podopieczny z `relation: CHILD` albo znany wiek < 13) → `dzieci` (planner łapie też rodzinne). `family` w `needs` **nie** jest dodawane – żadna etykieta profilu tego nie mówi. |
+| `budget` | Tylko gdy pusty: najniższy `maxBudget` wśród osób; nikt nie podał → bez limitu (`null`, nie `0`). |
+
+W odpowiedzi `request` zawiera już scalone wartości oraz `profileIds`/`groupId` – przy zmianach (`/adjust`) wysyłaj go z tym samym tokenem. `personalizedFor` to tylko imiona; potrzeby nie są przypisane do osób (ukryte ograniczenia działają, ale nie zdradzamy, czyje są).
+
+**Przykład – Nowakowie (grupa z 4-letnią Zosią, Ania ma wózek dziecięcy):**
+
+```bash
+curl -X POST "$API/api/plans" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"groupId":"<id grupy>","start":{"district":"Morena"},"from":"2026-12-05T10:00:00+01:00","to":"2026-12-05T19:00:00+01:00"}'
+```
+
+```json
+{
+  "message": "Plan: …",
+  "items": [ … ],
+  "request": {
+    "start": { "district": "Piecki-Migowo", "lat": …, "lng": … },
+    "interests": ["muzyka"],
+    "needs": ["stroller"],
+    "audience": "dzieci",
+    "groupId": "<id grupy>",
+    "profileIds": null,
+    …
+  },
+  "personalizedFor": ["Ania", "Zosia"]
+}
+```
+
+**Frontend:** przy zalogowanym użytkowniku dodaj przełącznik „Dla kogo?” (ja / grupa / wybrane osoby) → `groupId`/`profileIds` w żądaniu + nagłówek `Authorization`. Nad planem: „Plan dla: Ania, Zosia” z `personalizedFor`. Przy `401 LOGIN_REQUIRED` – pokaż logowanie albo wyślij plan bez profilu.
+
+
+---
+
+## 11. `POST /api/plans/text` – plan jako zwykły tekst
 
 Dla osób bez smartfona (pani Krystyna – zwykły telefon), do SMS-a, czytnika ekranu i wydruku. Publiczny, bezstanowy.
 Kod: `PlanTextController` + `PlanTextFormatter` (czysta logika).
