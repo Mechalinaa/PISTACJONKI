@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CloudRain, Compass, LogOut, Map, SlidersHorizontal, ChevronRight, Users, X } from 'lucide-react'
 
 import { useTranslation } from 'react-i18next'
 
@@ -39,11 +39,10 @@ function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userNam
         <>
             <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
                 <div className="brand">
-                    <div className="brand-icon">
-                        <Sparkles size={23} />
-                    </div>
+                    {/* alt="" – nazwa aplikacji stoi obok jako tekst, czytnik nie powtarza jej dwa razy */}
+                    <img className="brand-logo" src="/logo-gdansk.svg" alt="" width="40" height="40" />
 
-                    <div>
+                    <div className="brand-text">
                         <span className="brand-name">GdańskSięDzieje</span>
                         <span className="brand-caption">{t('nav.caption')}</span>
                     </div>

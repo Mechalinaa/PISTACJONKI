@@ -245,7 +245,8 @@
     "noRegistration": "Bez zapisów",
     "unconfirmedNeeds": "Nie można potwierdzić: {{list}} – sprawdź u organizatora",
     "seeDetails": "Zobacz szczegóły",
-    "serverError": "Serwer zwrócił błąd {{status}}"
+    "serverError": "Serwer zwrócił błąd {{status}}",
+    "multiDayTimeUnknown": "Trwa kilka dni – godziny: brak danych"
   },
   "map": {
     "loading": "Wczytuję mapę…",

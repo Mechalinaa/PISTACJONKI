@@ -245,7 +245,8 @@
     "noRegistration": "No registration",
     "unconfirmedNeeds": "Cannot confirm: {{list}} – check with the organiser",
     "seeDetails": "See details",
-    "serverError": "The server returned error {{status}}"
+    "serverError": "The server returned error {{status}}",
+    "multiDayTimeUnknown": "Runs for several days – hours: no data"
   },
   "map": {
     "loading": "Loading map…",

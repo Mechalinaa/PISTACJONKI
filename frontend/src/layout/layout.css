@@ -251,6 +251,63 @@
   white-space: nowrap;
 }
 
+/* ---------- LOGO W MENU BOCZNYM ----------
+   Symbol (SVG – czerwony kafel z „G” jest częścią pliku, więc bez tła, ramki i cienia) + nazwa + podpis.
+   Nazwa jest w jednej linii, dlatego rozmiary są dobrane do szerokości menu (App.css):
+   250 px na komputerze i w wysuwanym menu telefonu, 215 px na tablecie (≤ 1000 px).
+   Tryb „większy tekst” powiększa całość (zoom), więc proporcje zostają te same. */
+.sidebar .brand {
+  gap: 11px;
+}
+
+.brand-logo {
+  display: block;
+  flex: none;
+  width: 42px;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* min-width: 0 – blok tekstu nie rozpycha wiersza poza menu */
+.brand-text {
+  min-width: 0;
+}
+
+.sidebar .brand-name {
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.sidebar .brand-caption {
+  margin-top: 4px;
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+}
+
+/* Tablet (menu 215 px) i menu telefonu (obok jest przycisk zamknięcia) */
+@media (max-width: 1000px) {
+  .sidebar .brand {
+    gap: 9px;
+  }
+
+  .brand-logo {
+    width: 36px;
+  }
+
+  .sidebar .brand-name {
+    font-size: 16px;
+    letter-spacing: -0.4px;
+  }
+
+  .sidebar .brand-caption {
+    margin-top: 3px;
+    font-size: 8.5px;
+    letter-spacing: 1.3px;
+  }
+}
+
 /* Pasek nie ma stałej wysokości – przy zawinięciu przycisków rośnie, zamiast nachodzić na treść strony */
 .topbar {
   height: auto;
@@ -358,4 +415,9 @@
     padding: 0 6px;
     font-size: 12px;
   }
+}
+
+/* Logo w górnym pasku gościa – ten sam plik co w Sidebar, trochę mniejsze */
+.topbar-brand .topbar-logo {
+  width: 36px;
 }

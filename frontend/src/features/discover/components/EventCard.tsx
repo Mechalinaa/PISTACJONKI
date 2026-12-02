@@ -21,6 +21,7 @@ import {
     formatEventTime,
     formatPrice,
     getCategoryLabel,
+    isMultiDay,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
 import GoingButton from '../../myday/components/GoingButton'
@@ -88,7 +89,7 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     ) : (
                         <li className="discover-unknown">
                             <Clock3 size={15} />
-                            {t('plan.timeUnknown')}
+                            {isMultiDay(event) ? t('events.multiDayTimeUnknown') : t('plan.timeUnknown')}
                         </li>
                     )}
 
