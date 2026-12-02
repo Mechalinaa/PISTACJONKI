@@ -33,8 +33,8 @@ class PlanTextDemoTest {
 
     @Test
     void krystynaOruniaAfternoonAsSmsAndPrint() throws IOException {
-        List<EventDto> demo = InMemoryEvents.load("../data/events_gak.json", "../data/events_trojmiasto.json",
-                "../data/events_wbp.json");
+        List<EventDto> demo = InMemoryEvents.load(InMemoryEvents.FIXTURE_DATA + "events_gak.json",
+                InMemoryEvents.FIXTURE_DATA + "events_trojmiasto.json", InMemoryEvents.FIXTURE_DATA + "events_wbp.json");
         PlanService service = new PlanService(InMemoryEvents.of(demo), new DistrictResolver(new DistrictCatalog()),
                 (from, to) -> Optional.empty(), CLOCK, WARSAW);
         // JSON jak z frontendu - test nie zależy od konstruktora PlanRequest.

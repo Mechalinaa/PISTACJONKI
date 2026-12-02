@@ -19,9 +19,19 @@ import static org.mockito.Mockito.when;
 /**
  * EventQueryService w pamięci dla testów bez bazy: ta sama semantyka okna co EventSpecifications
  * ("trwa w [from, to)"; bez końca = zaczyna się od from). Planner używa tylko okna i limitu.
- * Wczytuje też pliki z data/ (mock i pliki scraperów) - testy na prawdziwych danych demo.
+ * Wczytuje też pliki z danymi (mock z data/ i zamrożona migawka plików scraperów) - testy na prawdziwych danych demo.
  */
 public final class InMemoryEvents {
+
+    /**
+     * Zamrożona migawka plików scraperów (data/events_*.json z 1-8.12.2026), na której napisano testy
+     * z konkretnymi liczbami / tytułami. Żywe data/ jest regularnie odświeżane, więc testy go nie czytają
+     * (poza lekkim LiveDataSmokeTest). Ścieżka względem backend/ - Maven uruchamia testy w tym katalogu.
+     */
+    public static final String FIXTURE_DATA = "src/test/resources/fixtures/data-2026-12-01/";
+
+    /** Ta sama migawka jako zasób Springa (np. dla app.seed.locations / SEED_LOCATIONS). */
+    public static final String FIXTURE_DATA_CLASSPATH = "classpath:fixtures/data-2026-12-01/";
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -44,7 +54,7 @@ public final class InMemoryEvents {
                 .toList();
     }
 
-    /** Plik z data/: tablica wydarzeń (mock) albo { events: [...] } (scrapery). Ścieżka względem backend/. */
+    /** Plik z danymi: tablica wydarzeń (mock) albo { events: [...] } (scrapery). Ścieżka względem backend/. */
     public static List<EventDto> load(String... paths) {
         List<EventDto> result = new ArrayList<>();
         for (String path : paths) {

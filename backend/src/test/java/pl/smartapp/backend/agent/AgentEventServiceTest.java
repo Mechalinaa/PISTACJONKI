@@ -9,6 +9,7 @@ import pl.smartapp.backend.events.EventQueryService;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
 import pl.smartapp.backend.events.dto.EventSearchResultDto;
+import pl.smartapp.backend.planner.InMemoryEvents;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
 /**
  * Serwis agenta bez bazy: EventQueryService jest zastąpiony filtrem w pamięci, który odtwarza
  * semantykę EventSpecifications (okno "trwa w [from, to)", promień, free). Dzięki temu sprawdzamy
- * okno czasu, sortowanie i puste wyniki bez Dockera - także na prawdziwych danych z data/events_gak.json.
+ * okno czasu, sortowanie i puste wyniki bez Dockera - także na prawdziwych danych (zamrożona migawka events_gak.json, InMemoryEvents.FIXTURE_DATA).
  * "Teraz" = wtorek 2026-12-01 12:00 w Warszawie.
  */
 class AgentEventServiceTest {
@@ -169,7 +170,7 @@ class AgentEventServiceTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static List<EventDto> gakEvents() {
-        JsonNode root = JSON.readTree(new File("../data/events_gak.json"));
+        JsonNode root = JSON.readTree(new File(InMemoryEvents.FIXTURE_DATA + "events_gak.json"));
         List<EventDto> result = new ArrayList<>();
         for (JsonNode node : root.get("events")) {
             result.add(JSON.treeToValue(node, EventDto.class));

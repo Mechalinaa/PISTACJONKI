@@ -12,6 +12,7 @@ import pl.smartapp.backend.TestcontainersConfiguration;
 import pl.smartapp.backend.events.EventIngestService.IngestResult;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventDto.RawDto;
+import pl.smartapp.backend.planner.InMemoryEvents;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Zgodność z EVENT_SCHEMA.md v2/v3 na prawdziwych danych ze scrapera GAK (data/events_gak.json).
+ * Zgodność z EVENT_SCHEMA.md v2/v3 na prawdziwych danych ze scrapera GAK (zamrożona migawka events_gak.json, InMemoryEvents.FIXTURE_DATA).
  *
  * Plik ma format paczki importu {source, range, events}, więc bierzemy z niego tablicę "events"
  * i zapisujemy ją tym samym serwisem, którego używa seeder.
@@ -40,8 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class EventSchemaV3CompatibilityTest {
 
-    // Testy startują w katalogu backend/, tak jak seeder w profilu dev.
-    private static final File GAK_FILE = new File("../data/events_gak.json");
+    // Zamrożona migawka (1-8.12.2026) - żywe data/events_gak.json jest regularnie odświeżane.
+    private static final File GAK_FILE = new File(InMemoryEvents.FIXTURE_DATA + "events_gak.json");
 
     @Autowired
     EventIngestService ingestService;

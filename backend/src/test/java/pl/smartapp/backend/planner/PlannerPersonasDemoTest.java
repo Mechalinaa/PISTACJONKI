@@ -33,8 +33,8 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Cztery persony z zadania na PRAWDZIWYCH danych demo (data/events_gak.json + events_trojmiasto.json
- * + events_wbp.json, 1-8.12.2026), bez bazy. Sprawdza niezmienniki (link do źródła, współrzędne, godzina znana,
+ * Cztery persony z zadania na PRAWDZIWYCH danych demo (zamrożona migawka events_gak.json + events_trojmiasto.json
+ * + events_wbp.json, 1-8.12.2026, InMemoryEvents.FIXTURE_DATA), bez bazy. Sprawdza niezmienniki (link do źródła, współrzędne, godzina znana,
  * brak nakładania - także w wariancie deszczowym) i zapisuje skrócone plany do target/persona-plans.json
  * - przykłady do raportu i docs/PLANS_API.md.
  * Zegar: wt 1.12.2026 08:00. U Nowaków prognoza ze stuba: deszcz (80%).
@@ -55,8 +55,9 @@ class PlannerPersonasDemoTest {
 
     @BeforeAll
     static void load() {
-        withoutWbp = InMemoryEvents.load("../data/events_gak.json", "../data/events_trojmiasto.json");
-        List<EventDto> wbp = InMemoryEvents.load("../data/events_wbp.json");
+        withoutWbp = InMemoryEvents.load(InMemoryEvents.FIXTURE_DATA + "events_gak.json",
+                InMemoryEvents.FIXTURE_DATA + "events_trojmiasto.json");
+        List<EventDto> wbp = InMemoryEvents.load(InMemoryEvents.FIXTURE_DATA + "events_wbp.json");
         assertThat(wbp).isNotEmpty().allSatisfy(e -> assertThat(e.id()).startsWith(WBP));
         demo = Stream.concat(withoutWbp.stream(), wbp.stream()).toList();
         byId = demo.stream().collect(Collectors.toMap(EventDto::id, Function.identity(), (a, b) -> a));
