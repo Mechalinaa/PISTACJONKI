@@ -16,6 +16,35 @@ Oba adaptery mają **to samo CLI** (`scrapers/core/cli.py`) – wszystkie opcje 
 
 ---
 
+## Odświeżanie danych (`scripts/refresh_data.sh`)
+
+Jedno polecenie (z katalogu repo) odświeża `data/events_{gak,trojmiasto,wbp}.json`:
+```bash
+scripts/refresh_data.sh                                  # od dziś przez 8 dni, wszystkie 3 źródła
+scripts/refresh_data.sh --days 14                        # albo --from 2026-12-10 --to 2026-12-17
+scripts/refresh_data.sh --rebuild-venues                 # + przebuduj data/venues.json (Nominatim, kilka-kilkanaście min)
+scripts/refresh_data.sh --push                           # + wyślij każdy plik do backendu (BACKEND_URL, IMPORT_TOKEN z .env)
+scripts/refresh_data.sh --source wbp                     # tylko wybrane źródło (można powtarzać)
+PYTHON=python3 scripts/refresh_data.sh                   # domyślnie .venv/bin/python
+```
+- **Źródła po kolei**, każde: `python -m scrapers.<źródło> --out <plik tymczasowy> --report --diff <stary plik>`.
+  Plik w `data/` jest podmieniany **dopiero po sukcesie**: kod wyjścia 0, `meta.complete = true` i > 0 wydarzeń.
+  Inaczej zostaje stary plik, a skrypt idzie do następnego źródła. Logi każdego kroku (z raportem jakości
+  i diffem ze starym plikiem): `.cache/refresh/<data-godzina>/`.
+- **Słownik miejsc** stosuje sam scraper (krok `enrich` po geokodowaniu w `cli.py`), więc domyślnie wszystkie
+  źródła dostają uzupełnienia z istniejącego `data/venues.json`. `--rebuild-venues`: po scrapowaniu
+  `python -m scrapers.venues build` ze **wszystkich** `data/events_*.json` (więc obejmuje miejsca wszystkich źródeł),
+  a potem drugi przebieg scraperów **z cache HTTP** (`--cache-max-age 48`, strony nie są pobierane ponownie),
+  żeby wydarzenia dostały uzupełnienia z nowego słownika. Gdy budowa słownika ma błędy zapytań Nominatim,
+  stary `data/venues.json` zostaje (żeby nie zgubić wpisów).
+- **`--push`** wysyła gotowe pliki przez `python -m scrapers.<źródło> --push-file …` (bez ponownego scrapowania;
+  te same zabezpieczenia co przy `--push`). Konfiguracja jest sprawdzana przed scrapowaniem – brak `BACKEND_URL` /
+  `IMPORT_TOKEN` kończy skrypt od razu czytelnym błędem. Wysyłane są tylko źródła odświeżone w tym przebiegu.
+- Na końcu tabela: źródło → liczba wydarzeń, zakres, status. Kod wyjścia 1, gdy którykolwiek krok padł
+  (2 – zły parametr / brak Pythona / brak konfiguracji `--push`).
+
+---
+
 ## Wymagania
 
 Spisane przed implementacją; `[T]` = pokryte testem.
