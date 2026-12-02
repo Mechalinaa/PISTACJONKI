@@ -27,6 +27,8 @@ import { pluralizeEvents } from '../../discover/utils/eventUtils'
 // Najwięcej kart w jednej rekomendacji (każde id to osobne zapytanie GET /api/events/{id})
 const MAX_RECOMMENDED = 12
 import { parsePlanPayload } from '../utils/planPayload'
+import { notifyAgentDataChanged } from '../agentSync'
+import { currentPlanDate } from '../voiceEvents'
 
 const CONNECTION_ERROR: VoiceError = {
     kind: 'connection',
@@ -283,6 +285,7 @@ export function useVoiceAgent() {
             setError(CONNECTION_ERROR)
         },
         onDisconnect: (details: DisconnectionDetails) => {
+            notifyAgentDataChanged() // agent mógł zapisać plan lub „Wybieram się”
             setPreparing(null)
             setMode(null)
             pendingTextRef.current = null
@@ -299,6 +302,12 @@ export function useVoiceAgent() {
 
     const { status, isSpeaking, isMuted, setMuted, startSession, endSession, sendUserMessage } = conversation
     const isActive = status === 'connected'
+    // W trakcie rozmowy co kilka sekund odświeżamy „Mój dzień” i plan (zmiany robione przez agenta)
+    useEffect(() => {
+        if (!isActive) return
+        const timer = window.setInterval(notifyAgentDataChanged, 5000)
+        return () => window.clearInterval(timer)
+    }, [isActive])
     useEffect(() => {
         sendUserMessageRef.current = sendUserMessage
     })
@@ -341,9 +350,9 @@ export function useVoiceAgent() {
         }
 
         setPreparing('preparing')
-        let signedUrl: string
+        let signed: Awaited<ReturnType<typeof fetchSignedUrl>>
         try {
-            signedUrl = await fetchSignedUrl()
+            signed = await fetchSignedUrl()
         } catch (caught) {
             if (cancelled()) return
             setPreparing(null)
@@ -355,7 +364,19 @@ export function useVoiceAgent() {
 
         // Dalsze etapy (connecting → connected) raportuje SDK; błąd startu przychodzi przez onError
         setMode(kind)
-        startSession({ signedUrl, textOnly: kind === 'text' })
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date())
+        const planDate = currentPlanDate()
+        startSession({
+            signedUrl: signed.signedUrl,
+            textOnly: kind === 'text',
+            // secret__* trafia tylko do nagłówków narzędzi (webhook), model go nie widzi
+            dynamicVariables: {
+                secret__user_token: signed.userToken,
+                today,
+                plan_date: planDate ?? today,
+                conversation_mode: planDate ? 'plan_day' : 'general',
+            },
+        })
     }, [preparing, status, mode, startSession, endSession, resetConversation])
 
     // Wiadomość tekstowa: w trwającej sesji (głosowej lub tekstowej) wysyłamy od razu,

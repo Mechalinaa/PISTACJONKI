@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -87,6 +88,26 @@ class AgentPlanService {
     }
 
     private AgentPlanDtos.PlanResponse plan(AgentPlanParams p, ReplyLang lang) {
+        return compute(p, lang, null, null).formatted();
+    }
+
+    /**
+     * Wynik obliczenia: surowa odpowiedź plannera (null = nieznana dzielnica, planu nie ma) i teksty dla agenta.
+     */
+    record Computed(PlanResponse raw, AgentPlanDtos.PlanResponse formatted) {
+    }
+
+    /**
+     * Plan dla zalogowanego użytkownika (generate_day_plan): ten sam parser i planner co make_plan,
+     * a dodatkowo profil własny (zainteresowania, potrzeby, budżet) scalony jak w POST /api/plans z profileIds.
+     * Błędy 400 wracają w języku replyLang.
+     */
+    Computed computeForProfile(AgentPlanParams p, UUID userId, UUID selfProfileId) {
+        ReplyLang lang = ReplyLang.parse(p.replyLang());
+        return AgentErrors.localized(lang, () -> compute(p, lang, userId, selfProfileId));
+    }
+
+    private Computed compute(AgentPlanParams p, ReplyLang lang, UUID userId, UUID selfProfileId) {
         ZoneId zone = parser.zone();
         LocalDate today = parser.today();
         LocalDate date = parser.parseDate(p.date(), today);
@@ -105,7 +126,7 @@ class AgentPlanService {
         } else if (district != null) {
             DistrictResolver.Resolution resolution = districts.resolve(district);
             if (resolution instanceof DistrictResolver.NoMatch noMatch) {
-                return unknownDistrict(district, noMatch.suggestions(), formatter);
+                return new Computed(null, unknownDistrict(district, noMatch.suggestions(), formatter));
             }
             DistrictResolver.Match match = (DistrictResolver.Match) resolution;
             start = new StartPoint(match.label(), match.lat(), match.lng());
@@ -135,11 +156,17 @@ class AgentPlanService {
                 list(p.excludeEventIds()), list(p.lang()), blankToNull(p.audience()),
                 AgentQueryParser.parseBoolean("indoor", p.indoor()),
                 parseMaxEvents(p.maxEvents()));
+        if (selfProfileId != null) {
+            request = new PlanRequest(request.start(), request.from(), request.to(), request.budget(),
+                    request.interests(), request.needs(), request.maxDistanceKm(), request.excludeEventIds(),
+                    request.lang(), request.audience(), request.indoorOnly(), request.maxEvents(),
+                    List.of(selfProfileId), null);
+        }
 
         // Polecenie może przyjść po angielsku albo ukraińsku - planner zna polskie (i część angielskich).
         String command = AgentCommands.toPolish(blankToNull(p.command()));
-        PlanResponse plan = command == null ? planService.plan(request) : planService.adjust(request, command);
-        return format(plan, formatter, lat != null);
+        PlanResponse plan = command == null ? planService.plan(request, userId) : planService.adjust(request, command, userId);
+        return new Computed(plan, format(plan, formatter, lat != null));
     }
 
     // ================================================================ odpowiedź

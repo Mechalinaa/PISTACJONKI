@@ -1,0 +1,28 @@
+/* Zakładka „Zaplanuj”: przełącznik trybu, wybór dnia i oś czasu planu */
+.plan-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.plan-tabs button { padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: white; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+.plan-tabs button.active { background: var(--green); border-color: var(--green); color: white; }
+.plan-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.plan-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.plan-controls input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.plan-controls .submit-button, .plan-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.plan-empty p { margin: 0 0 8px; }
+.plan-card .muted, .plan-empty .muted { color: var(--muted); font-size: 14px; }
+.plan-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.plan-header h2 { margin: 0; font-size: 20px; text-transform: capitalize; }
+.plan-header p { margin: 4px 0 0; }
+.plan-status { padding: 4px 10px; border-radius: 999px; background: var(--border); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.plan-status.accepted { background: var(--green); color: white; }
+.plan-timeline { list-style: none; margin: 16px 0; padding: 0; border-left: 3px solid var(--border); }
+.plan-item { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; padding: 10px 0 10px 16px; position: relative; }
+.plan-item::before { content: ''; position: absolute; left: -8px; top: 16px; width: 13px; height: 13px; border-radius: 50%; background: var(--muted); }
+.plan-item.type-event::before { background: var(--green); }
+.plan-times { font-weight: 800; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 4px; }
+.plan-times input { font: inherit; font-weight: 600; padding: 3px 4px; border: 1px solid var(--border); border-radius: 6px; }
+.plan-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-type { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+.plan-item-actions { display: flex; gap: 4px; align-items: flex-start; }
+.plan-item-actions button { border: 1px solid var(--border); background: white; border-radius: 8px; padding: 5px; cursor: pointer; }
+.plan-item-actions button:disabled { opacity: 0.4; cursor: default; }
+.plan-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 640px) { .plan-item { grid-template-columns: 1fr; } }

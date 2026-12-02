@@ -1,4 +1,4 @@
-import { CalendarDays, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
+import { CalendarCheck, CalendarDays, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
 
 import type { PageName } from '../routes'
 import './layout.css'
@@ -16,7 +16,8 @@ type SidebarProps = {
 // Asystent głosowy NIE jest zakładką: ma własny przycisk widoczny na każdej stronie.
 const navigation: { name: PageName; icon: typeof Compass; hint: string }[] = [
     { name: 'Odkrywaj', icon: Compass, hint: 'Wydarzenia dopasowane do Ciebie' },
-    { name: 'Zaplanuj swój dzień', icon: CalendarDays, hint: 'Wyszukaj wydarzenia na wybrany dzień' },
+    { name: 'Zaplanuj', icon: CalendarDays, hint: 'Plan dnia z agentem lub wyszukiwanie' },
+    { name: 'Mój dzień', icon: CalendarCheck, hint: 'Wydarzenia, na które się wybierasz' },
     { name: 'Preferencje', icon: SlidersHorizontal, hint: 'Twoje zainteresowania i filtry' },
     { name: 'Mapa', icon: Map, hint: 'Wydarzenia na mapie' },
     { name: 'Grupy', icon: Users, hint: 'Bliscy i wspólne wyjścia' },

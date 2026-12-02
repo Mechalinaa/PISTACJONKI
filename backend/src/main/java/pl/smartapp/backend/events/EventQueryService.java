@@ -78,6 +78,17 @@ public class EventQueryService {
                 .orElseThrow(() -> new EventNotFoundException(id));
     }
 
+    /** Wydarzenia o podanych id, posortowane po początku (potem po id). Nieznane id są pomijane. */
+    public List<EventDto> getByIds(java.util.Collection<String> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return repository.findAllById(ids).stream()
+                .sorted(java.util.Comparator.comparing(Event::getStart).thenComparing(Event::getId))
+                .map(mapper::toDto)
+                .toList();
+    }
+
     private EventFilter withTodayWindow(EventFilter filter, Instant now) {
         LocalDate today = now.atZone(zone).toLocalDate();
         return filter.withTimeWindow(startOf(today), startOf(today.plusDays(1)));

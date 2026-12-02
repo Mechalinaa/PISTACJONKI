@@ -57,6 +57,11 @@ export function setApiToken(token: string | null) {
     currentToken = token
 }
 
+// Aktualny token (np. do signed URL agenta, który wołamy poza apiRequest). null = gość.
+export function getApiToken(): string | null {
+    return currentToken
+}
+
 export function setUnauthorizedHandler(handler: (() => void) | null) {
     onUnauthorized = handler
 }

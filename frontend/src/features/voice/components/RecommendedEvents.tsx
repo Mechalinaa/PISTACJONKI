@@ -1,6 +1,7 @@
 import { CalendarDays, CircleAlert, Loader2, MapPin, RefreshCw, Ticket } from 'lucide-react'
 
 import EventImage from '../../discover/components/EventImage'
+import GoingButton from '../../myday/components/GoingButton'
 import { formatEventDate, formatEventTime, formatPrice, getCategoryLabel } from '../../discover/utils/eventUtils'
 import type { Event } from '../../discover/types/event'
 import type { VoiceRecommendation } from '../types/voice'
@@ -44,6 +45,7 @@ function RecommendedEventCard({ event, onOpen }: { event: Event; onOpen: (event:
                     )}
                 </span>
             </button>
+            <GoingButton eventId={event.id} compact />
         </li>
     )
 }

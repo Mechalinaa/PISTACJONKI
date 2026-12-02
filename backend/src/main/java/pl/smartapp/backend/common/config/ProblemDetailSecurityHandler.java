@@ -35,6 +35,17 @@ final class ProblemDetailSecurityHandler implements AuthenticationEntryPoint, Ac
                 "Wymagane zalogowanie (brak, nieprawidłowy lub wygasły token).");
     }
 
+    /**
+     * 401 dla narzędzi agenta głosowego: rozmowa bez tokenu rozmowy (gość) albo z wygasłym tokenem.
+     * Zdanie czyta model (tool_error_handling_mode = passthrough) - ma NIE ogłaszać sukcesu.
+     */
+    static ProblemDetailSecurityHandler agentSessionRequired() {
+        return new ProblemDetailSecurityHandler(HttpStatus.UNAUTHORIZED, "AGENT_SESSION_REQUIRED",
+                "Nic nie zostało zapisane: ta rozmowa nie jest powiązana z zalogowanym użytkownikiem "
+                        + "(gość albo sesja wygasła). Powiedz rozmówcy, żeby zalogował się w aplikacji GdańskSięDzieje "
+                        + "i rozpoczął nową rozmowę z agentem.");
+    }
+
     /** 403: zasoby zablokowane niezależnie od logowania (np. /api/admin/**). */
     static ProblemDetailSecurityHandler forbidden() {
         return new ProblemDetailSecurityHandler(HttpStatus.FORBIDDEN, "FORBIDDEN", "Brak dostępu.");

@@ -1,0 +1,184 @@
+/* „Wybieram się” i zakładka „Mój dzień”. Kolory z App.css (--green, --border, --muted). */
+
+.going-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.going-button:hover:not(:disabled) {
+  background: var(--green-light);
+}
+
+.going-button.going {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.going-button.going:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.going-button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.going-button.compact {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.going-spin {
+  animation: going-spin 1s linear infinite;
+}
+
+@keyframes going-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Karta wydarzenia: przycisk nad „Zobacz szczegóły” */
+.discover-event-body .going-button {
+  align-self: flex-start;
+}
+
+/* ---------- Zakładka „Mój dzień” ---------- */
+
+.my-day-days {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.my-day-day h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.my-day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.my-day-item {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.my-day-item + .my-day-item {
+  border-top: 1px solid var(--border);
+}
+
+.my-day-time {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-day-time.unknown {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.my-day-main {
+  min-width: 0;
+}
+
+.my-day-title {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.my-day-title:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+
+.my-day-place {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.my-day-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.my-day-empty p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .my-day-item {
+    grid-template-columns: 64px 1fr;
+  }
+
+  .my-day-item .going-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* Karty poleceń agenta: karta jest jednym dużym przyciskiem, „Wybieram się” pod nią */
+.voice-rec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-rec-card > button:first-child {
+  flex: 1;
+  height: auto;
+}
+
+.voice-rec-card .going-button {
+  flex-direction: row;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  border-radius: 10px;
+  align-self: flex-start;
+}

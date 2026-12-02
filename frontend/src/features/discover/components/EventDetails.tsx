@@ -25,6 +25,7 @@ import {
     hasCoordinates,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
+import GoingButton from '../../myday/components/GoingButton'
 
 type EventDetailsProps = {
     event: Event
@@ -140,6 +141,8 @@ function EventDetails({ event, match, isGroup, isSaved, onToggleSave, onClose }:
                             {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
                             {isSaved ? 'Zapisane' : 'Zapisz'}
                         </button>
+
+                        <GoingButton eventId={event.id} />
                     </div>
 
                     <div className="discover-detail-sections">

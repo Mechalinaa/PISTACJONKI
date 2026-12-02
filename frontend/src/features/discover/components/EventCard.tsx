@@ -22,6 +22,7 @@ import {
     getCategoryLabel,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
+import GoingButton from '../../myday/components/GoingButton'
 
 type EventCardProps = {
     event: Event
@@ -140,6 +141,8 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                         )}
                     </>
                 )}
+
+                <GoingButton eventId={event.id} />
 
                 <button
                     type="button"

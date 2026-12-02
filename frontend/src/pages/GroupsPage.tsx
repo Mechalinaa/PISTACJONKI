@@ -12,7 +12,7 @@ import '../features/groups/groups.css'
 type Tab = 'groups' | 'people'
 
 type GroupsPageProps = {
-    // Otwiera „Zaplanuj swój dzień” z wybraną grupą (id opcji „Dla kogo”)
+    // Otwiera „Zaplanuj” z wybraną grupą (id opcji „Dla kogo”)
     onFindForGroup: (optionId: string) => void
 }
 

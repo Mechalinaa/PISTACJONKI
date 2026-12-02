@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import Sidebar from './layout/Sidebar'
 import Topbar from './layout/Topbar'
 
-import DiscoverPage from './pages/DiscoverPage'
 import PreferencesPage from './pages/PreferencesPage'
 import GroupsPage from './pages/GroupsPage'
 import MyPlanPage from './pages/MyPlanPage'
@@ -24,6 +23,8 @@ import { useAuth } from './features/auth/useAuth'
 import { ErrorBox, LoadingBox } from './components/LoadState'
 import { ApiError, NETWORK_ERROR } from './services/apiClient'
 import { getInitialRoute, isProtected, parseRoute, pathOf } from './routes'
+import PlanPage from './pages/PlanPage'
+import MyDayPage from './pages/MyDayPage'
 import type { AuthMode, PageName, Route } from './routes'
 
 import './App.css'
@@ -115,7 +116,7 @@ function App() {
         return (
           <GroupsPage
             onFindForGroup={(optionId) =>
-              navigate('Zaplanuj swój dzień', { query: `?dla=${encodeURIComponent(optionId)}` })
+              navigate('Zaplanuj', { query: `?dla=${encodeURIComponent(optionId)}` })
             }
           />
         )
@@ -161,9 +162,12 @@ function App() {
 
       // Planowanie dnia: istniejący formularz z filtrami i dopasowaniem do profilu lub grupy.
       // ?dla=<id opcji> – np. grupa wybrana przyciskiem „Znajdź wydarzenia dla grupy”.
-      case 'Zaplanuj swój dzień':
+      case 'Mój dzień':
+        return <MyDayPage onBrowse={() => navigate('Zaplanuj')} />
+
+      case 'Zaplanuj':
         return (
-          <DiscoverPage
+          <PlanPage
             key={window.location.search}
             onEditProfile={() => navigate('Preferencje')}
             onLogin={() => openAuth('login')}
@@ -186,7 +190,7 @@ function App() {
         return (
           <DiscoverFeedPage
             onEditPreferences={() => navigate('Preferencje')}
-            onPlanDay={() => navigate('Zaplanuj swój dzień')}
+            onPlanDay={() => navigate('Zaplanuj')}
           />
         )
     }

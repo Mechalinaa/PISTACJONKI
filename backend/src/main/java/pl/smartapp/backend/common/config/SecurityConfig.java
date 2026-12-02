@@ -12,6 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -20,6 +21,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import pl.smartapp.backend.auth.AgentSessionTokens;
 
 import java.util.Arrays;
 import java.util.List;
@@ -31,7 +33,9 @@ import java.util.List;
  *  - aplikacja działa bez logowania. Publiczne są: wydarzenia, słownik etykiet, dzielnice, narzędzia agenta
  *    głosowego (/api/agent/**, tylko odczyt), signed URL ElevenLabs (chroniony limiterem, nie logowaniem),
  *    plan dnia (POST /api/plans, /api/plans/adjust, /api/agent/plans - bezstanowy) i endpointy logowania;
- *  - logowania wymagają tylko: konto (/api/me), profile, podopieczni, grupy i profil połączony;
+ *  - logowania wymagają: konto (/api/me), profile, podopieczni, grupy, profil połączony,
+ *    „Wybieram się” / „Mój dzień” i plany dnia (/api/day-plans, /api/agent/day-plans, /api/agent/me);
+ *  - na ścieżkach AGENT_SESSION_PATHS zamiast JWT działa też token rozmowy z agentem (AgentSessionAuthenticationFilter);
  *  - /api/admin/** zablokowane - w etapie 2 dostanie autoryzację tokenem z .env;
  *  - wszystko, czego nie wymieniliśmy, jest zablokowane (bezpieczny domyślny stan).
  *
@@ -44,19 +48,45 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
+    /**
+     * Ścieżki, na których działa też token rozmowy z agentem (nagłówek X-Agent-Session):
+     * „Wybieram się” / „Mój dzień”, plany dnia i narzędzia agenta dla zalogowanego użytkownika.
+     */
+    static final String[] AGENT_SESSION_PATHS = {
+            "/api/events/*/participation", "/api/events/my-day",
+            "/api/day-plans", "/api/day-plans/**",
+            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**"};
+
     private static final String[] AUTHENTICATED = {
-            "/api/me", "/api/me/**", "/api/groups", "/api/groups/**", "/api/profiles/**"};
+            "/api/me", "/api/me/**", "/api/groups", "/api/groups/**", "/api/profiles/**",
+            "/api/events/*/participation", "/api/events/my-day",
+            "/api/day-plans", "/api/day-plans/**",
+            "/api/agent/day-plans", "/api/agent/day-plans/**", "/api/agent/me/**"};
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder, AgentSessionTokens agentSessions)
+            throws Exception {
         ProblemDetailSecurityHandler unauthorized = ProblemDetailSecurityHandler.unauthorized();
         ProblemDetailSecurityHandler forbidden = ProblemDetailSecurityHandler.forbidden();
+        ProblemDetailSecurityHandler agentSessionRequired = ProblemDetailSecurityHandler.agentSessionRequired();
         // Brak tokenu: na endpointach wymagających logowania -> 401 (frontend pokaże logowanie),
         // na zablokowanych (admin, nieznane ścieżki) -> 403 jak dotąd.
+        // Narzędzie agenta bez tokenu rozmowy (gość) -> 401 ze zdaniem dla modelu, że nic nie zapisano.
         RequestMatcher authenticatedPaths = matchers(AUTHENTICATED);
-        AuthenticationEntryPoint entryPoint = (request, response, ex) ->
-                (authenticatedPaths.matches(request) ? unauthorized : forbidden).commence(request, response, ex);
+        RequestMatcher agentPaths = matchers(AGENT_SESSION_PATHS);
+        RequestMatcher agentOnlyPaths = matchers("/api/agent/**");
+        AuthenticationEntryPoint entryPoint = (request, response, ex) -> {
+            boolean agentCall = agentOnlyPaths.matches(request)
+                    || request.getHeader(AgentSessionAuthenticationFilter.HEADER) != null;
+            if (authenticatedPaths.matches(request)) {
+                (agentCall ? agentSessionRequired : unauthorized).commence(request, response, ex);
+            } else {
+                forbidden.commence(request, response, ex);
+            }
+        };
         return http
+                .addFilterBefore(new AgentSessionAuthenticationFilter(agentSessions, agentPaths),
+                        BearerTokenAuthenticationFilter.class)
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults()) // użyje beana CorsConfigurationSource poniżej
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -72,6 +102,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/admin/**").denyAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // preflight CORS
+                        // Przed regułami publicznymi: „Mój dzień” leży pod /api/events/**, plany agenta pod /api/agent/**.
+                        .requestMatchers(AUTHENTICATED).authenticated()
                         .requestMatchers("/api/events", "/api/events/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/labels").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/districts").permitAll()
@@ -82,7 +114,6 @@ public class SecurityConfig {
                         // Publiczny, ale z limitem (SignedUrlRateLimiter) - chroni kredyty ElevenLabs.
                         .requestMatchers(HttpMethod.GET, "/api/elevenlabs/signed-url").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/google").permitAll()
-                        .requestMatchers(AUTHENTICATED).authenticated()
                         .requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/error").permitAll() // strona błędów Springa
                         .anyRequest().denyAll())

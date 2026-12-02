@@ -6,10 +6,11 @@ import { parseJoinPath, savePendingJoinCode } from './features/groups/utils/invi
 export type PageName =
     // Menu główne po zalogowaniu (Sidebar)
     | 'Odkrywaj'
-    | 'Zaplanuj swój dzień'
+    | 'Zaplanuj'
     | 'Preferencje'
     | 'Mapa'
     | 'Grupy'
+    | 'Mój dzień'
     // Widok wyszukiwania (publiczny, poza menu – otwierany ze strony głównej)
     | 'Szukaj'
     // Ukryte w menu, ale nadal dostępne pod swoim adresem
@@ -29,7 +30,8 @@ export interface Route {
 
 const PATHS: Record<PageName, string> = {
     Odkrywaj: '/',
-    'Zaplanuj swój dzień': '/zaplanuj',
+    Zaplanuj: '/zaplanuj',
+    'Mój dzień': '/moj-dzien',
     Preferencje: '/preferencje',
     Mapa: '/mapa',
     Grupy: '/grupy',
@@ -51,7 +53,8 @@ const LEGACY_PATHS: Record<string, PageName> = {
 // Strony dostępne tylko po zalogowaniu. Gość ma stronę główną, Szukaj wydarzeń, agenta
 // i Mapę (uproszczony widok – GuestMapPage).
 export const PROTECTED_PAGES: PageName[] = [
-    'Zaplanuj swój dzień',
+    'Zaplanuj',
+    'Mój dzień',
     'Preferencje',
     'Grupy',
     'Mój plan',

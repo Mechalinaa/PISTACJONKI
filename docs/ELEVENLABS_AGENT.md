@@ -629,3 +629,46 @@ Gotowe. Pełny kontrakt z przykładami: [`docs/PLANS_API.md`](PLANS_API.md). W s
 To samo z `replyLang=en`: „Plan for Wednesday, December 2, starting from Przymorze – 2 stops. First at 17:00 “Cykl warsztatów tańca współczesnego z Natalią Murawską” (Klub ŻAK, 45–135 zloty), and finally at 19:00 “Gimnastyka Słowiańska” (Fundacja Akademia Molki, 350 zloty). Travel times are estimates, and details and links are next to each stop.”
 
 `search_events` z `replyLang=uk`: `"when": "середа, 2 грудня, 17:20"`, `"price": "30–45 злотих"`, `"category": "спорт"`, `"accessibility": "немає даних про доступність"`, tytuł „Joga na stres” bez zmian.
+
+## 11. Planowanie dnia, „Wybieram się” i „Mój dzień” (narzędzia z kontem)
+
+Agent rozmawia; backend wyszukuje, układa i sprawdza plan (godziny wydarzeń, nakładanie, budżet). Agent nie przekazuje listy punktów – tylko `planId` szkicu, więc nie może dopisać wymyślonego wydarzenia, ceny ani adresu.
+
+### 11.1 Tożsamość użytkownika (bez ufania modelowi)
+1. Zalogowany frontend pobiera `GET /api/elevenlabs/signed-url` z nagłówkiem `Authorization`. Backend zwraca `signedUrl` i `userToken` (losowy, ważny 3 h, backend trzyma tylko skrót SHA-256).
+2. Frontend przekazuje go jako zmienną dynamiczną `secret__user_token` (zmienne `secret__*` trafiają tylko do nagłówków webhooków, model ich nie widzi). Gość dostaje pusty tekst.
+3. Narzędzia z §11.2 wysyłają nagłówek `X-Agent-Session: {{secret__user_token}}`. Backend ustala z niego użytkownika; żadne narzędzie nie przyjmuje `userId`. Brak lub nieważny token → `401` z polem `detail` do przeczytania.
+
+Inne zmienne dynamiczne: `today` (RRRR-MM-DD), `plan_date` (dzień wybrany w „Zaplanuj”), `conversation_mode` (`plan_day` albo `general`). W panelu dodaj je z wartościami domyślnymi (`secret__user_token` pusty), inaczej start bez zmiennych się nie uda.
+
+### 11.2 Narzędzia
+| Narzędzie | Metoda i adres | Zapisuje? |
+|---|---|---|
+| `get_user_preferences` | `GET /api/agent/me/preferences` | nie |
+| `generate_day_plan` | `POST /api/agent/day-plans/generate` | szkic (DRAFT) |
+| `save_day_plan` | `POST /api/agent/day-plans` `{planId}` | akceptuje plan |
+| `get_day_plan` | `GET /api/agent/day-plans?date=` | nie |
+| `add_event_to_my_day` | `POST /api/events/{eventId}/participation` | tak – ten sam endpoint co przycisk |
+| `remove_event_from_my_day` | `DELETE /api/events/{eventId}/participation` | tak |
+| `search_events`, `get_event_details` | bez zmian (§2) | nie |
+
+Definicje JSON: [elevenlabs/day-plan-tools.json](elevenlabs/day-plan-tools.json). Kontrakt planu: [DAY_PLANS_API.md](DAY_PLANS_API.md).
+
+### 11.3 Konfiguracja krok po kroku
+1. Backend musi być dostępny publicznie przez HTTPS (wdrożenie albo tunel, np. `cloudflared tunnel --url http://localhost:8080`).
+2. `node docs/elevenlabs/create-day-plan-tools.mjs https://<adres-backendu>` tworzy narzędzia (klucz z `backend/.env`); z `--attach` od razu dopina je do agenta `ELEVENLABS_AGENT_ID`. Ręcznie: *Tools → Add tool → Webhook*, pola z JSON-a, w *Headers* `X-Agent-Session` typu *Dynamic variable* = `secret__user_token`. Przy pierwszym imporcie sprawdź, czy panel pokazuje nagłówek jako zmienną dynamiczną.
+3. Dodaj zmienne dynamiczne z §11.1 i fragment promptu z §11.4.
+4. Test: zalogowany, „Zaplanuj → Zaplanuj z agentem”, poproś o plan, powiedz „zapisz” – plan pojawi się jako „Zapisany” bez przeładowania strony.
+
+### 11.4 Fragment promptu systemowego
+```
+PLANOWANIE DNIA I MÓJ DZIEŃ
+Dziś jest {{today}}. Gdy conversation_mode = plan_day, rozmówca planuje dzień {{plan_date}}.
+1. Najpierw wywołaj get_user_preferences. Nie pytaj o to, co już wiesz.
+2. Dopytaj krótko tylko o brakujące: godziny, skąd rusza, z kim idzie, budżet.
+3. Wywołaj generate_day_plan i przeczytaj spoken. Nie dodawaj wydarzeń, godzin, cen ani adresów spoza odpowiedzi; posiłki to przerwy – nie polecaj lokali.
+4. Zmiany: generate_day_plan z planId i command (albo nowymi godzinami lub budżetem).
+5. save_day_plan TYLKO po wyraźnym "tak, zapisz". Sukces ogłoś dopiero, gdy odpowiedź ma status=ACCEPTED.
+6. "Wybieram się na X": ustal jedno konkretne wydarzenie (search_events; przy kilku pasujących dopytaj), potem add_event_to_my_day z jego id i przeczytaj message. Usuwanie: remove_event_from_my_day.
+7. Odpowiedź 401: powiedz, że do tego trzeba być zalogowanym w aplikacji. Nie ponawiaj.
+```
