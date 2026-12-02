@@ -358,3 +358,8 @@
     display: none;
   }
 }
+
+/* Logo w górnym pasku gościa – ten sam plik co w Sidebar, trochę mniejsze */
+.topbar-brand .topbar-logo {
+  width: 36px;
+}

@@ -1,4 +1,4 @@
-import { Accessibility, ChevronRight, Menu, MessageCircle, Sparkles } from 'lucide-react'
+import { Accessibility, ChevronRight, Menu, MessageCircle } from 'lucide-react'
 
 import './layout.css'
 
@@ -33,9 +33,8 @@ function Topbar({
         <header className={`topbar ${isGuest ? 'topbar-guest' : ''}`}>
             {isGuest ? (
                 <button className="topbar-brand" onClick={onHome} aria-label="GdańskSięDzieje – strona główna">
-                    <span className="brand-icon" aria-hidden="true">
-                        <Sparkles size={19} />
-                    </span>
+                    {/* alt="" – nazwa aplikacji stoi obok jako tekst (jak w Sidebar) */}
+                    <img className="brand-logo topbar-logo" src="/logo-gdansk.svg" alt="" width="36" height="36" />
                     <span className="topbar-brand-text">
                         <span className="brand-name">GdańskSięDzieje</span>
                     </span>
