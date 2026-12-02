@@ -1,6 +1,8 @@
 /* Zakładka „Zaplanuj”: przełącznik trybu, wybór dnia i oś czasu planu */
-.plan-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-.plan-tabs button { padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: white; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+.plan-tabs { display: flex; gap: 8px; max-width: 1250px; margin: 0 auto; padding: 28px 6% 0; overflow-x: auto; scrollbar-width: none; }
+.plan-tabs::-webkit-scrollbar { display: none; }
+.plan-tabs + .dashboard { padding-top: 24px; }
+.plan-tabs button { flex: 0 0 auto; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--text); white-space: nowrap; }
 .plan-tabs button.active { background: var(--green); border-color: var(--green); color: white; }
 .plan-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
 .plan-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
@@ -9,7 +11,8 @@
 .plan-empty p { margin: 0 0 8px; }
 .plan-card .muted, .plan-empty .muted { color: var(--muted); font-size: 14px; }
 .plan-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.plan-header h2 { margin: 0; font-size: 20px; text-transform: capitalize; }
+.plan-header h2 { margin: 0; font-size: 20px; }
+.plan-header h2::first-letter, .guest-plan-day h3::first-letter { text-transform: uppercase; }
 .plan-header p { margin: 4px 0 0; }
 .plan-status { padding: 4px 10px; border-radius: 999px; background: var(--border); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .plan-status.accepted { background: var(--green); color: white; }
@@ -33,7 +36,7 @@
 .voice-drawer .voice-with-plan .voice-panel.voice-chat { margin: 0 auto; }
 .guest-plan-header { display: flex; align-items: center; gap: 8px; }
 .guest-plan-header h2 { margin: 0; font-size: 20px; }
-.guest-plan-day h3 { margin: 14px 0 2px; font-size: 16px; text-transform: capitalize; }
+.guest-plan-day h3 { margin: 14px 0 2px; font-size: 16px; }
 .guest-plan-panel .muted { color: var(--muted); font-size: 14px; margin: 6px 0; }
 .guest-plan-panel .plan-item { grid-template-columns: 70px 1fr auto; }
 .guest-plan-note { margin-top: 12px; }
@@ -45,3 +48,6 @@
 /* Tytuły-linki w osi czasu w kolorze aplikacji (czerwień), nie domyślny niebieski */
 .plan-item-main a { color: var(--green-dark); text-decoration-color: var(--green); }
 .plan-item-main a:hover { color: var(--green); }
+@media (max-width: 480px) {
+  .plan-tabs button { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 13px; text-align: center; }
+}

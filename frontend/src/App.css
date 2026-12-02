@@ -833,3 +833,7 @@
     white-space: normal;
   }
 }
+
+.welcome-section.auth-welcome .eyebrow {
+  justify-content: center;
+}
