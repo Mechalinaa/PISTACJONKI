@@ -26,31 +26,50 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
- * Cztery persony z zadania na PRAWDZIWYCH danych demo (data/events_gak.json + events_trojmiasto.json, 1-8.12.2026),
- * bez bazy. Sprawdza niezmienniki (link do źródła, współrzędne, brak nakładania) i zapisuje skrócone plany
- * do target/persona-plans.json - przykłady do raportu i docs/PLANS_API.md.
+ * Cztery persony z zadania na PRAWDZIWYCH danych demo (data/events_gak.json + events_trojmiasto.json
+ * + events_wbp.json, 1-8.12.2026), bez bazy. Sprawdza niezmienniki (link do źródła, współrzędne, godzina znana,
+ * brak nakładania - także w wariancie deszczowym) i zapisuje skrócone plany do target/persona-plans.json
+ * - przykłady do raportu i docs/PLANS_API.md.
  * Zegar: wt 1.12.2026 08:00. U Nowaków prognoza ze stuba: deszcz (80%).
+ *
+ * Dane WBP (biblioteka) celowo nie są przywiązane do konkretnych id - asercje sprawdzają właściwości
+ * (źródło "wbp-", cena, indoor, język), żeby odświeżenie pliku przez scraper nie psuło testu bez powodu.
  */
 class PlannerPersonasDemoTest {
 
     private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-01T07:00:00Z"), ZoneId.of("UTC"));
     private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final String WBP = "wbp-";
     private static List<EventDto> demo;
+    private static List<EventDto> withoutWbp;
+    private static Map<String, EventDto> byId;
     private static final Map<String, Object> OUTPUT = new LinkedHashMap<>();
 
     @BeforeAll
     static void load() {
-        demo = InMemoryEvents.load("../data/events_gak.json", "../data/events_trojmiasto.json");
+        withoutWbp = InMemoryEvents.load("../data/events_gak.json", "../data/events_trojmiasto.json");
+        List<EventDto> wbp = InMemoryEvents.load("../data/events_wbp.json");
+        assertThat(wbp).isNotEmpty().allSatisfy(e -> assertThat(e.id()).startsWith(WBP));
+        demo = Stream.concat(withoutWbp.stream(), wbp.stream()).toList();
+        byId = demo.stream().collect(Collectors.toMap(EventDto::id, Function.identity(), (a, b) -> a));
     }
 
     private static PlanService service(boolean rain) {
+        return service(rain, demo);
+    }
+
+    private static PlanService service(boolean rain, List<EventDto> data) {
         WeatherProvider weather = rain ? PlannerPersonasDemoTest::rain : (from, to) -> Optional.empty();
-        return new PlanService(InMemoryEvents.of(demo), new DistrictResolver(new DistrictCatalog()), weather, CLOCK, WARSAW);
+        return new PlanService(InMemoryEvents.of(data), new DistrictResolver(new DistrictCatalog()), weather, CLOCK, WARSAW);
     }
 
     private static Optional<Forecast> rain(LocalDateTime from, LocalDateTime to) {
@@ -72,14 +91,34 @@ class PlannerPersonasDemoTest {
                 .withNeeds(List.of("slowWalk")).withBudget(BigDecimal.valueOf(20));
         r = new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(), r.maxDistanceKm(),
                 r.excludeEventIds(), r.lang(), "seniorzy", r.indoorOnly(), r.maxEvents());
-        check("Krystyna (Orunia, laska, do 20 zł, wt 13-19)", service(false).plan(r));
+        PlanResponse plan = service(false).plan(r);
+        check("Krystyna (Orunia, laska, do 20 zł, wt 13-19)", plan);
+
+        // Budżet 20 zł: nieznana cena (częsta w WBP - "brak danych", nie "za darmo") nie wchodzi do planu.
+        assertThat(scheduledEvents(plan)).allSatisfy(e -> {
+            assertThat(e.price()).isNotNull();
+            assertThat(Boolean.TRUE.equals(e.price().isFree())
+                    || (e.price().min() != null && e.price().min().compareTo(BigDecimal.valueOf(20)) <= 0)).isTrue();
+        });
     }
 
     @Test
     void kubaWrzeszczFreeEvening() {
         PlanRequest r = request("Wrzeszcz", "2026-12-01T17:00:00+01:00", "2026-12-02T00:00:00+01:00")
                 .withBudget(BigDecimal.ZERO).withInterests(List.of("muzyka", "koncert", "film"));
-        check("Kuba (Wrzeszcz, 0 zł, wt od 17)", service(false).plan(r));
+        PlanResponse plan = service(false).plan(r);
+        check("Kuba (Wrzeszcz, 0 zł, wt od 17)", plan);
+
+        // Budżet 0 = tylko potwierdzone isFree == true (null w cenie to "nie wiemy", a nie "za darmo").
+        assertThat(scheduledEvents(plan)).isNotEmpty()
+                .allSatisfy(e -> assertThat(e.price().isFree()).as(e.id()).isTrue());
+        assertThat(plan.planB().replacements()).flatMap(PlanResponse.Replacement::alternatives)
+                .allSatisfy(a -> assertThat(byId.get(a.eventId()).price().isFree()).as(a.eventId()).isTrue());
+
+        // Dołożenie WBP nie może zawęzić wyboru: kandydatów do planu jest co najmniej tyle co bez biblioteki.
+        PlanResponse before = service(false, withoutWbp).plan(r);
+        assertThat(plan.stats().candidates()).isGreaterThan(before.stats().candidates());
+        assertThat(plan.stats().eligible()).isGreaterThanOrEqualTo(before.stats().eligible());
     }
 
     @Test
@@ -88,28 +127,118 @@ class PlannerPersonasDemoTest {
                 .withNeeds(List.of("family", "stroller"));
         r = new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(), r.maxDistanceKm(),
                 r.excludeEventIds(), r.lang(), "dzieci", r.indoorOnly(), r.maxEvents());
-        check("Nowakowie (Morena, wózek, dzieci 4 i 9, sobota 10-20, deszcz)", service(true).plan(r));
+        PlanResponse plan = service(true).plan(r);
+        check("Nowakowie (Morena, wózek, dzieci 4 i 9, sobota 10-20, deszcz)", plan);
+
+        // Deszcz: to, co dzieci faktycznie robią (plan główny albo wariant deszczowy), korzysta z bibliotek -
+        // zajęcia WBP są pod dachem (indoor=true wg źródła) i nie są oznaczone jako niedostępne dla dzieci.
+        List<EventDto> rainyDay = plan.planB().rainVariant() == null ? scheduledEvents(plan)
+                : eventsOf(plan.planB().rainVariant().items());
+        List<EventDto> library = rainyDay.stream().filter(e -> e.id().startsWith(WBP)).toList();
+        assertThat(library).as("zajęcia WBP pod dachem w deszczowy dzień").isNotEmpty()
+                .allSatisfy(e -> {
+                    assertThat(e.indoor()).as(e.id()).isTrue();
+                    assertThat(EventScorer.notForChildren(e.audience())).as(e.id()).isFalse();
+                });
+        // Wariant deszczowy powstaje tylko, gdy plan główny nie jest w całości pod dachem.
+        if (plan.planB().rainVariant() == null) {
+            assertThat(scheduledEvents(plan)).allSatisfy(e -> assertThat(e.indoor()).as(e.id()).isTrue());
+        }
     }
 
     @Test
     void olenaPrzymorzeMeetPeople() {
-        PlanRequest r = request("Przymorze", "2026-12-06T12:00:00+01:00", "2026-12-06T20:00:00+01:00")
-                .withInterests(List.of("spotkanie", "warsztaty"));
-        r = new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(), r.maxDistanceKm(),
-                r.excludeEventIds(), List.of("uk", "en"), r.audience(), r.indoorOnly(), r.maxEvents());
+        PlanRequest r = olena("2026-12-06T12:00:00+01:00", "2026-12-06T20:00:00+01:00");
         check("Olena (Przymorze, UK/EN, poznać ludzi, nd 12-20)", service(false).plan(r));
+        // W niedzielę 6.12 WBP nie ma żadnego wydarzenia z godziną (biblioteki zamknięte) - plan z GAK/Trojmiasto.pl.
+    }
+
+    @Test
+    void olenaPrzymorzeThursdayEnglishConversation() {
+        // Czwartek: w WBP są konwersacje po angielsku ("Let's talk!") - wydarzenie w języku Oleny, darmowe,
+        // "żeby poznać ludzi". Asercja po właściwościach: w planie jest wydarzenie WBP w języku en/uk.
+        PlanRequest r = olena("2026-12-03T15:00:00+01:00", "2026-12-03T21:00:00+01:00");
+        PlanResponse plan = service(false).plan(r);
+        check("Olena (Przymorze, UK/EN, poznać ludzi, czw 15-21)", plan);
+
+        List<EventDto> inLanguage = demo.stream()
+                .filter(e -> e.id().startsWith(WBP) && !Boolean.FALSE.equals(e.timeKnown()))
+                .filter(e -> e.languages() != null && e.languages().stream().anyMatch(List.of("en", "uk")::contains))
+                .filter(e -> !e.start().isBefore(r.from()) && e.start().isBefore(r.to()))
+                .toList();
+        assertThat(inLanguage).as("dane: wydarzenie WBP po angielsku/ukraińsku w czwartek").isNotEmpty();
+
+        // Do planu nie trafia (dwa punkty o 16:00 i 18:00 dają łącznie więcej niż jeden o 17:30), ale wydarzenie
+        // w języku Oleny musi przejść odrzucenia, a preferencja językowa musi realnie podnieść jego ocenę.
+        // Ocena przez ten sam EventScorer i te same parametry co w PlanService.
+        StartLocation start = przymorze();
+        PlanRequestNormalizer normalizer = new PlanRequestNormalizer(CLOCK, WARSAW);
+        EventScorer withLang = new EventScorer(normalizer.normalize(r, start).params(), EventScorer.IndoorMode.ANY, false);
+        PlanRequest noLang = new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(),
+                r.maxDistanceKm(), r.excludeEventIds(), null, r.audience(), r.indoorOnly(), r.maxEvents());
+        EventScorer withoutLang = new EventScorer(normalizer.normalize(noLang, start).params(), EventScorer.IndoorMode.ANY, false);
+        for (EventDto e : inLanguage) {
+            assertThat(withLang.evaluate(e)).as(e.id()).isInstanceOf(EventScorer.Candidate.class);
+            EventScorer.Candidate match = (EventScorer.Candidate) withLang.evaluate(e);
+            EventScorer.Candidate neutral = (EventScorer.Candidate) withoutLang.evaluate(e);
+            assertThat(match.why()).as(e.id()).anyMatch(w -> w.startsWith("język"));
+            assertThat(match.score()).as(e.id()).isCloseTo(neutral.score() + EventScorer.LANGUAGE_MATCH, within(1e-9));
+            assertThat(match.cost()).as("darmowe - bez bariery dla nowej osoby w mieście").isZero();
+        }
+        // TODO(planner): "Let's talk!" (en, darmowe, 16+) dostaje 13,6 pkt, a "Spotkania Klubu Origami"
+        //  (WBP, groups=[dzieci], ageMin 6, cena nieznana) 15,6 pkt - słowo "spotkanie" w tytule (+6+3) przebija
+        //  dopasowanie języka (+4), a zajęcia dla dzieci nie mają kary w planie dorosłej osoby bez potrzeby "family".
+        //  Po zmianie wag w EventScorer można włączyć mocniejszą asercję:
+        // assertThat(eventItems(plan.items())).anySatisfy(e -> assertThat(byId.get(e.eventId()).languages())
+        //         .containsAnyOf("en", "uk"));
+    }
+
+    private static StartLocation przymorze() {
+        DistrictResolver.Resolution resolution = new DistrictResolver(new DistrictCatalog()).resolve("Przymorze");
+        assertThat(resolution).isInstanceOf(DistrictResolver.Match.class);
+        DistrictResolver.Match match = (DistrictResolver.Match) resolution;
+        return new StartLocation(match.label(), match.lat(), match.lng());
+    }
+
+    private static PlanRequest olena(String from, String to) {
+        PlanRequest r = request("Przymorze", from, to).withInterests(List.of("spotkanie", "warsztaty"));
+        return new PlanRequest(r.start(), r.from(), r.to(), r.budget(), r.interests(), r.needs(), r.maxDistanceKm(),
+                r.excludeEventIds(), List.of("uk", "en"), r.audience(), r.indoorOnly(), r.maxEvents());
+    }
+
+    private static List<EventItem> eventItems(List<PlanItem> items) {
+        return items.stream().filter(EventItem.class::isInstance).map(EventItem.class::cast).toList();
+    }
+
+    private static List<EventDto> eventsOf(List<PlanItem> items) {
+        return eventItems(items).stream().map(e -> byId.get(e.eventId())).toList();
+    }
+
+    private static List<EventDto> scheduledEvents(PlanResponse plan) {
+        return eventsOf(plan.items());
+    }
+
+    /** Niezmienniki dla harmonogramu (plan główny i wariant deszczowy). */
+    private static void checkSchedule(List<PlanItem> items) {
+        for (int i = 1; i < items.size(); i++) {
+            assertThat(items.get(i).start()).isAfterOrEqualTo(items.get(i - 1).end());
+        }
+        assertThat(eventItems(items)).allSatisfy(e -> {
+            EventDto source = byId.get(e.eventId());
+            assertThat(source).as(e.eventId()).isNotNull();
+            // Godzina 00:00 przy timeKnown=false jest sztuczna - takie wydarzenie nie ma prawa być w harmonogramie.
+            assertThat(source.timeKnown()).as(e.eventId()).isNotEqualTo(false);
+            assertThat(e.url()).startsWith("https://").isEqualTo(source.url());
+            assertThat(e.venue().lat()).isNotNull();
+        });
     }
 
     private static void check(String persona, PlanResponse plan) {
         List<PlanItem> items = plan.items();
-        for (int i = 1; i < items.size(); i++) {
-            assertThat(items.get(i).start()).isAfterOrEqualTo(items.get(i - 1).end());
+        checkSchedule(items);
+        if (plan.planB().rainVariant() != null) {
+            checkSchedule(plan.planB().rainVariant().items());
         }
-        List<EventItem> events = items.stream().filter(EventItem.class::isInstance).map(EventItem.class::cast).toList();
-        assertThat(events).allSatisfy(e -> {
-            assertThat(e.url()).startsWith("https://");
-            assertThat(e.venue().lat()).isNotNull();
-        });
         assertThat(plan.message()).isNotBlank();
 
         Map<String, Object> summary = new LinkedHashMap<>();

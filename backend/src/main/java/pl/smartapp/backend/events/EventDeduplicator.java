@@ -49,6 +49,13 @@ final class EventDeduplicator {
     static final double TITLE_THRESHOLD = 0.8;
 
     /**
+     * Dopiski w tytułach, które jedno źródło dodaje, a drugie pomija: trojmiasto.pl pisze
+     * "Spotkanie autorskie z Moniką Milewską", biblioteka (WBP) "Spotkanie z Moniką Milewską wokół książki ...".
+     * Bez tego krótki tytuł przegrywa przez jedno słowo-wypełniacz (3/4 < 80%). Czas i miejsce nadal muszą się zgadzać.
+     */
+    private static final Set<String> TITLE_NOISE = Set.of("autorskie", "autorskim", "autorem");
+
+    /**
      * Słowa bez znaczenia przy porównaniu miejsc: miasto, skróty ulic, dopiski typu "wejście od".
      * "gak" - nazwy placówek GAK różnią się tylko dopiskiem ("GAK Winda" / "Winda"), a samo "GAK"
      * nie może sprawić, że "GAK Winda" i "GAK Plama" będą tym samym miejscem.
@@ -209,7 +216,7 @@ final class EventDeduplicator {
         return new Candidate(e,
                 localDay(e.getStart()),
                 e.getEnd() == null ? null : localDay(e.getEnd()),
-                words(e.getTitle(), Set.of()),
+                words(e.getTitle(), TITLE_NOISE),
                 words(venue == null ? null : venue.name(), VENUE_NOISE),
                 words(venue == null ? null : venue.address(), VENUE_NOISE));
     }

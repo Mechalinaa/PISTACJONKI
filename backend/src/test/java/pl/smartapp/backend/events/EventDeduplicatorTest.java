@@ -13,12 +13,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Test jednostkowy (bez Springa i bazy). Przypadki pochodzą z prawdziwych danych
  * data/events_gak.json + data/events_trojmiasto.json (zakres 2026-12-01..08) - tytuły i miejsca
  * są przepisane 1:1, bo cała trudność leży w tym, jak różnie źródła zapisują to samo.
+ * Przypadki WBP (biblioteka) vs trojmiasto.pl - z data/events_wbp.json + events_trojmiasto.json.
  */
 class EventDeduplicatorTest {
 
     private static final ZoneId ZONE = ZoneId.of("Europe/Warsaw");
 
     private final EventDeduplicator deduplicator = new EventDeduplicator(ZONE, List.of("gak", "trojmiasto"));
+    /** Kolejność jak w application.properties (app.events.source-priority). */
+    private final EventDeduplicator withLibrary = new EventDeduplicator(ZONE, List.of("gak", "wbp", "trojmiasto"));
 
     // ---- duplikaty, które MAJĄ zostać znalezione ----
 
@@ -112,6 +115,46 @@ class EventDeduplicatorTest {
                 .containsExactly(Map.entry("nowe-1", "trojmiasto-1"));
     }
 
+    @Test
+    void libraryEventReprintedByAggregatorKeepsLibrary() {
+        // trojmiasto.pl przedrukowuje spotkania z Biblioteki Oliwskiej: ten sam tytuł, adres zapisany inaczej.
+        Event trojmiasto = timed("trojmiasto-606604-2026-12-08", "Spotkanie autorskie z Pauliną Hendel",
+                "2026-12-08T18:00:00+01:00", "Biblioteka Oliwska", "Gdańsk, Opata Jacka Rybińskiego 9");
+        Event wbp = timed("wbp-36619-2026-12-08", "Spotkanie autorskie z Pauliną Hendel",
+                "2026-12-08T18:00:00+01:00", "Biblioteka Oliwska", "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa");
+        trojmiasto.setDescription("opis"); // pełniejszy przedruk nie przebija biblioteki (źródła pierwotnego)
+        trojmiasto.setBookingUrl("https://example.com/bilety");
+
+        assertThat(withLibrary.findDuplicates(List.of(trojmiasto, wbp)))
+                .containsExactly(Map.entry("trojmiasto-606604-2026-12-08", "wbp-36619-2026-12-08"));
+    }
+
+    @Test
+    void aggregatorShortTitleMatchesLibraryTitleWithAuthorName() {
+        // trojmiasto.pl: "z autorem" zamiast nazwiska i ucięty cudzysłów; WBP: pełny tytuł z nazwiskiem.
+        Event trojmiasto = timed("trojmiasto-606606-2026-12-04", "Spotkanie z autorem Delta. Przez Żuławy\"",
+                "2026-12-04T18:00:00+01:00", "Biblioteka Oliwska", "Gdańsk, Opata Jacka Rybińskiego 9");
+        Event wbp = timed("wbp-36581-2026-12-04",
+                "Spotkanie z Tomaszem Słomczyńskim wokół reportażu „Delta. Przez Żuławy”",
+                "2026-12-04T18:00:00+01:00", "Biblioteka Oliwska", "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa");
+
+        assertThat(withLibrary.findDuplicates(List.of(wbp, trojmiasto)))
+                .containsExactly(Map.entry("trojmiasto-606606-2026-12-04", "wbp-36581-2026-12-04"));
+    }
+
+    @Test
+    void authorMeetingFillerWordDoesNotHideDuplicate() {
+        // "autorskie" jest tylko w przedruku - bez pominięcia tego słowa krótszy tytuł miał 3/4 słów (< 80%).
+        Event trojmiasto = timed("trojmiasto-606763-2026-12-01", "Spotkanie autorskie z Moniką Milewską",
+                "2026-12-01T18:00:00+01:00", "Biblioteka Oliwska", "Gdańsk, Opata Jacka Rybińskiego 9");
+        Event wbp = timed("wbp-36568-2026-12-01",
+                "Spotkanie z Moniką Milewską wokół książki „Boskie trele. Szkice o Oświeceniu i Rewolucji”.",
+                "2026-12-01T18:00:00+01:00", "Biblioteka Oliwska", "ul. Opata J. Rybińskiego 9 80-320 Gdańsk Oliwa");
+
+        assertThat(withLibrary.findDuplicates(List.of(trojmiasto, wbp)))
+                .containsExactly(Map.entry("trojmiasto-606763-2026-12-01", "wbp-36568-2026-12-01"));
+    }
+
     // ---- podobne, ale RÓŻNE wydarzenia - nie wolno ich skleić ----
 
     @Test
@@ -190,6 +233,29 @@ class EventDeduplicatorTest {
 
         assertThat(deduplicator.sameEvent(a, b)).isFalse();
         assertThat(deduplicator.sameEvent(a, c)).isTrue();
+    }
+
+    @Test
+    void authorMeetingsWithDifferentAuthorsAreNotDuplicates() {
+        // Po pominięciu "autorskie" zostaje imię i nazwisko - dwie autorki o tym samym imieniu to nadal 2/3 słów.
+        Event hendel = timed("wbp-1", "Spotkanie autorskie z Pauliną Hendel", "2026-12-08T18:00:00+01:00",
+                "Biblioteka Oliwska", null);
+        Event prokop = timed("trojmiasto-1", "Spotkanie autorskie z Pauliną Prokop", "2026-12-08T18:00:00+01:00",
+                "Biblioteka Oliwska", null);
+
+        assertThat(withLibrary.findDuplicates(List.of(hendel, prokop))).isEmpty();
+    }
+
+    @Test
+    void libraryScreeningsAreNotTheWholeFestival() {
+        // WBP: pokazy EUROSHORTS w bibliotece 30.11-1.12; trojmiasto.pl: cały festiwal 30.11-6.12 "w Gdańsku".
+        Event wbp = untimed("wbp-36897", "Festiwal Filmowy EUROSHORTS", "2026-11-30T00:00:00+01:00",
+                "2026-12-01T23:59:00+01:00", "Biblioteka pod Żółwiem", "ul. Św. Ducha 111/113 80-834 Gdańsk Śródmieście");
+        Event trojmiasto = untimed("trojmiasto-599326",
+                "35. Międzynarodowy Festiwal Filmowy EUROSHORTS Młodzi Filmowcy 2026",
+                "2026-11-30T00:00:00+01:00", "2026-12-06T23:59:00+01:00", "Gdańsk", "Gdańsk");
+
+        assertThat(withLibrary.sameEvent(wbp, trojmiasto)).isFalse();
     }
 
     // ---- pomocnicze ----
