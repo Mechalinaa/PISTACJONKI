@@ -343,6 +343,11 @@ class PlannerRelevanceTest {
         assertThat(SameEvent.similarTitles(SameEvent.titleWords("„Danka złodziejka świąt” | Teatr Barnaby"),
                 SameEvent.titleWords("Spektakl \"Danka złodziejka świąt\", Teatr Barnaby, familijny"))).isTrue();
         assertThat(SameEvent.similarTitles(SameEvent.titleWords("Koncert"), SameEvent.titleWords("Koncert kolęd"))).isFalse();
+        // odmiana nazwiska w dwóch ogłoszeniach tej samej wystawy
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords("Daria Ziółkowska / Słomiany korowód marzeń o pięknym istnieniu"),
+                SameEvent.titleWords("Wystawa Darii Ziółkowskiej | Słomiany korowód marzeń o pięknym istnieniu"))).isTrue();
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords("Spotkanie autorskie z Martą Nowicką-Gawior"),
+                SameEvent.titleWords("Spotkanie autorskie z Moniką Milewską"))).isFalse();
         assertThat(SameEvent.similarTitles(SameEvent.titleWords("Ceramiczne skrzaty | Mikołajki ECS"),
                 SameEvent.titleWords("Piernikowa rodzina | Mikołajki w ECS"))).isFalse();
     }

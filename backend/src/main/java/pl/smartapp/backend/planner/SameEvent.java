@@ -13,12 +13,15 @@ import java.util.stream.Collectors;
  * (np. Trojmiasto.pl publikuje wystawę dwa razy z różnym zakresem dat).
  *
  * Reguła tytułu jak w EventDeduplicator: >= 80% słów krótszego tytułu występuje w dłuższym; tytuł jednowyrazowy
- * musi być identyczny. Ostrożniej niż tam: liczymy wszystkie słowa, także jednoliterowe ("Sala A" i "Sala B" to dwa
- * różne wydarzenia) - wolimy przepuścić podobny zamiennik niż wyrzucić inne wydarzenie.
+ * musi być identyczny. Różnice:
+ *  - słowa porównujemy po rdzeniu (pierwsze 4 znaki): ogłoszenia odmieniają nazwiska i nazwy
+ *    ("Daria Ziółkowska / Słomiany korowód..." i "Wystawa Darii Ziółkowskiej | Słomiany korowód..."),
+ *  - liczymy wszystkie słowa, także jednoliterowe ("Sala A" i "Sala B" to dwa różne wydarzenia).
  */
 final class SameEvent {
 
     static final double TITLE_THRESHOLD = 0.8;
+    static final int STEM = 4;
 
     private SameEvent() {
     }
@@ -28,7 +31,9 @@ final class SameEvent {
         if (normalized.isEmpty()) {
             return Set.of();
         }
-        return Arrays.stream(normalized.split(" ")).collect(Collectors.toUnmodifiableSet());
+        return Arrays.stream(normalized.split(" "))
+                .map(w -> w.length() > STEM ? w.substring(0, STEM) : w)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     static boolean similarTitles(Set<String> a, Set<String> b) {
