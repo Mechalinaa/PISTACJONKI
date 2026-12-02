@@ -19,7 +19,7 @@
   border-radius: 9px;
   padding: 10px 16px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -85,11 +85,51 @@
   font-size: 8px;
 }
 
-/* ---------- MENU BOCZNE ---------- */
+/* Gość nie ma menu bocznego – logo jest w górnym pasku na każdej szerokości */
+.topbar-guest .topbar-brand {
+  display: flex;
+}
 
-/* Gość: lżejsze menu – samo logo i Odkrywaj */
-.sidebar-guest .brand {
-  margin-bottom: 40px;
+/* ---------- MENU BOCZNE (tylko po zalogowaniu) ---------- */
+
+.sidebar-user {
+  border-top: 1px solid var(--border);
+  padding: 18px 8px 6px;
+}
+
+.sidebar-user-caption {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sidebar-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sidebar-signout:hover {
+  background: #f6f8f5;
+  border-color: #cbd9ca;
+}
+
+.sidebar-signout:focus-visible {
+  outline: 3px solid rgba(102, 134, 108, 0.35);
+  outline-offset: 2px;
 }
 
 /* Karta konta na dole menu (po zalogowaniu) */
@@ -146,15 +186,6 @@
 }
 
 @media (max-width: 700px) {
-  .topbar-guest .topbar-brand {
-    display: flex;
-  }
-
-  /* Na telefonie gość widzi logo zamiast okruszków */
-  .topbar-guest .breadcrumb {
-    display: none;
-  }
-
   .topbar-actions {
     gap: 8px;
   }
@@ -173,4 +204,9 @@
   .app.guest .accessibility-button {
     padding: 9px 10px;
   }
+}
+
+/* Większa czcionka – podpis logo w jednej linii */
+.brand-caption {
+  white-space: nowrap;
 }

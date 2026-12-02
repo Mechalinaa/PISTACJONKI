@@ -60,7 +60,7 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
 
     let kindLabel = 'Użytkownik'
     if (member.kind === 'DEPENDENT') {
-        kindLabel = member.relation ? `Podopieczny · ${RELATION_LABELS[member.relation]}` : 'Podopieczny'
+        kindLabel = member.relation ? `Osoba bliska · ${RELATION_LABELS[member.relation]}` : 'Osoba bliska'
     }
 
     return (
@@ -84,7 +84,7 @@ function MemberCard({ member, guardianName, byCode, canRemove, onEdit, onRemove 
                         )}
                         <span className="ui-badge">{kindLabel}</span>
                         {member.mine && member.kind === 'DEPENDENT' && (
-                            <span className="ui-badge green">Twój podopieczny</span>
+                            <span className="ui-badge green">Twoja osoba</span>
                         )}
                     </div>
                 </div>

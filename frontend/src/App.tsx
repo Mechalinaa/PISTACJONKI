@@ -1,12 +1,12 @@
-
 import { useEffect, useState } from 'react'
 
 import Sidebar from './layout/Sidebar'
 import Topbar from './layout/Topbar'
 
 import DiscoverPage from './pages/DiscoverPage'
+import PreferencesPage from './pages/PreferencesPage'
+import GroupsPage from './pages/GroupsPage'
 import MyPlanPage from './pages/MyPlanPage'
-import ProfilesPage from './pages/ProfilesPage'
 import SavedPage from './pages/SavedPage'
 import SettingsPage from './pages/SettingsPage'
 import AuthPage from './pages/AuthPage'
@@ -21,11 +21,11 @@ import type { AuthMode, PageName, Route } from './routes'
 
 import './App.css'
 
-// Tryb dostępności zapamiętujemy na tym urządzeniu (Ustawienia i przycisk w górnym pasku)
+// Tryb dostępności zapamiętujemy na tym urządzeniu (przycisk w górnym pasku)
 const ACCESSIBILITY_KEY = 'smartapp.accessibility'
 
 function App() {
-  const { status, me, retry } = useAuth()
+  const { status, me, retry, logout } = useAuth()
   const [route, setRoute] = useState<Route>(getInitialRoute)
   const [accessibility, setAccessibility] = useState(() => localStorage.getItem(ACCESSIBILITY_KEY) === 'on')
   const [mobileMenu, setMobileMenu] = useState(false)
@@ -84,6 +84,12 @@ function App() {
     navigate(target, { replace: true })
   }
 
+  // Po wylogowaniu wracamy do widoku gościa (strona główna)
+  const handleSignOut = () => {
+    logout()
+    navigate('Odkrywaj', { replace: true })
+  }
+
   const renderPage = () => {
     // Chroniona strona, gdy stan logowania nie jest jeszcze znany
     if (isProtected(route.page) && !isAuthenticated && !needsLogin) {
@@ -99,36 +105,35 @@ function App() {
     }
 
     switch (shownPage) {
+      case 'Preferencje':
+        return <PreferencesPage />
+
+      case 'Grupy':
+        return <GroupsPage />
+
       case 'Mój plan':
         return <MyPlanPage />
 
       case 'Zapisane':
         return <SavedPage />
 
-      case 'Profile i grupy':
-        return <ProfilesPage />
-
       case 'Ustawienia':
         return <SettingsPage accessibility={accessibility} setAccessibility={setAccessibility} />
 
       case 'Moje konto':
-        return (
-          <AccountPage onSignedOut={() => navigate('Odkrywaj', { replace: true })} />
-        )
+        return <AccountPage onSignedOut={() => navigate('Odkrywaj', { replace: true })} />
 
       case 'Logowanie':
-        return (
-          <AuthPage
-            mode={route.authMode}
-            onModeChange={changeAuthMode}
-            onSuccess={handleAuthSuccess}
-          />
-        )
+        return <AuthPage mode={route.authMode} onModeChange={changeAuthMode} onSuccess={handleAuthSuccess} />
 
+      // Odkrywaj i Mapa to ten sam komponent w tym samym miejscu drzewa – React zachowuje jego stan,
+      // więc kryteria wyszukiwania i pobrane wydarzenia są wspólne (bez ponownego pobierania).
+      case 'Mapa':
       default:
         return (
           <DiscoverPage
-            onEditProfile={() => navigate('Profile i grupy')}
+            view={shownPage === 'Mapa' ? 'map' : 'list'}
+            onEditProfile={() => navigate('Preferencje')}
             onLogin={() => openAuth('login')}
             onRegister={() => openAuth('register')}
           />
@@ -137,37 +142,38 @@ function App() {
   }
 
   return (
-      <div className={`app ${accessibility ? 'accessible' : ''} ${isAuthenticated ? '' : 'guest'}`}>
-
+    <div className={`app ${accessibility ? 'accessible' : ''} ${isAuthenticated ? '' : 'guest'}`}>
+      {/* Menu boczne tylko po zalogowaniu – gość ma prosty widok bez menu */}
+      {isAuthenticated && me && (
         <Sidebar
-            activePage={shownPage}
-            setActivePage={(page) => navigate(page as PageName)}
-            mobileMenu={mobileMenu}
-            setMobileMenu={setMobileMenu}
-            userName={isAuthenticated && me ? me.profile.displayName : null}
+          activePage={shownPage}
+          setActivePage={navigate}
+          mobileMenu={mobileMenu}
+          setMobileMenu={setMobileMenu}
+          userName={me.profile.displayName}
+          onSignOut={handleSignOut}
+        />
+      )}
+
+      <main className="main-content">
+        <Topbar
+          activePage={shownPage}
+          accessibility={accessibility}
+          setAccessibility={setAccessibility}
+          setMobileMenu={setMobileMenu}
+          isGuest={!isAuthenticated}
+          showAuthButtons={status === 'anonymous' || status === 'error'}
+          onLogin={() => openAuth('login')}
+          onRegister={() => openAuth('register')}
+          onHome={() => navigate('Odkrywaj')}
         />
 
-        <main className="main-content">
+        {renderPage()}
 
-          <Topbar
-              activePage={shownPage}
-              accessibility={accessibility}
-              setAccessibility={setAccessibility}
-              setMobileMenu={setMobileMenu}
-              isGuest={!isAuthenticated}
-              showAuthButtons={status === 'anonymous'}
-              onLogin={() => openAuth('login')}
-              onRegister={() => openAuth('register')}
-              onHome={() => navigate('Odkrywaj')}
-          />
-
-          {renderPage()}
-
-          {/* Asystent głosowy ElevenLabs – na każdej stronie; rozmowa trwa także po zmianie strony */}
-          <VoiceAssistant />
-
-        </main>
-      </div>
+        {/* Asystent głosowy ElevenLabs – osobny przycisk na każdej stronie, dla gościa i zalogowanego */}
+        <VoiceAssistant />
+      </main>
+    </div>
   )
 }
 

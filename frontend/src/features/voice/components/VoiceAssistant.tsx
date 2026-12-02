@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { Loader2, Mic } from 'lucide-react'
 
 import SideDrawer from '../../../components/SideDrawer'
+import { onOpenVoiceAssistant } from '../voiceEvents'
 import type { VoiceSessionProps } from './VoiceSession'
 import '../voice.css'
 
@@ -35,6 +36,13 @@ function VoiceAssistant() {
     }
 
     const closePanel = () => setOpen(false)
+
+    // Otwarcie z innego miejsca aplikacji (np. karta „Porozmawiaj z asystentem” na stronie głównej)
+    const openPanelRef = useRef(openPanel)
+    useEffect(() => {
+        openPanelRef.current = openPanel
+    })
+    useEffect(() => onOpenVoiceAssistant(() => openPanelRef.current()), [])
 
     return (
         <>

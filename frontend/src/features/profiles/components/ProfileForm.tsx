@@ -53,8 +53,8 @@ function ProfileForm({ target, hasHealthConsent, onSaved, onConsentGiven, onClos
         target.type === 'self'
             ? 'Edytuj swój profil'
             : target.type === 'newDependent'
-              ? 'Nowy profil podopiecznego'
-              : 'Edytuj profil podopiecznego'
+              ? 'Nowa osoba'
+              : 'Edytuj osobę'
 
     let content
     if (target.type !== 'newDependent' && loading) {

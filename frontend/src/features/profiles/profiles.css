@@ -18,7 +18,7 @@
 }
 
 .profiles-count {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0;
@@ -108,7 +108,7 @@
 
 .profile-facts-line {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: #5d685f;
 }
 
@@ -120,7 +120,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: #4e5a50;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .profile-card-label-title {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -151,7 +151,7 @@
 
 .profile-note {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-style: italic;
   color: #687269;
   line-height: 1.55;
@@ -163,7 +163,7 @@
   align-items: center;
   gap: 7px;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -195,7 +195,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   margin: 0 0 3px;
   color: var(--text);
@@ -223,7 +223,7 @@
 .optional {
   font-weight: 500;
   color: #a2aaa2;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .profile-form-subsection {
@@ -233,7 +233,7 @@
 .profile-form-label {
   display: block;
   color: #657067;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   margin-bottom: 2px;
 }
@@ -314,7 +314,7 @@
   background: white;
   color: #5d685f;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.15s;
@@ -347,7 +347,7 @@
   border: 1px solid currentColor;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   font-style: italic;
   opacity: 0.7;
@@ -371,11 +371,11 @@
   align-items: center;
   gap: 9px;
   color: #5e4a7d;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .health-consent-text {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   color: #4e5a50;
 }
@@ -409,7 +409,7 @@
 .app.accessible .profile-facts-line,
 .app.accessible .profile-label-option,
 .app.accessible .health-consent-text {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* ---------- RESPONSYWNOŚĆ ---------- */
@@ -431,4 +431,21 @@
   .ui-section-heading .submit-button {
     width: 100%;
   }
+}
+
+/* ---------- ZAKŁADKA PREFERENCJE ---------- */
+
+.preferences-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.preferences-actions button {
+  min-height: 44px;
+}
+
+.preferences-note {
+  margin-top: 20px;
 }

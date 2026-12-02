@@ -43,23 +43,23 @@ function AddDependentToGroup({ groupId, availableDependents, onAdded }: AddDepen
         <section className="ui-card add-dependent">
             <h3>
                 <UserPlus size={17} />
-                Dodaj swojego podopiecznego
+                Dodaj jedną ze swoich osób
             </h3>
             <p className="ui-muted">
-                Członkowie grupy zobaczą cały profil podopiecznego (bez możliwości edycji).
+                Członkowie grupy zobaczą cały profil tej osoby (bez możliwości edycji).
             </p>
 
             <form className="ui-form add-dependent-form" onSubmit={handleSubmit} noValidate>
                 <div className="form-field">
                     <select
                         value={selectedId}
-                        aria-label="Podopieczny"
+                        aria-label="Osoba"
                         onChange={(e) => {
                             setSelectedId(e.target.value)
                             setError('')
                         }}
                     >
-                        <option value="">Wybierz podopiecznego…</option>
+                        <option value="">Wybierz osobę…</option>
                         {availableDependents.map((dependent) => (
                             <option key={dependent.id} value={dependent.id}>
                                 {dependent.displayName}

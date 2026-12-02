@@ -74,7 +74,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -120,7 +120,7 @@
   padding: 0 14px;
   border-radius: 9px;
   font-family: 'Manrope', monospace;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -213,7 +213,7 @@
 }
 
 .invite-code-box span {
-  font-size: 11px;
+  font-size: 12px;
   color: #5d685f;
 }
 
@@ -242,7 +242,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 16px;
   margin: 0 0 4px;
 }
 
@@ -302,7 +302,7 @@
 
 .member-title h4 {
   font-family: 'Manrope', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   margin: 2px 0 6px;
   overflow-wrap: anywhere;
 }
@@ -310,7 +310,7 @@
 .member-you {
   font-weight: 600;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-left: 6px;
 }
 
@@ -325,7 +325,7 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
   color: #687269;
   background: #f6f7f5;

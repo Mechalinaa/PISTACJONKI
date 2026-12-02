@@ -5,7 +5,7 @@ export const RELATION_LABELS: Record<Relation, string> = {
     CHILD: 'Dziecko',
     SENIOR: 'Senior',
     PARTNER: 'Partner / partnerka',
-    OTHER: 'Inna osoba',
+    OTHER: 'Znajomy / inna osoba',
 }
 
 export const MAX_DEPENDENTS = 10
