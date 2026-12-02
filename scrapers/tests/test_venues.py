@@ -307,3 +307,50 @@ def test_cli_runs_enrichment_unless_disabled(monkeypatch, tmp_path, extra, calle
     monkeypatch.setattr(cli, "enrich_venues", fake_enrich)
     assert cli.main(complete_adapter_factory, ARGS + ["--out", str(tmp_path / "o.json")] + extra) == 0
     assert bool(calls) is called
+
+
+# --- współrzędne ze słownika i dopasowanie do ulicy (audyt docs/DATA_QUALITY.md) ---------------------
+OPERA = {
+    "key": {"name": "opera baltycka", "address": "zwyciestwa 15", "lat": 54.372638, "lng": 18.625146},
+    "venue": {"name": "Opera Bałtycka", "address": "Gdańsk, al. Zwycięstwa 15"},
+    "osm": {"type": "relation", "id": 4602232, "names": ["opera baltycka"], "lat": 54.37264, "lng": 18.62515},
+    "result": {"indoor": True, "wheelchair": None, "accessibleToilet": None, "rules": ["amenity=theatre"]},
+}
+TARG_RYBNY_STREET = {
+    "key": {"name": "targ rybny", "address": "targ rybny 6c", "lat": 54.353261, "lng": 18.657313},
+    "venue": {"name": "Targ Rybny", "address": "Gdańsk, Targ Rybny 6C"},
+    "osm": {"type": "way", "id": 174189327, "names": ["targ rybny"], "tags": {"highway": "residential"}},
+    "result": {"indoor": False, "wheelchair": None, "accessibleToilet": None, "rules": ["highway=residential"]},
+}
+
+
+def test_coords_by_name_when_source_gives_no_address():
+    e = _event(name="Opera Bałtycka", address=None, lat=None, lng=None)   # strona spektaklu: sama nazwa sceny
+    stats = enrich([e], VenueIndex([OPERA]))
+    assert (e.venue.lat, e.venue.lng) == (54.37264, 18.62515)
+    assert "venue:latlng:osm" in e.tags and "osm:relation/4602232" in e.tags
+    assert stats.coords_by_name == 1 and e.indoor is True
+
+
+def test_coords_by_same_name_and_address_when_geocoder_rejected_street_point():
+    e = _event(name="Opera Bałtycka", address="Gdańsk, al. Zwycięstwa 15", lat=None, lng=None)
+    enrich([e], VenueIndex([OPERA]))
+    assert e.venue.lat == 54.37264
+
+
+def test_no_coords_by_name_for_generic_or_ambiguous_names():
+    other = json.loads(json.dumps(OPERA))
+    other["osm"]["id"] = 1
+    assert VenueIndex([OPERA, other]).find_by_name("Opera Bałtycka") is None   # dwa różne obiekty
+    assert VenueIndex([OPERA]).find_by_name("Kino") is None                   # same słowa ogólne
+    assert VenueIndex([OPERA]).find_by_name("Gdańsk") is None
+    e = _event(name="Stara Apteka", address=None, lat=None, lng=None)
+    enrich([e], VenueIndex([OPERA]))
+    assert e.venue.lat is None and e.tags == []
+
+
+def test_street_object_does_not_describe_numbered_venue():
+    # restauracja „Targ Rybny” pod numerem 6C ≠ ulica Targ Rybny (highway) → indoor zostaje null
+    e = _event(name="Targ Rybny", address="Gdańsk, Targ Rybny 6C", lat=54.353261, lng=18.657313)
+    stats = enrich([e], VenueIndex([TARG_RYBNY_STREET]))
+    assert e.indoor is None and stats.skipped_street == 1

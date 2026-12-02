@@ -21,6 +21,7 @@ import re
 from datetime import date, datetime
 from typing import Any
 
+from ..core.audience import detect_audience, merge_audience
 from ..core.event import GDANSK_BBOX, Accessibility, Audience, Event, Price, Raw, Source, Venue, iso
 from ..core.geocode import geocode_query
 from ..core.occurrences import Warn, apply_description_schedule, build_occurrences
@@ -313,6 +314,10 @@ def normalize(
     groups = parse_audience(labels, warn)
     if re.search(r"\brodzin|\bfamilij", title, re.I) and "rodziny" not in groups:
         groups.append("rodziny")
+    age_min = detect_age_min([title, detail.get("shortDescription") or "", text])
+    aud = merge_audience(groups, age_min, True if "rodziny" in groups else None, True if "seniorzy" in groups else None,
+                         None, detect_audience(title, full_text))
+    groups = aud.groups
 
     filia = detail.get("filia")
     address = (filia_info or {}).get("address")
@@ -347,20 +352,20 @@ def normalize(
             title=f"{title}{occ.title_suffix}",
             description=truncate(detail.get("shortDescription") or text or None),
             category=category,
-            tags=list(dict.fromkeys(labels + (detail.get("tags") or []))),
+            tags=list(dict.fromkeys(labels + (detail.get("tags") or []) + aud.tags)),
             start=iso(occ.start),
             end=iso(occ.end) if occ.end else None,
             venue=Venue(**vars(venue)),
             price=Price(min=p.min, max=p.max, isFree=p.isFree, raw=p.raw),
             indoor=indoor,
             audience=Audience(
-                ageMin=detect_age_min([title, detail.get("shortDescription") or "", text]),
-                familyFriendly=True if "rodziny" in groups else None,
-                seniorFriendly=True if "seniorzy" in groups else None,
-                groups=groups,
+                ageMin=aud.ageMin,
+                familyFriendly=aud.familyFriendly,
+                seniorFriendly=aud.seniorFriendly,
+                groups=list(groups),
             ),
             languages=detect_languages(title, full_text),
-            accessibility=Accessibility(),
+            accessibility=Accessibility(signLanguage=aud.signLanguage),
             registrationRequired=detect_registration(title, full_text),
             source=Source(SOURCE_NAME, SOURCE_URL),
             url=url,
