@@ -106,7 +106,8 @@
 }
 
 .prefs-save:disabled {
-  background: #aab5a9;
+  background: var(--green);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

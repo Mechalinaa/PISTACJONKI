@@ -169,12 +169,6 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                     </fieldset>
                 )}
 
-                {ofType('NEED').length > 0 && (
-                    <fieldset className="prefs-group">
-                        <legend>Dostępność i potrzeby</legend>
-                        <ProfileLabels labels={ofType('NEED')} selected={values.labels} onChange={updateList('labels')} />
-                    </fieldset>
-                )}
             </section>
 
             {consentRequired && (
