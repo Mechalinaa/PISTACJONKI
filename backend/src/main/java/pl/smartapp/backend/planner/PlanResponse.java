@@ -17,6 +17,7 @@ import java.util.Map;
  * @param request     znormalizowane żądanie - klient zmienia je i wysyła ponownie (planner jest bezstanowy)
  * @param adjustments gotowe polecenia do przycisków UI (POST /api/plans/adjust)
  * @param note        przypomnienie, co jest szacunkiem
+ * @param personalizedFor imiona osób, dla których dopasowano plan ("Plan dla: ..."); null = plan anonimowy
  */
 public record PlanResponse(
         String message,
@@ -26,7 +27,8 @@ public record PlanResponse(
         PlanStats stats,
         PlanRequest request,
         List<Adjustment> adjustments,
-        String note
+        String note,
+        List<String> personalizedFor
 ) {
 
     public static final String NOTE = "Czasy dojazdu (travel), długości wydarzeń z endEstimated=true i wizyty "

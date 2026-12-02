@@ -20,8 +20,10 @@ import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
@@ -108,10 +110,20 @@ public final class PlanRequestNormalizer {
         PlanRequest echo = new PlanRequest(
                 start == null ? null : new StartPoint(start.label(), start.lat(), start.lng()),
                 from.toOffsetDateTime(), to.toOffsetDateTime(), budget, interestLabels,
-                needs.stream().map(Need::code).toList(), maxDistanceKm, excluded, lang, audience, indoorOnly, maxEvents);
+                needs.stream().map(Need::code).toList(), maxDistanceKm, excluded, lang, audience, indoorOnly, maxEvents,
+                profileIds(request.profileIds()), request.groupId());
         PlanParams params = new PlanParams(start, from, to, budget, interests, needs, maxDistanceKm,
                 new LinkedHashSet<>(excluded), lang, audienceGroups(audience), indoorOnly, maxEvents);
         return new Normalized(echo, params);
+    }
+
+    /** Bez null i duplikatów; pusta lista -> null (plan bez profilu). */
+    static List<UUID> profileIds(List<UUID> values) {
+        if (values == null) {
+            return null;
+        }
+        List<UUID> ids = values.stream().filter(Objects::nonNull).distinct().toList();
+        return ids.isEmpty() ? null : ids;
     }
 
     // ---------------------------------------------------------------- okno czasu
