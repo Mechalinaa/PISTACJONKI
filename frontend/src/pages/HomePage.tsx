@@ -23,7 +23,7 @@ function HomePage({ onSearch, onMap, onCategory }: HomePageProps) {
                     <Search size={34} aria-hidden="true" />
                     <span>Szukaj wydarzeń</span>
                 </button>
-                <button type="button" className="home-action agent" onClick={openVoiceAssistant} aria-haspopup="dialog">
+                <button type="button" className="home-action agent" onClick={() => openVoiceAssistant()} aria-haspopup="dialog">
                     <MessageCircle size={34} aria-hidden="true" />
                     <span>Porozmawiaj z agentem</span>
                 </button>

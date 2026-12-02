@@ -10,6 +10,7 @@ import {
     Navigation,
     Sparkles,
     Ticket,
+    Umbrella,
 } from 'lucide-react'
 
 import type { Event } from '../types/event'
@@ -22,6 +23,7 @@ import {
     getCategoryLabel,
 } from '../utils/eventUtils'
 import EventImage from './EventImage'
+import GoingButton from '../../myday/components/GoingButton'
 
 type EventCardProps = {
     event: Event
@@ -30,10 +32,18 @@ type EventCardProps = {
     isSaved: boolean
     onToggleSave: (id: string) => void
     onOpenDetails: (event: Event) => void
+    planB?: boolean // zakładka Plan B: plakietka INDOOR i przycisk „Dodaj do Planu B”
 }
 
-function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails }: EventCardProps) {
+function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails, planB = false }: EventCardProps) {
     const time = formatEventTime(event)
+    const saveLabel = planB
+        ? isSaved
+            ? 'Usuń z Planu B'
+            : 'Dodaj do Planu B'
+        : isSaved
+          ? 'Usuń z zapisanych'
+          : 'Zapisz wydarzenie'
 
     return (
         <article className="discover-event-card">
@@ -47,8 +57,8 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                     className={`discover-save-button ${isSaved ? 'saved' : ''}`}
                     onClick={() => onToggleSave(event.id)}
                     aria-pressed={isSaved}
-                    aria-label={isSaved ? 'Usuń z zapisanych' : 'Zapisz wydarzenie'}
-                    title={isSaved ? 'Usuń z zapisanych' : 'Zapisz wydarzenie'}
+                    aria-label={saveLabel}
+                    title={saveLabel}
                 >
                     {isSaved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
                 </button>
@@ -99,6 +109,14 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                 </ul>
 
                 <div className="discover-event-tags">
+                    {/* Plan B: wyjaśnienie, dlaczego wydarzenie jest propozycją na deszcz (indoor ze źródła/słownika miejsc) */}
+                    {planB && event.indoor === true && (
+                        <span className="discover-tag">
+                            <Umbrella size={13} />
+                            INDOOR · pod dachem
+                        </span>
+                    )}
+
                     {event.price.isFree === true ? (
                         <span className="discover-tag free">
                             <Ticket size={13} />
@@ -140,6 +158,8 @@ function EventCard({ event, match, isGroup, isSaved, onToggleSave, onOpenDetails
                         )}
                     </>
                 )}
+
+                <GoingButton eventId={event.id} />
 
                 <button
                     type="button"

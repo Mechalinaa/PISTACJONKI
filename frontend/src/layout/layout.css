@@ -250,3 +250,54 @@
 .brand-caption {
   white-space: nowrap;
 }
+
+/* Pasek nie ma stałej wysokości – przy zawinięciu przycisków rośnie, zamiast nachodzić na treść strony */
+.topbar {
+  height: auto;
+  min-height: 75px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Telefon: gość ma w pasku logo, agenta, dostępność i logowanie – mieszczą się w jednym wierszu */
+@media (max-width: 480px) {
+  .topbar {
+    flex-wrap: nowrap;
+    min-height: 64px;
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 8px;
+  }
+
+  .topbar-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* Napis „Dostępność” tylko dla czytników ekranu – na ekranie zostaje ikona */
+  .accessibility-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .topbar-login,
+  .topbar-register,
+  .accessibility-button,
+  .topbar-agent {
+    min-height: 40px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* Bardzo wąski ekran: „Załóż konto” jest na stronie logowania (zakładka Rejestracja) */
+@media (max-width: 380px) {
+  .topbar-guest .topbar-register {
+    display: none;
+  }
+}

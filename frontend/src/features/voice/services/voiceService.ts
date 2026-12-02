@@ -6,6 +6,7 @@
 // - 429: komunikat z czasem oczekiwania, BEZ automatycznego ponawiania.
 
 import { IS_BACKEND_CONFIGURED, apiUrl } from '../../../services/apiConfig'
+import { getApiToken } from '../../../services/apiClient'
 import type { VoiceError } from '../types/voice'
 
 export class VoiceServiceError extends Error {
@@ -53,7 +54,12 @@ async function rateLimitError(response: Response): Promise<VoiceError> {
     }
 }
 
-export async function fetchSignedUrl(): Promise<string> {
+export interface SignedSession {
+    signedUrl: string
+    userToken: string // '' = gość (narzędzia z kontem odpowiedzą „zaloguj się”)
+}
+
+export async function fetchSignedUrl(): Promise<SignedSession> {
     // Bez adresu backendu (tryb demo) nie ma skąd wziąć signed URL
     if (!IS_BACKEND_CONFIGURED) {
         console.warn('[Asystent głosowy] Brak VITE_API_URL w frontend/.env.local – nie ma skąd pobrać signed URL.')
@@ -62,8 +68,11 @@ export async function fetchSignedUrl(): Promise<string> {
 
     let response: Response
     try {
+        // Zalogowany: backend wydaje razem z adresem jednorazowy token sesji agenta (userToken).
+        // Agent odsyła go w nagłówku X-Agent-Session – tożsamość ustala backend, nie model.
+        const token = getApiToken()
         response = await fetch(apiUrl('/api/elevenlabs/signed-url'), {
-            headers: { Accept: 'application/json' },
+            headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
             cache: 'no-store',
         })
     } catch {
@@ -81,9 +90,9 @@ export async function fetchSignedUrl(): Promise<string> {
         throw new VoiceServiceError({ kind: 'unavailable', message: 'Nie udało się uruchomić rozmowy.' })
     }
 
-    const body = (await response.json().catch(() => null)) as { signedUrl?: unknown } | null
+    const body = (await response.json().catch(() => null)) as { signedUrl?: unknown; userToken?: unknown } | null
     if (!body || typeof body.signedUrl !== 'string' || !body.signedUrl.startsWith('wss://')) {
         throw new VoiceServiceError({ kind: 'unavailable', message: 'Nie udało się uruchomić rozmowy.' })
     }
-    return body.signedUrl
+    return { signedUrl: body.signedUrl, userToken: typeof body.userToken === 'string' ? body.userToken : '' }
 }

@@ -1,0 +1,277 @@
+[
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "get_user_preferences",
+      "description": "Zapisane preferencje zalogowanego użytkownika (zainteresowania, języki, budżet). Wywołaj na początku planowania dnia, zanim zapytasz o rzeczy, które już znasz. 401 = rozmówca nie jest zalogowany: powiedz, że planowanie z zapisem wymaga logowania w aplikacji.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/me/preferences",
+        "method": "GET",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "generate_day_plan",
+      "description": "Układa propozycję planu całego dnia z prawdziwych wydarzeń, z posiłkami i przerwami, i zapisuje ją jako szkic (NIE jako zaakceptowany plan). Wywołaj, gdy znasz dzień i godziny. Przeczytaj spoken, potem na prośbę szczegóły z items. Zmiana: wywołaj ponownie z planId i command. Niczego nie dopowiadaj spoza odpowiedzi.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/day-plans/generate",
+        "method": "POST",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "request_body_schema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Dzień: today, tomorrow, nazwa dnia tygodnia albo RRRR-MM-DD. Domyślnie {{plan_date}}."
+            },
+            "fromHour": {
+              "type": "string",
+              "description": "Od której godziny, np. 10 albo 13:30."
+            },
+            "toHour": {
+              "type": "string",
+              "description": "Do której godziny, np. 21."
+            },
+            "district": {
+              "type": "string",
+              "description": "Skąd rusza rozmówca (dzielnica, w mianowniku). Pomiń, jeśli nie powiedział."
+            },
+            "budget": {
+              "type": "number",
+              "description": "Łączny budżet w zł; 0 = tylko bezpłatne. Pomiń, jeśli nie mówił o pieniądzach."
+            },
+            "interests": {
+              "type": "string",
+              "description": "Dodatkowe zainteresowania po przecinku. Zapisane preferencje backend dodaje sam."
+            },
+            "needs": {
+              "type": "string",
+              "description": "Potrzeby po przecinku: wheelchair, stepFree, family, stroller, slowWalk, toilet."
+            },
+            "audience": {
+              "type": "string",
+              "description": "Z kim idzie: dzieci, rodziny, mlodziez, dorosli, seniorzy."
+            },
+            "indoor": {
+              "type": "boolean",
+              "description": "true = tylko pod dachem."
+            },
+            "excludeEventIds": {
+              "type": "string",
+              "description": "Id wydarzeń z items, których rozmówca nie chce, po przecinku."
+            },
+            "command": {
+              "type": "string",
+              "description": "Zmiana poprzedniego planu: bliżej, taniej, za darmo, pod dachem, bez wieczoru, zamień <id>."
+            },
+            "planId": {
+              "type": "string",
+              "description": "Id poprzedniej propozycji przy zmianie planu (z odpowiedzi generate_day_plan)."
+            },
+            "notes": {
+              "type": "string",
+              "description": "Krótka notatka od rozmówcy do planu."
+            },
+            "replyLang": {
+              "type": "string",
+              "description": "Język rozmowy.",
+              "enum": [
+                "pl",
+                "en",
+                "uk"
+              ]
+            }
+          },
+          "required": []
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "save_day_plan",
+      "description": "Zapisuje (akceptuje) propozycję planu. Wywołaj TYLKO po wyraźnej zgodzie rozmówcy (\"tak, zapisz\"). Podaj planId z ostatniej odpowiedzi generate_day_plan. Sukces ogłoś dopiero po odpowiedzi ze status=ACCEPTED.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/day-plans",
+        "method": "POST",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "request_body_schema": {
+          "type": "object",
+          "properties": {
+            "planId": {
+              "type": "string",
+              "description": "Id propozycji z generate_day_plan."
+            }
+          },
+          "required": [
+            "planId"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "get_day_plan",
+      "description": "Plan użytkownika na dany dzień (zapisany, a gdy go nie ma – ostatnia propozycja). Wywołaj, gdy rozmówca pyta, co ma zaplanowane.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/day-plans",
+        "method": "GET",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "query_params_schema": {
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "RRRR-MM-DD, today albo tomorrow."
+            }
+          },
+          "required": []
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "add_event_to_my_day",
+      "description": "Dodaje wydarzenie do zakładki „Mój dzień” („Wybieram się”). Wywołaj tylko, gdy rozmówca wyraźnie chce iść na KONKRETNE wydarzenie i znasz jego id z search_events / get_event_details / planu. Gdy pasuje kilka wydarzeń – najpierw dopytaj. Przeczytaj pole message; nie mów o sukcesie przed odpowiedzią.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/events/{eventId}/participation",
+        "method": "POST",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "path_params_schema": {
+          "eventId": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z wyników wyszukiwania)."
+          }
+        },
+        "request_body_schema": {
+          "type": "object",
+          "description": "Opcjonalnie: notatka.",
+          "properties": {
+            "note": {
+              "type": "string",
+              "description": "Nie wypełniaj – pole techniczne."
+            }
+          },
+          "required": []
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "remove_event_from_my_day",
+      "description": "Usuwa wydarzenie z „Mój dzień”. Wywołaj tylko na wyraźną prośbę i ze znanym id; gdy niejasne – dopytaj. Przeczytaj pole message.",
+      "response_timeout_secs": 15,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/events/{eventId}/participation",
+        "method": "DELETE",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "path_params_schema": {
+          "eventId": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z wyników wyszukiwania)."
+          }
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "add_event_to_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Dodaje wydarzenie do planu dnia gościa (panel po lewej w aplikacji, zapis w przeglądarce). Wywołaj, gdy rozmówca wyraźnie chce iść na KONKRETNE wydarzenie; przy kilku pasujących najpierw dopytaj. Potwierdź dopiero po odpowiedzi narzędzia i przeczytaj ją.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z search_events albo z get_guest_plan). Nigdy nie czytaj go na głos."
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "remove_event_from_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Usuwa wydarzenie z planu dnia gościa. Gdy nie wiesz, które – najpierw get_guest_plan i dopytaj. Potwierdź dopiero po odpowiedzi narzędzia.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z search_events albo z get_guest_plan). Nigdy nie czytaj go na głos."
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "get_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Zwraca wydarzenia w planie dnia gościa (z id). Użyj, gdy rozmówca pyta, co ma w planie, albo żeby ustalić, co usunąć.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  }
+]

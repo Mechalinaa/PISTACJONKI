@@ -20,9 +20,15 @@ interface EventRepository extends JpaRepository<Event, String>, JpaSpecification
     @Query("select e.id from Event e where e.id in :ids")
     List<String> findExistingIds(@Param("ids") Collection<String> ids);
 
-    /** Id wydarzeń źródła, które zaczynają się w [from, to) - kandydaci do usunięcia przy imporcie. */
-    @Query("select e.id from Event e where e.sourceKey = :source and e.start >= :from and e.start < :to")
-    List<String> findIdsBySourceStartingBetween(@Param("source") String source,
+    /**
+     * Id wydarzeń źródła, które TRWAJĄ w [from, to) - kandydaci do usunięcia przy imporcie.
+     * Także wielodniowe zaczęte przed zakresem (np. wystawa albo przedział zastąpiony przez scraper
+     * pojedynczymi wystąpieniami) - inaczej zostałyby w bazie jako nieaktualne duplikaty.
+     * Bez końca (end = null) liczy się sam start.
+     */
+    @Query("select e.id from Event e where e.sourceKey = :source and e.start < :to"
+            + " and ((e.end is null and e.start >= :from) or (e.end is not null and e.end > :from))")
+    List<String> findIdsBySourceOverlapping(@Param("source") String source,
                                                 @Param("from") Instant from,
                                                 @Param("to") Instant to);
 

@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import pl.smartapp.backend.auth.AgentSessionTokens;
 import pl.smartapp.backend.auth.CurrentUser;
 import pl.smartapp.backend.common.ratelimit.SignedUrlRateLimiter;
 
@@ -30,13 +31,20 @@ class ElevenLabsController {
 
     private final ElevenLabsClient client;
     private final SignedUrlRateLimiter rateLimiter;
+    private final AgentSessionTokens agentSessions;
 
-    ElevenLabsController(ElevenLabsClient client, SignedUrlRateLimiter rateLimiter) {
+    ElevenLabsController(ElevenLabsClient client, SignedUrlRateLimiter rateLimiter, AgentSessionTokens agentSessions) {
         this.client = client;
         this.rateLimiter = rateLimiter;
+        this.agentSessions = agentSessions;
     }
 
-    record SignedUrlDto(String signedUrl) {
+    /**
+     * @param userToken token rozmowy (AgentSessionTokens) – tylko dla zalogowanego, gość dostaje null.
+     *                  Frontend przekazuje go do rozmowy jako zmienną dynamiczną secret__user_token
+     *                  (model go nie widzi; trafia tylko do nagłówka X-Agent-Session webhooków).
+     */
+    record SignedUrlDto(String signedUrl, String userToken) {
     }
 
     @GetMapping("/signed-url")
@@ -52,10 +60,11 @@ class ElevenLabsController {
             throw e;
         }
         String who = jwt == null ? "anonim" : CurrentUser.id(jwt).toString();
-        log.info("Wydano signed URL ElevenLabs dla użytkownika {}", who); // samo id, bez adresu i IP
-        // no-store: przeglądarka ani proxy nie mogą zapamiętać jednorazowego adresu.
+        log.info("Wydano signed URL ElevenLabs dla użytkownika {}", who); // samo id, bez adresu, tokenu i IP
+        String userToken = jwt == null ? null : agentSessions.issue(CurrentUser.id(jwt));
+        // no-store: przeglądarka ani proxy nie mogą zapamiętać jednorazowego adresu ani tokenu rozmowy.
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(new SignedUrlDto(signedUrl));
+                .body(new SignedUrlDto(signedUrl, userToken));
     }
 }

@@ -17,7 +17,10 @@ from typing import Any
 from ..core.audience import detect_audience, merge_audience
 from ..core.event import Accessibility, Audience, Event, Price, Raw, Source, Venue, iso
 from ..core.geocode import geocode_query
-from ..core.occurrences import Occurrence, Warn, apply_description_schedule, build_occurrences
+from ..core.hours import extract_opening_hours
+from ..core.occurrences import (
+    Occurrence, Warn, apply_description_rules, apply_description_schedule, apply_end_inference, build_occurrences,
+)
 from ..core.pl import (
     WEEKDAY_BY_NAME, TimeInfo, match_district, normalize_space, parse_date_span, parse_price_text, parse_time_text,
 )
@@ -65,6 +68,18 @@ KIDS_TYPES = {"teatr dla dzieci", "dla dzieci"}
 # teksty ceny, które nie są ceną, ale też nie błędem parsowania (zostają tylko w price.raw)
 PRICE_NON_NUMERIC = re.compile(r"^(na zaproszenie|szczegóły w opisie|bilety)$", re.I)
 CITIES = {"gdańsk", "gdynia", "sopot"}
+# Repertuar teatru (strona spektaklu, „Pozostałe terminy”): termin „Wtorek - Piątek, 1 grudnia - 4 grudnia,
+# godz. 10:00” = przedstawienie każdego dnia o tej godzinie – portal dzieli serię na osobne terminy dokładnie tam,
+# gdzie zmienia się godzina („Sobota - Niedziela, 5 - 6 grudnia, godz. 12:00” to osobny imp). Tylko krótkie serie.
+SPECTACLE_RUN_MAX_DAYS = 14
+_SPECTACLE_TIME = re.compile(r"^\s*(godz\.\s*\d{1,2}[:.]\d{2}(?:\s*(?:,|\bi\b)\s*\d{1,2}[:.]\d{2})*)", re.I)
+
+
+def spectacle_time_text(text: str | None) -> str | None:
+    """„godz. 10:00, 15:00 Teatr Miniatura - Wrzeszcz” → „godz. 10:00, 15:00” (w „Pozostałych terminach”
+    portal dokleja do godziny nazwę sceny). Do parsowania; `raw.timeText` zostaje oryginalny."""
+    m = _SPECTACLE_TIME.match(text or "")
+    return m.group(1) if m else text
 
 
 def map_category(main: str | None, types: list[str]) -> str:
@@ -330,7 +345,7 @@ def normalize(
     if category_main and category_main.lower() not in MAIN_FIXED and category_main.lower() not in MAIN_DEFAULT:
         warn("category-unknown", f"nieznana kategoria {category_main!r} → {category!r}")
 
-    tinfo = parse_time_text(time_text)
+    tinfo = parse_time_text(spectacle_time_text(time_text) if detail.get("kind") == "spectacle" else time_text)
     if tinfo.kind == "unknown" and tinfo.raw:
         warn("time-unparsed", f"nierozpoznana godzina {tinfo.raw!r} → timeKnown=false")
 
@@ -352,13 +367,22 @@ def normalize(
         if is_imp_page and days and shape.start not in days and window and window[0] <= shape.start <= window[1]:
             warn("list-mismatch", f"strona podaje {shape.start}, a lista pokazuje dni {', '.join(map(str, days))}")
     elif shape.kind == "range":
-        if tinfo.kind == "slots":
-            warn("time-range-ambiguous", f"zakres {shape.start}–{shape.end} z godziną {tinfo.raw!r} bez dni "
-                                         "tygodnia → jedno wydarzenie, timeKnown=false")
         dates = [shape.start, shape.end]
-        occs = build_occurrences("range", dates, tinfo, warn)  # type: ignore[arg-type]
-        occs = apply_description_schedule(occs, "range", dates, tinfo, detail.get("description"),  # type: ignore[arg-type]
-                                          category, warn)
+        run_days = (shape.end - shape.start).days + 1  # type: ignore[operator]
+        if detail.get("kind") == "spectacle" and tinfo.kind == "slots" and run_days <= SPECTACLE_RUN_MAX_DAYS:
+            every = [shape.start + timedelta(days=i) for i in range(run_days)]  # type: ignore[operator]
+            occs = build_occurrences("list", every, tinfo, warn)
+            warn("time-from-repertoire", f"termin z repertuaru {date_text!r}, {tinfo.raw!r} → przedstawienie "
+                                         f"każdego dnia ({run_days} dni)")
+        else:
+            occs = build_occurrences("range", dates, tinfo, warn)  # type: ignore[arg-type]
+            occs = apply_description_schedule(occs, "range", dates, tinfo, detail.get("description"),  # type: ignore[arg-type]
+                                              category, warn)
+            occs = apply_description_rules(occs, "range", dates, tinfo, detail.get("description"),  # type: ignore[arg-type]
+                                           category, warn)
+            if tinfo.kind == "slots" and len(occs) == 1 and not occs[0].time_known:
+                warn("time-range-ambiguous", f"zakres {shape.start}–{shape.end} z godziną {tinfo.raw!r} bez dni "
+                                             "tygodnia → jedno wydarzenie, timeKnown=false")
     elif shape.kind == "weekly":
         lo = shape.start or ld_start or (days[0] if days else None)
         hi = shape.end
@@ -419,6 +443,11 @@ def normalize(
     aud = merge_audience(groups, None, None, None, None, detect_audience(title, detail.get("description")))
     groups = aud.groups
     tags = _tags([category_main or ""], types, groups, ["plener"] if outdoor else []) + aud.tags
+    occs = apply_end_inference(occs, detail.get("description"), warn, detail.get("durationText"))
+    opening = None
+    if category == "wystawa" and any(not o.time_known and o.id_suffix is None for o in occs):
+        opening = extract_opening_hours(tinfo.slots if tinfo.kind == "slots" else None, tinfo.raw,
+                                        detail.get("description"))
     occs = [o for o in occs if _occ_in_window(o, window)]
     series_id = base_id if len(occs) > 1 or shape.kind == "weekly" else None
 
@@ -451,5 +480,6 @@ def normalize(
             imageUrl=detail.get("imageUrl") or (card or {}).get("imageUrl"),
             isOnline=is_online,
             bookingUrl=pick_booking_url(detail),
+            openingHours=dict(opening) if opening and not occ.time_known and occ.id_suffix is None else None,
         ))
     return events, geo
