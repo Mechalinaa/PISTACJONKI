@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Callable
 
 from .event import TZ
+from .hours import end_from_description, extract_day_rules, parse_duration
 from .pl import ScheduleEntry, Slot, TimeInfo, extract_schedule
 
 Warn = Callable[[str, str], None]
@@ -36,7 +37,11 @@ def dt_at(d: date, t: time) -> datetime:
 
 def slot_occurrence(d: date, slot: Slot, multi: bool) -> Occurrence:
     suffix = d.isoformat() + (f"-{slot.start.strftime('%H%M')}" if multi else "")
-    return Occurrence(dt_at(d, slot.start), dt_at(d, slot.end) if slot.end else None, True, suffix)
+    end = None
+    if slot.end:
+        # „19:00 - 02:00” – koniec następnego dnia (datetime ze strefą: offset liczy zoneinfo dla tamtej daty)
+        end = dt_at(d + timedelta(days=1) if slot.overnight else d, slot.end)
+    return Occurrence(dt_at(d, slot.start), end, True, suffix)
 
 
 def untimed_occurrence(d: date) -> Occurrence:
@@ -114,7 +119,7 @@ def resolve_schedule(entries: list[ScheduleEntry], lo: date, hi: date,
                 d = date(y, e.month, e.day)
             except ValueError:
                 continue
-            if lo <= d <= hi:
+            if lo <= d <= hi and (e.weekday is None or d.weekday() == e.weekday):
                 hits.append(d)
         if not hits and skipped is not None:
             skipped.append(f"{e.day:02d}.{e.month:02d}{'.' + str(e.year) if e.year else ''} {e.slot.start:%H:%M}")
@@ -148,6 +153,11 @@ def apply_description_schedule(
         return occs
     lo, hi = min(dates), max(dates)
     entries = extract_schedule(description)
+    if any(e.ambiguous for e in entries):
+        frag = next(e.text for e in entries if e.ambiguous)
+        warn("schedule-partial", f"opis podaje godzinę dla zakresu dat ({frag!r}) – nie wiadomo, czy dla każdego "
+                                 "dnia → harmonogram z opisu pominięty")
+        return occs
     skipped: list[str] = []
     sched = resolve_schedule(entries, lo, hi, skipped)
     if skipped:
@@ -194,3 +204,87 @@ def apply_description_schedule(
     warn("time-from-description",
          f"godzina z pola {tinfo.raw!r} niejednoznaczna → {len(sched)} terminów z opisu: {frags[:300]}")
     return new
+
+
+def _is_span(occs: list[Occurrence], shape: str) -> bool:
+    return shape == "range" and len(occs) == 1 and occs[0].id_suffix is None and not occs[0].time_known
+
+
+def apply_description_rules(
+    occs: list[Occurrence], shape: str, dates: list[date], tinfo: TimeInfo,
+    description: str | None, source_category: str | None, warn: Warn,
+) -> list[Occurrence]:
+    """Zakres dat bez jednoznacznej godziny + reguła z opisu („codziennie o 19:00”, „w każdą środę i piątek
+    o godzinie 12:00”, „wtorek-piątek, godz. 17.30; sobota-niedziela, godz. 14.30”) → wystąpienia.
+
+    Tylko dla jednego wydarzenia-przedziału (po `build_occurrences` i harmonogramie z opisu), nie dla wystaw.
+    Warunki (inaczej bez zmian):
+    - gdy nagłówek strony podaje godzinę: w każdym dniu z reguły godziny startu = godziny z nagłówka
+      (dwa niezależne miejsca strony mówią to samo),
+    - gdy nagłówek nie podaje godziny: reguła musi stać przy etykiecie „Kiedy:”, „Termin:”, „Data i czas:” …
+      (albo nagłówek odsyła do opisu: „Godz. różne - sprawdź w opisie”),
+    - jeden dzień tygodnia nie może mieć dwóch różnych reguł; źródło nie może zastrzegać zmian („może ulegać zmianom”).
+    """
+    if not _is_span(occs, shape) or source_category == "wystawa" or len(dates) != 2:
+        return occs
+    rules = extract_day_rules(description)
+    if not rules:
+        return occs
+    header = tinfo.slots if tinfo.kind == "slots" else None
+    # „Godz. różne - sprawdź w opisie” – nagłówek sam odsyła do opisu, więc reguła z opisu nie potrzebuje etykiety
+    points_to_description = bool(re.search(r"w\s+opisie", tinfo.raw or "", re.I))
+    if header is None and not points_to_description:
+        rules = [r for r in rules if r.labelled]
+        if not rules:
+            return occs
+    by_day: dict[int, list[Slot]] = {}
+    for r in rules:
+        for wd in r.weekdays:
+            prev = by_day.get(wd)
+            if prev is not None and [(s.start, s.end) for s in prev] != [(s.start, s.end) for s in r.slots]:
+                warn("rule-conflict", f"opis podaje różne godziny dla tego samego dnia tygodnia "
+                                      f"({'; '.join(x.text for x in rules)}) → bez zmian, timeKnown=false")
+                return occs
+            by_day[wd] = r.slots
+    lo, hi = dates
+    days = [lo + timedelta(days=i) for i in range((hi - lo).days + 1)]
+    days = [d for d in days if d.weekday() in by_day]
+    if not days:
+        return occs
+    if header is not None:
+        want = sorted(s.start for s in header)
+        bad = [d for d in days if sorted(s.start for s in by_day[d.weekday()]) != want]
+        if bad:
+            warn("rule-mismatch", f"reguła z opisu ({'; '.join(r.text for r in rules)}) nie zgadza się z godziną "
+                                  f"{tinfo.raw!r} (np. {bad[0]}) → bez zmian, timeKnown=false")
+            return occs
+    new: list[Occurrence] = []
+    for d in days:
+        slots = by_day[d.weekday()]
+        new += [slot_occurrence(d, s, len(slots) > 1) for s in slots]
+    warn("time-from-rule", f"zakres {lo}–{hi} + reguła z opisu: {'; '.join(r.text for r in rules)[:200]} "
+                           f"→ {len(new)} wystąpień")
+    return new
+
+
+def apply_end_inference(occs: list[Occurrence], description: str | None, warn: Warn,
+                        *duration_texts: str | None) -> list[Occurrence]:
+    """Koniec dla wystąpień z godziną, ale bez końca: przedział „start–koniec” z opisu albo jawny czas trwania.
+
+    Kolejność: koniec z pola godziny (już jest) > przedział w opisie > „Czas trwania: 90 min”.
+    """
+    duration = parse_duration(description, *duration_texts)
+    used: set[str] = set()
+    for o in occs:
+        if not o.time_known or o.end is not None:
+            continue
+        end_t = end_from_description(description, o.start.time())
+        if end_t is not None:
+            o.end = dt_at(o.start.date(), end_t)
+            used.add(f"opis {o.start:%H:%M}–{end_t:%H:%M}")
+        elif duration is not None:
+            o.end = (o.start.astimezone(timezone.utc) + duration).astimezone(TZ)  # przez UTC: zmiana czasu
+            used.add(f"czas trwania {int(duration.total_seconds() // 60)} min")
+    if used:
+        warn("end-from-description", f"koniec z treści strony: {', '.join(sorted(used))}")
+    return occs

@@ -19,8 +19,10 @@ from ..core.geocode import geocode_query
 # Wystąpienia, geokodowanie i linki do zapisów są wspólne dla adapterów (core/); nazwy zostają
 # dostępne także stąd (re-eksport), bo tak je importowały testy i skrypty GAK.
 from ..core.occurrences import (  # noqa: F401
-    Occurrence, Warn, apply_description_schedule, build_occurrences, resolve_schedule,
+    Occurrence, Warn, apply_description_rules, apply_description_schedule, apply_end_inference, build_occurrences,
+    resolve_schedule,
 )
+from ..core.hours import extract_opening_hours
 from ..core.pl import match_district, normalize_space, parse_price_text, parse_short_date, parse_time_text
 from ..core.text import BOOKING_HOSTS, DESCRIPTION_MAX, booking_url, truncate  # noqa: F401
 
@@ -251,14 +253,21 @@ def normalize(
     tinfo = parse_time_text(detail.get("timeText"))
     if tinfo.kind == "unknown" and tinfo.raw:
         warn("time-unparsed", f"nierozpoznana godzina {tinfo.raw!r} → timeKnown=false")
-    if shape == "range" and tinfo.kind == "slots" and dates[0] != dates[1]:
-        warn("time-range-ambiguous",
-             f"zakres {dates[0]}–{dates[1]} z godziną {tinfo.raw!r} bez dni tygodnia → jedno wydarzenie, timeKnown=false")
     occs = build_occurrences(shape, dates, tinfo, warn)
 
     src_cat = detail.get("sourceCategory") or (card or {}).get("sourceCategory")
     occs = apply_description_schedule(occs, shape, dates, tinfo, detail.get("description"), src_cat, warn)
     category = CATEGORY_MAP.get(src_cat or "", "inne")
+    occs = apply_description_rules(occs, shape, dates, tinfo, detail.get("description"), category, warn)
+    if shape == "range" and tinfo.kind == "slots" and dates[0] != dates[1] and len(occs) == 1 \
+            and not occs[0].time_known:
+        warn("time-range-ambiguous",
+             f"zakres {dates[0]}–{dates[1]} z godziną {tinfo.raw!r} bez dni tygodnia → jedno wydarzenie, timeKnown=false")
+    occs = apply_end_inference(occs, detail.get("description"), warn)
+    opening = None
+    if category == "wystawa" and any(not o.time_known and o.id_suffix is None for o in occs):
+        opening = extract_opening_hours(tinfo.slots if tinfo.kind == "slots" else None, tinfo.raw,
+                                        detail.get("description"))
     if src_cat and src_cat not in CATEGORY_MAP:
         warn("category-unknown", f"nieznana kategoria GAK {src_cat!r} → 'inne'")
     is_online = True if src_cat == "online" else None
@@ -334,5 +343,6 @@ def normalize(
             imageUrl=detail.get("imageUrl") or (card or {}).get("imageUrl"),
             isOnline=is_online,
             bookingUrl=booking_url(detail.get("links") or []),
+            openingHours=dict(opening) if opening and not occ.time_known and occ.id_suffix is None else None,
         ))
     return events, geo_query

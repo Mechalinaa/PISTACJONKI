@@ -166,6 +166,25 @@ class EventImportApiIntegrationTest {
     }
 
     @Test
+    void multiDayEventStartedBeforeRangeIsRemovedWhenReplacedByOccurrences() throws Exception {
+        // Przedział bez godziny (zaczęty przed zakresem), który scraper zastąpił pojedynczymi wystąpieniami.
+        String interval = event("ita-series", "2030-01-05T00:00:00+01:00")
+                .replace("\"end\":null", "\"end\":\"2030-01-18T23:59:00+01:00\"")
+                .replace("\"timeKnown\":true", "\"timeKnown\":false");
+        String endedBefore = event("ita-old", "2030-01-02T10:00:00+01:00")
+                .replace("\"end\":null", "\"end\":\"2030-01-03T12:00:00+01:00\"");
+        importBatch(batch("ita", "\"from\":\"2030-01-01\",\"to\":\"2030-01-31\"", interval, endedBefore))
+                .andExpect(jsonPath("$.inserted").value(2));
+
+        importBatch(batch("ita", RANGE_JAN, event("ita-series-2030-01-15", JAN_15)))
+                .andExpect(jsonPath("$.inserted").value(1))
+                .andExpect(jsonPath("$.removed").value(1));
+
+        // Przedział trwał w zakresie -> usunięty; wydarzenie zakończone przed zakresem zostaje.
+        assertThat(idsBySource("ita")).containsExactlyInAnyOrder("ita-series-2030-01-15", "ita-old");
+    }
+
+    @Test
     void rejectedEventIsNotRemovedFromDatabase() throws Exception {
         importBatch(batch("ita", RANGE_JAN, event("ita-1", JAN_15), event("ita-2", JAN_15)));
 

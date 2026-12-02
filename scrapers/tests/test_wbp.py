@@ -240,7 +240,8 @@ def test_lets_talk_single_occurrence():
     (e,), geo, warnings = run(page("event_lets-talk-konwersacje-po-angielsku.html"),
                               filia("filia_biblioteka-oliwska.html"), entry)
     assert e.id == "wbp-31093-2026-12-03"
-    assert (e.start, e.end, e.timeKnown) == ("2026-12-03T17:30:00+01:00", None, True)
+    # pole „godzina” = 17:30, opis „17:30-18:30” → koniec z treści strony
+    assert (e.start, e.end, e.timeKnown) == ("2026-12-03T17:30:00+01:00", "2026-12-03T18:30:00+01:00", True)
     assert e.seriesId is None
     assert e.languages == ["en"]
     assert (e.price.isFree, e.price.min, e.price.max) == (True, 0, 0)
