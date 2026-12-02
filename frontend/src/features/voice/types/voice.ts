@@ -12,6 +12,9 @@ export type VoicePhase =
     | 'listening' // rozmowa trwa, agent słucha
     | 'speaking' // rozmowa trwa, agent mówi
 
+// Rodzaj sesji z agentem: rozmowa głosowa albo czat tekstowy (ten sam agent ElevenLabs)
+export type AgentMode = 'voice' | 'text'
+
 export type VoiceErrorKind =
     | 'mic-denied' // użytkownik lub przeglądarka odmówili dostępu
     | 'mic-unavailable' // brak mikrofonu albo przeglądarka nie obsługuje getUserMedia

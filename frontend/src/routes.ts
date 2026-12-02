@@ -9,6 +9,8 @@ export type PageName =
     | 'Preferencje'
     | 'Mapa'
     | 'Grupy'
+    // Widok wyszukiwania (publiczny, poza menu – otwierany ze strony głównej)
+    | 'Szukaj'
     // Ukryte w menu, ale nadal dostępne pod swoim adresem
     | 'Mój plan'
     | 'Zapisane'
@@ -29,6 +31,7 @@ const PATHS: Record<PageName, string> = {
     Preferencje: '/preferencje',
     Mapa: '/mapa',
     Grupy: '/grupy',
+    Szukaj: '/szukaj',
     'Mój plan': '/moj-plan',
     Zapisane: '/zapisane',
     Ustawienia: '/ustawienia',

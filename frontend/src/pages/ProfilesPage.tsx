@@ -69,7 +69,7 @@ function ProfilesPage() {
                 <div>
                     <span className="eyebrow">
                         <Sparkles size={15} />
-                        SMARTAPP
+                        GDAŃSKSIĘDZIEJE
                     </span>
                     <h1>Profile i grupy</h1>
                     <p>

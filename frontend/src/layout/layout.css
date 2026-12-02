@@ -178,16 +178,56 @@
 
 /* ---------- RESPONSYWNOŚĆ ---------- */
 
-/* Tablet: gość ma w pasku trzy przyciski – „Dostępność” jako sama ikona */
-@media (max-width: 1000px) {
-  .app.guest .accessibility-button span {
-    display: none;
-  }
+/* Przyciski paska: min. 44 px wysokości (WCAG 2.5.8), podpis „Dostępność” zawsze widoczny */
+.topbar-login,
+.topbar-register,
+.topbar-agent,
+.accessibility-button {
+  min-height: 44px;
+}
+
+.topbar-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--green-dark);
+  border-radius: 9px;
+  background: var(--green-dark);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar-agent:hover {
+  background: #3f5c45;
+}
+
+/* Przy wąskim ekranie (i dużym powiększeniu) pasek zawija się zamiast ucinać przyciski */
+.topbar {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.topbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 @media (max-width: 700px) {
   .topbar-actions {
     gap: 8px;
+  }
+
+  .topbar-agent span {
+    display: none;
+  }
+
+  .topbar-agent {
+    padding: 0 12px;
   }
 }
 
@@ -201,7 +241,7 @@
     padding: 9px 12px;
   }
 
-  .app.guest .accessibility-button {
+  .accessibility-button {
     padding: 9px 10px;
   }
 }

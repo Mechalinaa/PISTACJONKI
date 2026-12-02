@@ -1,4 +1,4 @@
-﻿
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 #root {
@@ -14,7 +14,7 @@
   --white: #ffffff;
   --text: #26332a;
   --muted: #667067;
-  --green: #66866c;
+  --green: #557459;
   --green-dark: #4f7055;
   --green-light: #edf3ec;
   --border: #edf0ec;
@@ -785,7 +785,8 @@
 }
 
 @media (max-width: 420px) {
-  .accessibility-button span {
+  /* Podpis „Dostępność” zostaje widoczny także na telefonie – chowamy okruszki */
+  .breadcrumb {
     display: none;
   }
 

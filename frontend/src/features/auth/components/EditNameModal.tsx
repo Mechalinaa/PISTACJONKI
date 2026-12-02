@@ -61,7 +61,7 @@ function EditNameModal({ currentName, onSaved, onClose }: EditNameModalProps) {
         <Modal title="Edytuj dane profilu" onClose={busy ? () => {} : onClose}>
             <form className="ui-form edit-name-form" onSubmit={handleSubmit} noValidate>
                 <p className="ui-muted">
-                    Zmiana dotyczy imienia wyświetlanego w SmartApp – w menu, na Twoim koncie i w grupach.
+                    Zmiana dotyczy imienia wyświetlanego w GdańskSięDzieje – w menu, na Twoim koncie i w grupach.
                 </p>
 
                 <div className="form-field">

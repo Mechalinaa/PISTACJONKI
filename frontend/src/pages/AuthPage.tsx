@@ -60,7 +60,7 @@ function AuthPage({ mode, onModeChange, onSuccess }: AuthPageProps) {
                     <h1>
                         {mode === 'register' ? 'Dołącz' : 'Witaj'}
                         <br />
-                        <span>{mode === 'register' ? 'do SmartApp' : 'w SmartApp'}</span>
+                        <span>{mode === 'register' ? 'do GdańskSięDzieje' : 'w GdańskSięDzieje'}</span>
                     </h1>
                     <p>Z kontem zapiszesz swój profil, ulubione wydarzenia i wspólne grupy z bliskimi.</p>
                 </div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
-import { Loader2, Mic } from 'lucide-react'
 
 import SideDrawer from '../../../components/SideDrawer'
 import { onOpenVoiceAssistant } from '../voiceEvents'
@@ -51,19 +50,12 @@ function VoiceAssistant() {
                     Nie udało się wczytać asystenta. Sprawdź połączenie i spróbuj ponownie.
                 </p>
             )}
-            {/* Przycisk zostaje zamontowany (pod overlayem), żeby po zamknięciu panelu wrócił na niego fokus */}
-            <button
-                type="button"
-                className="voice-fab"
-                onClick={openPanel}
-                disabled={loading}
-                aria-label="Porozmawiaj z asystentem głosowym"
-                aria-haspopup="dialog"
-                aria-expanded={open}
-            >
-                {loading ? <Loader2 size={22} className="voice-spin" /> : <Mic size={22} />}
-                <span>{loading ? 'Wczytuję…' : 'Zapytaj głosem'}</span>
-            </button>
+            {/* Panel otwierają przyciski „Porozmawiaj z agentem” (openVoiceAssistant) – osobnego przycisku tu nie ma */}
+            {loading && (
+                <p className="visually-hidden" role="status">
+                    Wczytuję agenta…
+                </p>
+            )}
 
             {Session && (
                 <SideDrawer open={open} onClose={closePanel} labelledBy="voice-drawer-title" className="voice-drawer">

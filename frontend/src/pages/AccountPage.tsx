@@ -21,7 +21,7 @@ function AccountPage({ onSignedOut }: AccountPageProps) {
                         TWOJE KONTO
                     </span>
                     <h1>Moje konto</h1>
-                    <p>Dane logowania, prywatność i zarządzanie kontem SmartApp.</p>
+                    <p>Dane logowania, prywatność i zarządzanie kontem GdańskSięDzieje.</p>
                 </div>
             </section>
 

@@ -11,7 +11,12 @@ import SavedPage from './pages/SavedPage'
 import SettingsPage from './pages/SettingsPage'
 import AuthPage from './pages/AuthPage'
 import AccountPage from './pages/AccountPage'
+import HomePage from './pages/HomePage'
+import SearchPage from './pages/SearchPage'
 import VoiceAssistant from './features/voice/components/VoiceAssistant'
+import { openVoiceAssistant } from './features/voice/voiceEvents'
+import AccessibilityPanel from './features/accessibility/AccessibilityPanel'
+import { useAccessibilitySettings } from './features/accessibility/accessibilitySettings'
 
 import { useAuth } from './features/auth/useAuth'
 import { ErrorBox, LoadingBox } from './components/LoadState'
@@ -21,13 +26,12 @@ import type { AuthMode, PageName, Route } from './routes'
 
 import './App.css'
 
-// Tryb dostępności zapamiętujemy na tym urządzeniu (przycisk w górnym pasku)
-const ACCESSIBILITY_KEY = 'smartapp.accessibility'
-
 function App() {
   const { status, me, retry, logout } = useAuth()
   const [route, setRoute] = useState<Route>(getInitialRoute)
-  const [accessibility, setAccessibility] = useState(() => localStorage.getItem(ACCESSIBILITY_KEY) === 'on')
+  // Ustawienia dostępności (panel w górnym pasku) – zapisywane na tym urządzeniu, także dla gościa
+  const a11y = useAccessibilitySettings()
+  const [a11yOpen, setA11yOpen] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
 
   const isAuthenticated = status === 'authenticated'
@@ -46,10 +50,6 @@ function App() {
     if (window.location.pathname !== shownPath) window.history.replaceState(null, '', shownPath)
   }, [shownPath])
 
-  useEffect(() => {
-    localStorage.setItem(ACCESSIBILITY_KEY, accessibility ? 'on' : 'off')
-  }, [accessibility])
-
   // Przyciski „Wstecz” / „Dalej” w przeglądarce
   useEffect(() => {
     const handlePopState = () => setRoute(parseRoute(window.location.pathname))
@@ -57,11 +57,12 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  const navigate = (page: PageName, options: { replace?: boolean } = {}) => {
+  // query – np. '?kategoria=muzyka' (kafelek kategorii na stronie głównej)
+  const navigate = (page: PageName, options: { replace?: boolean; query?: string } = {}) => {
     const next: Route = { page, authMode: 'login', returnTo: null }
-    const path = pathOf(page)
+    const path = pathOf(page) + (options.query ?? '')
     if (options.replace) window.history.replaceState(null, '', path)
-    else if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    else if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path)
     setRoute(next)
     setMobileMenu(false)
   }
@@ -118,7 +119,21 @@ function App() {
         return <SavedPage />
 
       case 'Ustawienia':
-        return <SettingsPage accessibility={accessibility} setAccessibility={setAccessibility} />
+        return (
+          <SettingsPage
+            accessibility={a11y.settings.textSize !== 'normal'}
+            setAccessibility={(on) => a11y.update('textSize', on ? 'large' : 'normal')}
+          />
+        )
+
+      case 'Szukaj':
+        return (
+          <SearchPage
+            key={window.location.search}
+            onLogin={() => openAuth('login')}
+            onRegister={() => openAuth('register')}
+          />
+        )
 
       case 'Moje konto':
         return <AccountPage onSignedOut={() => navigate('Odkrywaj', { replace: true })} />
@@ -130,6 +145,15 @@ function App() {
       // więc kryteria wyszukiwania i pobrane wydarzenia są wspólne (bez ponownego pobierania).
       case 'Mapa':
       default:
+        // Gość: prosta strona główna – Szukaj wydarzeń, Porozmawiaj z agentem, Odkrywaj (kategorie)
+        if (!isAuthenticated && shownPage === 'Odkrywaj') {
+          return (
+            <HomePage
+              onSearch={() => navigate('Szukaj')}
+              onCategory={(category) => navigate('Szukaj', { query: `?kategoria=${encodeURIComponent(category)}` })}
+            />
+          )
+        }
         return (
           <DiscoverPage
             view={shownPage === 'Mapa' ? 'map' : 'list'}
@@ -142,7 +166,11 @@ function App() {
   }
 
   return (
-    <div className={`app ${accessibility ? 'accessible' : ''} ${isAuthenticated ? '' : 'guest'}`}>
+    <div className={`app ${isAuthenticated ? '' : 'guest'}`}>
+      <a className="skip-link" href="#main-content">
+        Przejdź do treści
+      </a>
+
       {/* Menu boczne tylko po zalogowaniu – gość ma prosty widok bez menu */}
       {isAuthenticated && me && (
         <Sidebar
@@ -158,8 +186,10 @@ function App() {
       <main className="main-content">
         <Topbar
           activePage={shownPage}
-          accessibility={accessibility}
-          setAccessibility={setAccessibility}
+          accessibilityOpen={a11yOpen}
+          onOpenAccessibility={() => setA11yOpen(true)}
+          showAgentButton={isAuthenticated || shownPage !== 'Odkrywaj'}
+          onOpenAgent={openVoiceAssistant}
           setMobileMenu={setMobileMenu}
           isGuest={!isAuthenticated}
           showAuthButtons={status === 'anonymous' || status === 'error'}
@@ -168,10 +198,14 @@ function App() {
           onHome={() => navigate('Odkrywaj')}
         />
 
-        {renderPage()}
+        <div id="main-content" tabIndex={-1} className="main-anchor">
+          {renderPage()}
+        </div>
 
-        {/* Asystent głosowy ElevenLabs – osobny przycisk na każdej stronie, dla gościa i zalogowanego */}
+        {/* Agent (czat tekstowy + głos, ElevenLabs) – panel otwierany przyciskami „Porozmawiaj z agentem” */}
         <VoiceAssistant />
+
+        <AccessibilityPanel open={a11yOpen} onClose={() => setA11yOpen(false)} controls={a11y} />
       </main>
     </div>
   )

@@ -7,7 +7,6 @@ import {
     Database,
     Info,
     Map as MapIcon,
-    Mic,
     RefreshCw,
     Search,
     SearchX,
@@ -24,7 +23,6 @@ import EventGrid, { EventGridSkeleton } from '../features/discover/components/Ev
 import MapView from '../features/discover/components/MapView'
 import EventDetails from '../features/discover/components/EventDetails'
 import SaveAsPreferences from '../features/discover/components/SaveAsPreferences'
-import { openVoiceAssistant } from '../features/voice/voiceEvents'
 
 import { useEvents } from '../features/discover/hooks/useEvents'
 import { useRecommendationProfile, useSearchProfileOptions } from '../features/discover/hooks/useSearchProfiles'
@@ -125,7 +123,6 @@ function DiscoverPage({
     const [sources, setSources] = useState<EventSourceInfo[]>([])
 
     const resultsRef = useRef<HTMLElement>(null)
-    const searchFormRef = useRef<HTMLDivElement>(null)
 
     // Zapisywanie wydarzeń wymaga konta – gość przegląda wszystko, ale przy zapisie
     // widzi niewielki komunikat z możliwością logowania lub rejestracji
@@ -457,41 +454,7 @@ function DiscoverPage({
                 </div>
             </section>
 
-            {/* Gość: dwa równorzędne sposoby odkrywania wydarzeń */}
-            {!isLoggedIn && view === 'list' && (
-                <section className="discover-paths" aria-label="Jak chcesz szukać wydarzeń?">
-                    <button
-                        type="button"
-                        className="discover-path-card"
-                        onClick={() =>
-                            searchFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                        }
-                    >
-                        <span className="discover-path-icon">
-                            <SlidersHorizontal size={24} />
-                        </span>
-                        <span className="discover-path-text">
-                            <strong>Wyszukaj według filtrów</strong>
-                            <span>Wybierz datę, godziny, budżet, miejsce i kategorie – pokażemy pasujące wydarzenia.</span>
-                        </span>
-                    </button>
-                    <button type="button" className="discover-path-card" onClick={openVoiceAssistant}>
-                        <span className="discover-path-icon voice">
-                            <Mic size={24} />
-                        </span>
-                        <span className="discover-path-text">
-                            <strong>Porozmawiaj z asystentem</strong>
-                            <span>
-                                Powiedz, na co masz ochotę, a asystent głosowy znajdzie wydarzenia za Ciebie. Bez
-                                zakładania konta.
-                            </span>
-                        </span>
-                    </button>
-                </section>
-            )}
-
             {/* B + C. FORMULARZ I ZAINTERESOWANIA */}
-            <div ref={searchFormRef} className="discover-search-anchor" />
             <SearchForm
                 options={profileOptions.options}
                 optionsLoading={profileOptions.loading}
@@ -719,7 +682,7 @@ function DiscoverPage({
             </section>
 
             <footer className="dashboard-footer">
-                <span>SMARTAPP</span>
+                <span>GdańskSięDzieje</span>
                 <span>Odkrywaj. Planuj. Korzystaj z życia.</span>
             </footer>
 

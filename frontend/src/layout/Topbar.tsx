@@ -1,11 +1,13 @@
-import { Accessibility, ChevronRight, Menu, Sparkles } from 'lucide-react'
+import { Accessibility, ChevronRight, Menu, MessageCircle, Sparkles } from 'lucide-react'
 
 import './layout.css'
 
 type TopbarProps = {
     activePage: string
-    accessibility: boolean
-    setAccessibility: (value: boolean) => void
+    accessibilityOpen: boolean
+    onOpenAccessibility: () => void // panel „Dostępność”
+    showAgentButton: boolean // „Porozmawiaj z agentem” – poza stroną główną gościa (tam jest duży przycisk)
+    onOpenAgent: () => void
     setMobileMenu: (value: boolean) => void
     isGuest: boolean // gość nie ma menu bocznego – w pasku jest logo
     showAuthButtons: boolean // „Zaloguj się” i „Załóż konto”
@@ -16,8 +18,10 @@ type TopbarProps = {
 
 function Topbar({
     activePage,
-    accessibility,
-    setAccessibility,
+    accessibilityOpen,
+    onOpenAccessibility,
+    showAgentButton,
+    onOpenAgent,
     setMobileMenu,
     isGuest,
     showAuthButtons,
@@ -28,13 +32,12 @@ function Topbar({
     return (
         <header className={`topbar ${isGuest ? 'topbar-guest' : ''}`}>
             {isGuest ? (
-                <button className="topbar-brand" onClick={onHome} aria-label="SmartApp – strona główna">
-                    <span className="brand-icon">
+                <button className="topbar-brand" onClick={onHome} aria-label="GdańskSięDzieje – strona główna">
+                    <span className="brand-icon" aria-hidden="true">
                         <Sparkles size={19} />
                     </span>
                     <span className="topbar-brand-text">
-                        <span className="brand-name">smartapp</span>
-                        <span className="brand-caption">GDAŃSK NA DZIŚ</span>
+                        <span className="brand-name">GdańskSięDzieje</span>
                     </span>
                 </button>
             ) : (
@@ -43,23 +46,34 @@ function Topbar({
                         <Menu size={23} />
                     </button>
 
-                    <div className="breadcrumb">
-                        <span>SmartApp</span>
-                        <ChevronRight size={15} />
-                        <strong>{activePage}</strong>
-                    </div>
+                    <nav className="breadcrumb" aria-label="Jesteś tutaj">
+                        <span>GdańskSięDzieje</span>
+                        <ChevronRight size={15} aria-hidden="true" />
+                        <strong aria-current="page">{activePage}</strong>
+                    </nav>
                 </>
             )}
 
             <div className="topbar-actions">
+                {showAgentButton && (
+                    <button
+                        className="topbar-agent"
+                        onClick={onOpenAgent}
+                        aria-haspopup="dialog"
+                        aria-label="Porozmawiaj z agentem"
+                    >
+                        <MessageCircle size={19} aria-hidden="true" />
+                        <span>Porozmawiaj z agentem</span>
+                    </button>
+                )}
+
                 <button
-                    className={`accessibility-button ${accessibility ? 'selected' : ''}`}
-                    onClick={() => setAccessibility(!accessibility)}
-                    aria-pressed={accessibility}
-                    aria-label="Większy tekst i kontrast"
-                    title="Większy tekst i kontrast"
+                    className={`accessibility-button ${accessibilityOpen ? 'selected' : ''}`}
+                    onClick={onOpenAccessibility}
+                    aria-haspopup="dialog"
+                    aria-expanded={accessibilityOpen}
                 >
-                    <Accessibility size={19} />
+                    <Accessibility size={20} aria-hidden="true" />
                     <span>Dostępność</span>
                 </button>
 

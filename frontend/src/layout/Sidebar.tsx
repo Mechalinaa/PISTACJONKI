@@ -36,7 +36,7 @@ function Sidebar({ activePage, setActivePage, mobileMenu, setMobileMenu, userNam
                     </div>
 
                     <div>
-                        <span className="brand-name">smartapp</span>
+                        <span className="brand-name">GdańskSięDzieje</span>
                         <span className="brand-caption">GDAŃSK NA DZIŚ</span>
                     </div>
 

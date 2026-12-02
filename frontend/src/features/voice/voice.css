@@ -517,3 +517,193 @@
 .voice-map {
   flex-shrink: 0;
 }
+
+/* ---------- CZAT (tekst + głos w jednym panelu) ---------- */
+
+.voice-panel.voice-chat {
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+
+.voice-panel-header h2 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--text);
+}
+
+/* Pasek trwającej rozmowy głosowej */
+.voice-callbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--green-light);
+}
+
+.voice-callbar .voice-orb {
+  width: 56px;
+  height: 56px;
+}
+
+.voice-callbar .voice-orb-core {
+  width: 42px;
+  height: 42px;
+}
+
+.voice-callbar .voice-caption {
+  flex: 1;
+  min-width: 120px;
+  text-align: left;
+}
+
+.voice-callbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.voice-chat-scroll {
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+
+.voice-chat .voice-hint {
+  margin: auto 0;
+  padding: 24px 8px;
+}
+
+/* Dymki wiadomości */
+.voice-chat .voice-transcript {
+  max-height: none;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice-chat .voice-line {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f1f3f0;
+  color: var(--text);
+}
+
+.voice-chat .voice-line.user {
+  align-self: flex-end;
+  background: var(--green-dark);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.voice-chat .voice-line.agent {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+}
+
+.voice-chat .voice-line p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.voice-chat .voice-line.user .voice-speaker {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.voice-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Pole wiadomości */
+.voice-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #c9d1c8;
+  border-radius: 16px;
+  background: white;
+}
+
+.voice-composer:focus-within {
+  border-color: var(--green-dark);
+  box-shadow: 0 0 0 3px rgba(79, 112, 85, 0.18);
+}
+
+.voice-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  resize: vertical;
+  border: none;
+  outline: none;
+  padding: 11px 8px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: transparent;
+}
+
+.voice-composer-mic,
+.voice-composer-send {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.voice-composer-mic {
+  background: var(--green-light);
+  color: var(--green-dark);
+  border-color: #c9d6c8;
+}
+
+.voice-composer-mic.active {
+  background: #9a4a45;
+  border-color: #9a4a45;
+  color: white;
+}
+
+.voice-composer-send {
+  background: var(--green-dark);
+  color: white;
+}
+
+.voice-composer-send:disabled {
+  background: #c9d1c8;
+  cursor: not-allowed;
+}
+
+.voice-composer-mic:focus-visible,
+.voice-composer-send:focus-visible {
+  outline: 3px solid var(--focus-color, #1f5fbf);
+  outline-offset: 2px;
+}
+
+.voice-chat .voice-privacy {
+  margin: 0;
+}
