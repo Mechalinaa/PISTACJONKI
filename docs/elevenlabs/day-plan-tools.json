@@ -10,7 +10,9 @@
         "url": "{BACKEND_URL}/api/agent/me/preferences",
         "method": "GET",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         }
       }
     }
@@ -26,7 +28,9 @@
         "url": "{BACKEND_URL}/api/agent/day-plans/generate",
         "method": "POST",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         },
         "request_body_schema": {
           "type": "object",
@@ -109,7 +113,9 @@
         "url": "{BACKEND_URL}/api/agent/day-plans",
         "method": "POST",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         },
         "request_body_schema": {
           "type": "object",
@@ -137,7 +143,9 @@
         "url": "{BACKEND_URL}/api/agent/day-plans",
         "method": "GET",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         },
         "query_params_schema": {
           "properties": {
@@ -162,7 +170,9 @@
         "url": "{BACKEND_URL}/api/events/{eventId}/participation",
         "method": "POST",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         },
         "path_params_schema": {
           "eventId": {
@@ -195,7 +205,9 @@
         "url": "{BACKEND_URL}/api/events/{eventId}/participation",
         "method": "DELETE",
         "request_headers": {
-          "X-Agent-Session": "{{secret__user_token}}"
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
         },
         "path_params_schema": {
           "eventId": {

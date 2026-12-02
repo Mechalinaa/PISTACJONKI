@@ -14,6 +14,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import pl.smartapp.backend.auth.AgentSessionTokens;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
@@ -37,6 +39,8 @@ final class AgentSessionAuthenticationFilter extends OncePerRequestFilter {
     static final String HEADER = "X-Agent-Session";
     static final String AUTHORITY = "AGENT_SESSION";
 
+    private static final Logger log = LoggerFactory.getLogger(AgentSessionAuthenticationFilter.class);
+
     private final AgentSessionTokens tokens;
     private final RequestMatcher agentPaths;
     private final ProblemDetailSecurityHandler rejected = ProblemDetailSecurityHandler.agentSessionRequired();
@@ -50,6 +54,9 @@ final class AgentSessionAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String token = request.getHeader(HEADER);
+        if (agentPaths.matches(request) && request.getHeader(HttpHeaders.AUTHORIZATION) == null) {
+            log.info("agent-session {} {}: header {}", request.getMethod(), request.getRequestURI(), describe(token));
+        }
         if (token == null || request.getHeader(HttpHeaders.AUTHORIZATION) != null || !agentPaths.matches(request)) {
             chain.doFilter(request, response);
             return;
@@ -75,5 +82,13 @@ final class AgentSessionAuthenticationFilter extends OncePerRequestFilter {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    // Do diagnostyki: rodzaj wartości nagłówka, nigdy sam token
+    static String describe(String token) {
+        if (token == null) return "brak";
+        if (token.isBlank()) return "pusty";
+        if (token.contains("{{")) return "niepodstawiona zmienna (" + token.length() + " zn.)";
+        return "obecny (" + token.length() + " zn.)";
     }
 }

@@ -637,7 +637,7 @@ Agent rozmawia; backend wyszukuje, układa i sprawdza plan (godziny wydarzeń, n
 ### 11.1 Tożsamość użytkownika (bez ufania modelowi)
 1. Zalogowany frontend pobiera `GET /api/elevenlabs/signed-url` z nagłówkiem `Authorization`. Backend zwraca `signedUrl` i `userToken` (losowy, ważny 3 h, backend trzyma tylko skrót SHA-256).
 2. Frontend przekazuje go jako zmienną dynamiczną `secret__user_token` (zmienne `secret__*` trafiają tylko do nagłówków webhooków, model ich nie widzi). Gość dostaje pusty tekst.
-3. Narzędzia z §11.2 wysyłają nagłówek `X-Agent-Session: {{secret__user_token}}`. Backend ustala z niego użytkownika; żadne narzędzie nie przyjmuje `userId`. Brak lub nieważny token → `401` z polem `detail` do przeczytania.
+3. Narzędzia z §11.2 wysyłają nagłówek `X-Agent-Session` jako zmienną dynamiczną (`{"variable_name": "secret__user_token"}` – zwykły tekst `{{...}}` w nagłówku NIE jest podstawiany). Backend ustala z niego użytkownika; żadne narzędzie nie przyjmuje `userId`. Brak lub nieważny token → `401` z polem `detail` do przeczytania.
 
 Inne zmienne dynamiczne: `today` (RRRR-MM-DD), `plan_date` (dzień wybrany w „Zaplanuj”), `conversation_mode` (`plan_day` albo `general`). W panelu dodaj je z wartościami domyślnymi (`secret__user_token` pusty), inaczej start bez zmiennych się nie uda.
 
