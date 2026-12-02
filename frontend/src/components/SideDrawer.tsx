@@ -63,13 +63,18 @@ function SideDrawer({ open, onClose, labelledBy, className = '', children }: Sid
         }, 0)
 
         const onKeyDown = (event: KeyboardEvent) => {
+            // Otwarte okno wewnątrz panelu (np. szczegóły wydarzenia) – Escape zamyka tylko je,
+            // a pętla Tab obejmuje tylko to okno
+            const nested = panelRef.current?.querySelector<HTMLElement>('[role="dialog"]') ?? null
             if (event.key === 'Escape') {
+                if (nested) return
                 event.stopPropagation()
                 onCloseRef.current()
                 return
             }
-            if (event.key !== 'Tab' || !panelRef.current) return
-            const items = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+            const scope = nested ?? panelRef.current
+            if (event.key !== 'Tab' || !scope) return
+            const items = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)]
             if (items.length === 0) {
                 event.preventDefault()
                 return
@@ -77,7 +82,7 @@ function SideDrawer({ open, onClose, labelledBy, className = '', children }: Sid
             const first = items[0]
             const last = items[items.length - 1]
             const active = document.activeElement
-            if (event.shiftKey && (active === first || !panelRef.current.contains(active))) {
+            if (event.shiftKey && (active === first || !scope.contains(active))) {
                 event.preventDefault()
                 last.focus()
             } else if (!event.shiftKey && active === last) {

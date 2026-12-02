@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { CircleAlert, RefreshCw, RotateCcw, Search, SearchX } from 'lucide-react'
+import { CircleAlert, RefreshCw, RotateCcw, Search, SearchX, SlidersHorizontal } from 'lucide-react'
 
 import EventGrid, { EventGridSkeleton } from '../features/discover/components/EventGrid'
 import EventDetails from '../features/discover/components/EventDetails'
@@ -185,6 +185,10 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
     const [submitted, setSubmitted] = useState<Criteria | null>(() =>
         initialCategories.length > 0 ? { ...DEFAULTS, categories: initialCategories, date: 'week' } : null
     )
+    // Widok kategorii (wejście z kafelka Odkrywaj): od razu lista, filtry schowane pod przyciskiem.
+    // Chowanie panelu nie zmienia kryteriów ani wyników (wyniki zależą tylko od zatwierdzonych kryteriów).
+    const categoryView = initialCategories.length > 0
+    const [filtersOpen, setFiltersOpen] = useState(!categoryView)
     const [details, setDetails] = useState<Event | null>(null)
     const [accountPrompt, setAccountPrompt] = useState(false)
     const resultsRef = useRef<HTMLElement>(null)
@@ -221,9 +225,30 @@ function SearchPage({ onLogin, onRegister }: SearchPageProps) {
 
     return (
         <div className="dashboard search-page">
-            <h1 className="search-title">Szukaj wydarzeń</h1>
+            <h1 className="search-title">
+                {categoryView ? initialCategories.map(getCategoryLabel).join(', ') : 'Szukaj wydarzeń'}
+            </h1>
 
-            <form className="search-form" onSubmit={handleSubmit} aria-label="Filtry wyszukiwania">
+            {categoryView && (
+                <button
+                    type="button"
+                    className={`search-filters-toggle ${filtersOpen ? 'open' : ''}`}
+                    onClick={() => setFiltersOpen((open) => !open)}
+                    aria-expanded={filtersOpen}
+                    aria-controls="search-filters"
+                >
+                    <SlidersHorizontal size={22} aria-hidden="true" />
+                    {filtersOpen ? 'Ukryj filtry' : 'Pokaż filtry'}
+                </button>
+            )}
+
+            <form
+                id="search-filters"
+                className="search-form"
+                onSubmit={handleSubmit}
+                aria-label="Filtry wyszukiwania"
+                hidden={!filtersOpen}
+            >
                 <div className="search-group">
                     <label htmlFor="search-district" className="search-legend">
                         Gdzie?

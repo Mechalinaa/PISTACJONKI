@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CircleCheck, Plus, Users } from 'lucide-react'
+import { CircleCheck, Plus, Search, Users } from 'lucide-react'
 
 import { ErrorBox, LoadingBox } from '../../../components/LoadState'
 import { useApiData } from '../../../hooks/useApiData'
@@ -8,15 +8,17 @@ import { fetchGroups } from '../services/groupsService'
 import GroupCard from './GroupCard'
 import GroupDetails from './GroupDetails'
 import GroupForm from './GroupForm'
-import JoinGroup from './JoinGroup'
 
 type GroupsTabProps = {
-    pendingJoinCode: string | null // kod z linku /join/KOD
-    onPendingJoinHandled: () => void // kod z linku został użyty (albo okazał się nieważny)
+    // Dawne propsy dołączania kodem – dołączanie do grup zostało wyłączone (zostają dla zgodności wywołań)
+    pendingJoinCode?: string | null
+    onPendingJoinHandled?: () => void
+    // „Znajdź wydarzenia dla grupy” – id grupy (planowanie dnia dopasowane do wszystkich członków)
+    onFindForGroup?: (groupId: string) => void
 }
 
-// Zakładka „Moje grupy”: lista, tworzenie, dołączanie kodem i szczegóły grupy
-function GroupsTab({ pendingJoinCode, onPendingJoinHandled }: GroupsTabProps) {
+// Zakładka „Moje grupy”: lista, tworzenie i szczegóły grupy (bez dołączania kodem)
+function GroupsTab({ onFindForGroup }: GroupsTabProps) {
     const { me } = useAuth()
     const groups = useApiData(me ? `groups:${me.id}` : null, fetchGroups)
 
@@ -51,22 +53,12 @@ function GroupsTab({ pendingJoinCode, onPendingJoinHandled }: GroupsTabProps) {
                 </div>
             )}
 
-            <JoinGroup
-                initialCode={pendingJoinCode}
-                myGroupIds={list.map((group) => group.id)}
-                onJoined={() => groups.reload()}
-                onOpenGroup={setOpenGroupId}
-                onPendingJoinHandled={onPendingJoinHandled}
-            />
-
             <div className="ui-section-heading">
                 <div>
-                    <span className="eyebrow">MOJE GRUPY</span>
-                    <h2>Planujcie razem</h2>
-                    <p>W grupie łączymy zainteresowania i potrzeby wszystkich osób.</p>
+                    <h2>Moje grupy</h2>
                 </div>
 
-                <button type="button" className="submit-button" onClick={() => setCreating(true)}>
+                <button type="button" className="submit-button groups-big-button" onClick={() => setCreating(true)}>
                     <Plus size={16} />
                     Utwórz grupę
                 </button>
@@ -80,15 +72,27 @@ function GroupsTab({ pendingJoinCode, onPendingJoinHandled }: GroupsTabProps) {
                     <div className="empty-icon">
                         <Users size={24} />
                     </div>
-                    <h3>Nie należysz jeszcze do żadnej grupy</h3>
-                    <p>Utwórz grupę dla rodziny lub znajomych albo dołącz do istniejącej kodem zaproszenia.</p>
+                    <h3>Nie masz jeszcze grup</h3>
+                    <p>Dodaj osoby w zakładce „Moje osoby”, a potem utwórz z nich grupę.</p>
                 </div>
             )}
 
             {list.length > 0 && (
                 <div className="groups-grid">
                     {list.map((group) => (
-                        <GroupCard key={group.id} group={group} onOpen={() => setOpenGroupId(group.id)} />
+                        <div key={group.id} className="group-item">
+                            <GroupCard group={group} onOpen={() => setOpenGroupId(group.id)} />
+                            {onFindForGroup && (
+                                <button
+                                    type="button"
+                                    className="group-find-button"
+                                    onClick={() => onFindForGroup(group.id)}
+                                >
+                                    <Search size={20} aria-hidden="true" />
+                                    Znajdź wydarzenia dla grupy
+                                </button>
+                            )}
+                        </div>
                     ))}
                 </div>
             )}

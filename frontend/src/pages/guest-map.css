@@ -1,0 +1,79 @@
+/* Mapa wydarzeń dla gościa – duże przyciski i kontrolki. Styl przycisków wyboru z search.css (.search-chip). */
+
+.guest-map-page {
+  padding-top: 20px;
+}
+
+.guest-map-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 18px;
+}
+
+.guest-map-top h1 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--text);
+}
+
+.guest-map-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 2px solid var(--green-dark);
+  border-radius: 14px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guest-map-back:hover {
+  background: var(--green-light);
+}
+
+.guest-map-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+}
+
+.guest-map-status {
+  min-height: 1.5em;
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: var(--text);
+}
+
+/* Duże kontrolki i wyższa mapa */
+.guest-map-page .gm-large .gm-map-canvas {
+  height: 62vh;
+  min-height: 380px;
+}
+
+.guest-map-page .gm-large .gm-map .leaflet-control-zoom a {
+  width: 52px;
+  height: 52px;
+  line-height: 50px;
+  font-size: 28px;
+}
+
+@media (max-width: 700px) {
+  .guest-map-top h1 {
+    font-size: 26px;
+  }
+
+  .guest-map-page .gm-large .gm-map-canvas {
+    height: 58vh;
+    min-height: 320px;
+  }
+}

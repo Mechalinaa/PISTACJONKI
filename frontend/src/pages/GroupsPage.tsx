@@ -4,38 +4,29 @@ import { UserRound, Users } from 'lucide-react'
 import { useAuth } from '../features/auth/useAuth'
 import ProfilesTab from '../features/profiles/components/ProfilesTab'
 import GroupsTab from '../features/groups/components/GroupsTab'
-import { readPendingJoinCode } from '../features/groups/utils/inviteCode'
+import { groupOptionId } from '../features/discover/utils/profileMapping'
 
 import '../features/profiles/profiles.css'
 import '../features/groups/groups.css'
 
 type Tab = 'groups' | 'people'
 
+type GroupsPageProps = {
+    // Otwiera „Zaplanuj swój dzień” z wybraną grupą (id opcji „Dla kogo”)
+    onFindForGroup: (optionId: string) => void
+}
+
 // Zakładka „Grupy” (tylko po zalogowaniu):
 // - „Moje osoby” – bliscy bez konta (GET/POST/PUT/DELETE /api/me/dependents), każdy z własnymi preferencjami,
-// - „Moje grupy” – grupy z osób i użytkowników dołączających kodem (/api/groups).
-// Wspólne preferencje grupy liczy backend (POST /api/profiles/combined) – z nich korzysta Odkrywaj,
-// a docelowo także asystent głosowy.
-function GroupsPage() {
+// - „Moje grupy” – grupy z dodanych osób (/api/groups), bez dołączania kodem.
+// „Znajdź wydarzenia dla grupy” korzysta z połączonego profilu grupy (POST /api/profiles/combined).
+function GroupsPage({ onFindForGroup }: GroupsPageProps) {
     const { status } = useAuth()
-    const [pendingJoinCode, setPendingJoinCode] = useState(readPendingJoinCode)
     const [tab, setTab] = useState<Tab>('groups')
 
     return (
         <div className="dashboard">
-            <section className="welcome-section profiles-welcome">
-                <div>
-                    <span className="eyebrow">
-                        <Users size={15} />
-                        GRUPY
-                    </span>
-                    <h1>Wspólne wyjścia</h1>
-                    <p>
-                        Dodaj osoby, z którymi chodzisz na wydarzenia, i połącz je w grupy – np. Rodzina albo
-                        Znajomi z pracy. Odkrywaj dopasuje wydarzenia do całej grupy.
-                    </p>
-                </div>
-            </section>
+            <h1 className="prefs-title">Grupy</h1>
 
             {status === 'authenticated' && (
                 <>
@@ -48,7 +39,7 @@ function GroupsPage() {
                             aria-controls="panel-groups"
                             onClick={() => setTab('groups')}
                         >
-                            <Users size={16} />
+                            <Users size={18} />
                             Moje grupy
                         </button>
                         <button
@@ -59,17 +50,14 @@ function GroupsPage() {
                             aria-controls="panel-people"
                             onClick={() => setTab('people')}
                         >
-                            <UserRound size={16} />
+                            <UserRound size={18} />
                             Moje osoby
                         </button>
                     </div>
 
                     <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
                         {tab === 'groups' ? (
-                            <GroupsTab
-                                pendingJoinCode={pendingJoinCode}
-                                onPendingJoinHandled={() => setPendingJoinCode(null)}
-                            />
+                            <GroupsTab onFindForGroup={(groupId) => onFindForGroup(groupOptionId(groupId))} />
                         ) : (
                             <ProfilesTab section="dependents" />
                         )}

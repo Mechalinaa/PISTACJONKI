@@ -1,4 +1,4 @@
-import { Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
+import { CalendarDays, Compass, LogOut, Map, SlidersHorizontal, Sparkles, ChevronRight, Users, X } from 'lucide-react'
 
 import type { PageName } from '../routes'
 import './layout.css'
@@ -12,11 +12,12 @@ type SidebarProps = {
     onSignOut: () => void
 }
 
-// Menu główne po zalogowaniu – dokładnie cztery zakładki.
+// Menu główne po zalogowaniu.
 // Asystent głosowy NIE jest zakładką: ma własny przycisk widoczny na każdej stronie.
 const navigation: { name: PageName; icon: typeof Compass; hint: string }[] = [
-    { name: 'Odkrywaj', icon: Compass, hint: 'Lista wydarzeń i wyszukiwanie' },
-    { name: 'Preferencje', icon: SlidersHorizontal, hint: 'Twoje zainteresowania i ustawienia wyszukiwania' },
+    { name: 'Odkrywaj', icon: Compass, hint: 'Wydarzenia dopasowane do Ciebie' },
+    { name: 'Zaplanuj swój dzień', icon: CalendarDays, hint: 'Wyszukaj wydarzenia na wybrany dzień' },
+    { name: 'Preferencje', icon: SlidersHorizontal, hint: 'Twoje zainteresowania i filtry' },
     { name: 'Mapa', icon: Map, hint: 'Wydarzenia na mapie' },
     { name: 'Grupy', icon: Users, hint: 'Bliscy i wspólne wyjścia' },
 ]

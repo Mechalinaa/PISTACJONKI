@@ -435,57 +435,60 @@
   color: var(--muted, #60666E);
 }
 
-/* ---------- Tryb dostępności (.app.accessible) ---------- */
+/* ---------- Większy tekst (panel Dostępność) i mapa dla gościa (.gm-large) ---------- */
 
-.app.accessible .gm-popup .leaflet-popup-content,
-.app.accessible .gm-popup-button {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-popup .leaflet-popup-content,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-popup-button {
   font-size: 16px;
 }
 
-.app.accessible .gm-popup-place,
-.app.accessible .gm-popup-event strong {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-popup-place,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-popup-event strong {
   font-size: 17px;
 }
 
-.app.accessible .gm-popup-badge {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-popup-badge {
   min-width: 30px;
   height: 30px;
   font-size: 16px;
 }
 
-.app.accessible .gm-caption,
-.app.accessible .gm-list-body li > span,
-.app.accessible .gm-missing li > span,
-.app.accessible .gm-missing p {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-caption,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-list-body li > span,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-missing li > span,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-missing p {
   font-size: 15px;
 }
 
-.app.accessible .gm-list-body button,
-.app.accessible .gm-missing button,
-.app.accessible .gm-list-body a,
-.app.accessible .gm-missing a {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-list-body button,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-missing button,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-list-body a,
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-missing a {
   font-size: 16px;
 }
 
-.app.accessible .gm-list-badge {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-list-badge {
   min-width: 34px;
   height: 34px;
   font-size: 16px;
 }
 
-.app.accessible .gm-list-locate {
+:is(html[data-text-size='large'], html[data-text-size='largest'], .gm-large) .gm-list-locate {
   width: 44px;
   height: 44px;
 }
 
-.app.accessible .gm-map .leaflet-control-zoom a {
+html[data-text-size='large'] .gm-map .leaflet-control-zoom a,
+html[data-text-size='largest'] .gm-map .leaflet-control-zoom a,
+.gm-large .gm-map .leaflet-control-zoom a {
   width: 44px;
   height: 44px;
   line-height: 42px;
   font-size: 24px;
 }
 
-.app.accessible .gm-map--compact .gm-map-canvas {
+html[data-text-size='large'] .gm-map--compact .gm-map-canvas,
+html[data-text-size='largest'] .gm-map--compact .gm-map-canvas {
   height: 300px;
 }
 
@@ -509,7 +512,8 @@
   }
 
   .gm-map--compact .gm-map-canvas,
-  .app.accessible .gm-map--compact .gm-map-canvas {
+  html[data-text-size='large'] .gm-map--compact .gm-map-canvas,
+html[data-text-size='largest'] .gm-map--compact .gm-map-canvas {
     height: 40vh;
     min-height: 220px;
   }

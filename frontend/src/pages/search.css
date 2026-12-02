@@ -246,3 +246,30 @@
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   }
 }
+
+/* Widok kategorii: przycisk „Pokaż filtry” / „Ukryj filtry” */
+.search-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  margin-bottom: 18px;
+  padding: 0 24px;
+  border: 2px solid var(--green-dark);
+  border-radius: 14px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-filters-toggle:hover,
+.search-filters-toggle.open {
+  background: var(--green-light);
+}
+
+.search-form[hidden] {
+  display: none;
+}

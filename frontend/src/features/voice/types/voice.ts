@@ -65,6 +65,16 @@ export interface VoicePlan {
     rainVariant: Event[] // wydarzenia wariantu na deszcz (pobrane z GET /api/events/{id})
 }
 
+// Blok kart z narzędzia display_recommended_events (jedno wywołanie = jeden blok w historii rozmowy)
+export interface VoiceRecommendation {
+    id: string
+    afterIndex: number // liczba wiadomości w historii w chwili wywołania – tam wstawiamy karty
+    eventIds: string[] // w kolejności od agenta
+    status: 'loading' | 'ready' | 'empty' | 'error' | 'invalid'
+    events: Event[] // pobrane wydarzenia, w kolejności eventIds (bez nieznalezionych)
+    missingIds: string[] // id, których backend nie zna (404)
+}
+
 // Wydarzenie wskazane przez agenta narzędziem showEventsOnMap
 export interface VoiceSuggestedEvent {
     event: Event

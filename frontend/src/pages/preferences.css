@@ -1,0 +1,133 @@
+/* Zakładka Preferencje – dwie sekcje (Zainteresowania, Filtry) i duże przyciski akcji */
+
+.prefs-title {
+  margin: 8px 0 20px;
+  font-size: 34px;
+  color: var(--text);
+}
+
+.prefs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.prefs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  background: var(--white, #fff);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.prefs-section h2 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text);
+}
+
+.prefs-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.prefs-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Większe chipy etykiet niż w starym formularzu */
+.prefs-page .profile-label-options {
+  gap: 10px;
+}
+
+.prefs-page .profile-label-option,
+.prefs-page .profile-label-options button {
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.prefs-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.prefs-message.success {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
+.prefs-message.error {
+  background: #fbefee;
+  color: #8a3f3a;
+}
+
+.prefs-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  background: var(--bg, #f7f8f6);
+}
+
+.prefs-save,
+.prefs-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prefs-save {
+  border: none;
+  background: var(--green-dark);
+  color: white;
+}
+
+.prefs-save:disabled {
+  background: #aab5a9;
+  cursor: not-allowed;
+}
+
+.prefs-clear {
+  border: 2px solid #9a4a45;
+  background: white;
+  color: #8a3f3a;
+}
+
+@media (max-width: 700px) {
+  .prefs-title {
+    font-size: 28px;
+  }
+
+  .prefs-section {
+    padding: 18px;
+  }
+
+  .prefs-save,
+  .prefs-clear {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

@@ -1,4 +1,4 @@
-import { MessageCircle, Search } from 'lucide-react'
+import { Map as MapIcon, MessageCircle, Search } from 'lucide-react'
 
 import CategoryIcon from '../features/discover/components/CategoryIcon'
 import { ALL_CATEGORIES, getCategoryLabel } from '../features/discover/utils/eventUtils'
@@ -8,11 +8,12 @@ import './home.css'
 
 type HomePageProps = {
     onSearch: () => void
+    onMap: () => void
     onCategory: (category: string) => void
 }
 
-// Strona główna gościa – tylko trzy możliwości: Szukaj wydarzeń, Porozmawiaj z agentem, Odkrywaj (kategorie).
-function HomePage({ onSearch, onCategory }: HomePageProps) {
+// Strona główna gościa: Szukaj wydarzeń, Porozmawiaj z agentem, Mapa, a pod nimi Odkrywaj (kategorie).
+function HomePage({ onSearch, onMap, onCategory }: HomePageProps) {
     return (
         <div className="dashboard home-page">
             <h1 className="visually-hidden">GdańskSięDzieje – wydarzenia w Gdańsku</h1>
@@ -25,6 +26,10 @@ function HomePage({ onSearch, onCategory }: HomePageProps) {
                 <button type="button" className="home-action agent" onClick={openVoiceAssistant} aria-haspopup="dialog">
                     <MessageCircle size={34} aria-hidden="true" />
                     <span>Porozmawiaj z agentem</span>
+                </button>
+                <button type="button" className="home-action" onClick={onMap}>
+                    <MapIcon size={34} aria-hidden="true" />
+                    <span>Mapa</span>
                 </button>
             </div>
 

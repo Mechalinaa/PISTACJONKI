@@ -366,3 +366,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Karta grupy + przycisk „Znajdź wydarzenia dla grupy” */
+.group-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-find-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 14px;
+  background: var(--green-dark);
+  color: white;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.group-find-button:hover {
+  background: #3f5c45;
+}
+
+.groups-big-button {
+  min-height: 48px;
+  font-size: 16px;
+}

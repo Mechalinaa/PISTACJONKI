@@ -1095,3 +1095,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- ZAPLANUJ SWÓJ DZIEŃ ---------- */
+
+.planner-title {
+  margin: 8px 0 18px;
+  font-size: 34px;
+  color: var(--text);
+}
+
+.planner-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 18px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 18px;
+}
+
+.discover-notice.fallback {
+  border: 2px solid #d9b25c;
+  background: #fff8e6;
+  color: #5c4310;
+  font-size: 16px;
+}
+
+@media (max-width: 700px) {
+  .planner-title {
+    font-size: 28px;
+  }
+}

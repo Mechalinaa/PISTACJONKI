@@ -13,6 +13,8 @@ import AuthPage from './pages/AuthPage'
 import AccountPage from './pages/AccountPage'
 import HomePage from './pages/HomePage'
 import SearchPage from './pages/SearchPage'
+import GuestMapPage from './pages/GuestMapPage'
+import DiscoverFeedPage from './pages/DiscoverFeedPage'
 import VoiceAssistant from './features/voice/components/VoiceAssistant'
 import { openVoiceAssistant } from './features/voice/voiceEvents'
 import AccessibilityPanel from './features/accessibility/AccessibilityPanel'
@@ -110,7 +112,13 @@ function App() {
         return <PreferencesPage />
 
       case 'Grupy':
-        return <GroupsPage />
+        return (
+          <GroupsPage
+            onFindForGroup={(optionId) =>
+              navigate('Zaplanuj swój dzień', { query: `?dla=${encodeURIComponent(optionId)}` })
+            }
+          />
+        )
 
       case 'Mój plan':
         return <MyPlanPage />
@@ -141,25 +149,44 @@ function App() {
       case 'Logowanie':
         return <AuthPage mode={route.authMode} onModeChange={changeAuthMode} onSuccess={handleAuthSuccess} />
 
-      // Odkrywaj i Mapa to ten sam komponent w tym samym miejscu drzewa – React zachowuje jego stan,
-      // więc kryteria wyszukiwania i pobrane wydarzenia są wspólne (bez ponownego pobierania).
+      // Mapa: osobny widok mapy (MapView) dla gościa i zalogowanego – bez formularza planowania
       case 'Mapa':
+        return (
+          <GuestMapPage
+            onHome={isAuthenticated ? undefined : () => navigate('Odkrywaj')}
+            onLogin={() => openAuth('login')}
+            onRegister={() => openAuth('register')}
+          />
+        )
+
+      // Planowanie dnia: istniejący formularz z filtrami i dopasowaniem do profilu lub grupy.
+      // ?dla=<id opcji> – np. grupa wybrana przyciskiem „Znajdź wydarzenia dla grupy”.
+      case 'Zaplanuj swój dzień':
+        return (
+          <DiscoverPage
+            key={window.location.search}
+            onEditProfile={() => navigate('Preferencje')}
+            onLogin={() => openAuth('login')}
+            onRegister={() => openAuth('register')}
+          />
+        )
+
       default:
-        // Gość: prosta strona główna – Szukaj wydarzeń, Porozmawiaj z agentem, Odkrywaj (kategorie)
-        if (!isAuthenticated && shownPage === 'Odkrywaj') {
+        // Gość: prosta strona główna – Szukaj wydarzeń, Porozmawiaj z agentem, Mapa, Odkrywaj (kategorie)
+        if (!isAuthenticated) {
           return (
             <HomePage
+              onMap={() => navigate('Mapa')}
               onSearch={() => navigate('Szukaj')}
               onCategory={(category) => navigate('Szukaj', { query: `?kategoria=${encodeURIComponent(category)}` })}
             />
           )
         }
+        // Zalogowany: Odkrywaj = lista wydarzeń dopasowanych do zapisanych zainteresowań
         return (
-          <DiscoverPage
-            view={shownPage === 'Mapa' ? 'map' : 'list'}
-            onEditProfile={() => navigate('Preferencje')}
-            onLogin={() => openAuth('login')}
-            onRegister={() => openAuth('register')}
+          <DiscoverFeedPage
+            onEditPreferences={() => navigate('Preferencje')}
+            onPlanDay={() => navigate('Zaplanuj swój dzień')}
           />
         )
     }
