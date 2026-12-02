@@ -62,6 +62,8 @@ function PreferencesEditor() {
     )
 }
 
+const WHEELCHAIR = 'need.wheelchair'
+
 function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
     const { me, refreshMe } = useAuth()
     const labelsState = useLabels()
@@ -163,6 +165,19 @@ function Editor({ profile, onSaved }: { profile: Profile; onSaved: () => void })
                         <legend>Co lubisz</legend>
                         <ProfileLabels
                             labels={ofType('PREFERENCE')}
+                            selected={values.labels}
+                            onChange={updateList('labels')}
+                        />
+                    </fieldset>
+                )}
+
+                {/* Z potrzeb zostawiamy tylko wózek – ma odpowiednik w danych wydarzeń (accessibility.wheelchair).
+                    Inne zapisane wcześniej potrzeby zostają na koncie bez zmian. */}
+                {ofType('NEED').some((label) => label.code === WHEELCHAIR) && (
+                    <fieldset className="prefs-group">
+                        <legend>Dostępność</legend>
+                        <ProfileLabels
+                            labels={ofType('NEED').filter((label) => label.code === WHEELCHAIR)}
                             selected={values.labels}
                             onChange={updateList('labels')}
                         />
