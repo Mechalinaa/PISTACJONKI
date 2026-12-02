@@ -55,7 +55,8 @@ public final class DayPlanDtos {
             BigDecimal estimatedCost,
             Integer travelTimeMinutes,
             String eventId,
-            String url
+            String url,
+            String route
     ) {
     }
 
@@ -83,7 +84,8 @@ public final class DayPlanDtos {
             @Size(max = 300) String address,
             @PositiveOrZero BigDecimal estimatedCost,
             @PositiveOrZero Integer travelTimeMinutes,
-            @Size(max = 1000) String url
+            @Size(max = 1000) String url,
+            @Size(max = 60000) String route
     ) {
     }
 }

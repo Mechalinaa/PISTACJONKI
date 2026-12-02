@@ -1,7 +1,7 @@
 // Plan dnia (GET/PUT /api/day-plans) – kontrakt: docs/DAY_PLANS_API.md. Godziny „HH:mm” (Europe/Warsaw).
 
 export type DayPlanStatus = 'DRAFT' | 'ACCEPTED'
-export type DayPlanItemType = 'EVENT' | 'MEAL' | 'BREAK' | 'FREE_TIME' | 'OTHER'
+export type DayPlanItemType = 'EVENT' | 'MEAL' | 'BREAK' | 'FREE_TIME' | 'OTHER' | 'TRANSIT'
 
 export interface DayPlanItem {
     id: string
@@ -17,6 +17,7 @@ export interface DayPlanItem {
     travelTimeMinutes: number | null
     eventId: string | null
     url: string | null
+    route?: string | null // TRANSIT: trasa z OTP (JSON PlannedRoute, features/transit)
 }
 
 export interface DayPlan {
@@ -44,4 +45,5 @@ export const ITEM_TYPE_LABELS: Record<DayPlanItemType, string> = {
     BREAK: 'Odpoczynek',
     FREE_TIME: 'Czas wolny',
     OTHER: 'Inne',
+    TRANSIT: 'Dojazd komunikacją',
 }

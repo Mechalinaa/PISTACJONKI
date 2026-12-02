@@ -16,6 +16,10 @@ import {
     summarizeCost,
     toInputs,
 } from '../features/dayplans/planEditing'
+import TransitPanel from '../features/transit/components/TransitPanel'
+import { applyPlanTransit, clearPlanTransit } from '../features/transit/transitService'
+import { parseRoute } from '../features/transit/transitPlan'
+import type { PlannedRoute } from '../features/transit/transitTypes'
 import { onAgentDataChanged } from '../features/voice/agentSync'
 import { openVoiceAssistant } from '../features/voice/voiceEvents'
 import DiscoverPage from './DiscoverPage'
@@ -73,6 +77,7 @@ function AgentPlan() {
     const [message, setMessage] = useState<string | null>(null)
     const [problems, setProblems] = useState<string[]>([])
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const [transitWarnings, setTransitWarnings] = useState<string[]>([])
 
     const load = useCallback(
         async (quiet = false) => {
@@ -93,6 +98,7 @@ function AgentPlan() {
         setEditing(null)
         setProblems([])
         setMessage(null)
+        setTransitWarnings([])
         void load()
     }, [load])
 
@@ -120,6 +126,10 @@ function AgentPlan() {
     }
 
     const items = editing ?? (plan ? toInputs(plan.items) : [])
+    const transitRoutes = (plan?.items ?? [])
+        .filter((item) => item.type === 'TRANSIT')
+        .map((item) => parseRoute(item.route))
+        .filter((route): route is PlannedRoute => route !== null)
     const conflicts = editing ? findConflicts(editing) : []
     const cost = formatCost(summarizeCost(items))
 
@@ -151,6 +161,31 @@ function AgentPlan() {
                     </span>
                 </header>
                 {plan.summary && <p>{plan.summary}</p>}
+
+                <TransitPanel
+                    key={plan.id}
+                    active={transitRoutes.length > 0}
+                    routes={transitRoutes}
+                    warnings={transitWarnings}
+                    disabled={editing !== null}
+                    onApply={async (origin, bufferMinutes) => {
+                        setMessage(null)
+                        setProblems([])
+                        const result = await applyPlanTransit(plan.id, origin, bufferMinutes)
+                        setPlan(result.plan)
+                        setTransitWarnings(result.chain.warnings)
+                        setMessage(
+                            result.chain.allOnTime
+                                ? `Dodano dojazdy komunikacją: ${result.addedLegs}. Zdążysz na wszystkie wydarzenia.`
+                                : `Dodano dojazdy komunikacją: ${result.addedLegs}. Sprawdź ostrzeżenia.`
+                        )
+                    }}
+                    onClear={async () => {
+                        setPlan(await clearPlanTransit(plan.id))
+                        setTransitWarnings([])
+                        setMessage('Usunięto dojazdy z planu.')
+                    }}
+                />
 
                 {editing ? (
                     <PlanTimeline

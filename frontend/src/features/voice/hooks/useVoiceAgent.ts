@@ -30,7 +30,14 @@ import { parsePlanPayload } from '../utils/planPayload'
 import { notifyAgentDataChanged } from '../agentSync'
 import { currentPlanDate } from '../voiceEvents'
 import { getApiToken } from '../../../services/apiClient'
-import { addToGuestPlan, describeEntry, getGuestPlan, removeFromGuestPlan, toGuestEntry } from '../../dayplans/guestPlan'
+import {
+    addToGuestPlan,
+    describeEntry,
+    getGuestPlan,
+    removeFromGuestPlan,
+    toGuestEntry,
+} from '../../dayplans/guestPlan'
+import { addTransitToGuestPlanTool } from '../../transit/guestTransit'
 
 const CONNECTION_ERROR: VoiceError = {
     kind: 'connection',
@@ -298,6 +305,7 @@ export function useVoiceAgent() {
             add_event_to_guest_plan: addEventToGuestPlan,
             remove_event_from_guest_plan: removeEventFromGuestPlan,
             get_guest_plan: getGuestPlanTool,
+            add_transit_to_guest_plan: addTransitToGuestPlanTool,
         },
         onConnect: () => {
             setPreparing(null)

@@ -114,6 +114,7 @@ public class DayPlanService {
     public DayPlanDto update(UUID userId, UUID planId, UpdateRequest request) {
         DayPlan plan = owned(userId, planId);
         List<ScheduleItem> items = request.items().stream().map(DayPlanService::toScheduleItem).toList();
+        requireValidRoutes(items);
         LocalTime start = request.startTime() != null ? request.startTime() : earliest(items, plan.getStartTime());
         LocalTime end = request.endTime() != null ? request.endTime() : latest(items, plan.getEndTime());
         if (!start.isBefore(end)) {
@@ -157,6 +158,22 @@ public class DayPlanService {
         }
     }
 
+    /** Trasa TRANSIT trafia do kolumny jsonb – zły JSON to błąd klienta (400), nie bazy (500). */
+    private void requireValidRoutes(List<ScheduleItem> items) {
+        for (ScheduleItem item : items) {
+            if (item.route() == null) {
+                continue;
+            }
+            try {
+                if (!jsonMapper.readTree(item.route()).isObject()) {
+                    throw new IllegalArgumentException();
+                }
+            } catch (RuntimeException e) {
+                throw ApiException.badRequest("DAY_PLAN_INVALID", "„" + item.title() + "”: trasa ma zły format.");
+            }
+        }
+    }
+
     private Optional<EventDto> findEvent(String id) {
         try {
             return Optional.of(events.getById(id));
@@ -177,7 +194,8 @@ public class DayPlanService {
     private static ScheduleItem toScheduleItem(ItemInput in) {
         return new ScheduleItem(in.type(), blankToNull(in.eventId()), in.title().strip(), blankToNull(in.description()),
                 in.startTime(), in.endTime(), blankToNull(in.location()), blankToNull(in.address()), in.estimatedCost(),
-                in.travelTimeMinutes(), blankToNull(in.url()));
+                in.travelTimeMinutes(), blankToNull(in.url()),
+                in.type() == DayPlanItem.Type.TRANSIT ? blankToNull(in.route()) : null);
     }
 
     private static LocalTime earliest(List<ScheduleItem> items, LocalTime fallback) {
@@ -195,7 +213,7 @@ public class DayPlanService {
                 .sorted(Comparator.comparingInt(DayPlanItem::getOrderIndex))
                 .map(i -> new ItemDto(i.getId(), i.getOrderIndex(), i.getType(), i.getTitle(), i.getDescription(),
                         i.getStartTime(), i.getEndTime(), i.getLocation(), i.getAddress(), i.getEstimatedCost(),
-                        i.getTravelTimeMinutes(), i.getEventId(), i.getUrl()))
+                        i.getTravelTimeMinutes(), i.getEventId(), i.getUrl(), i.getRoute()))
                 .toList();
         return new DayPlanDto(plan.getId(), plan.getPlanDate(), plan.getStatus(), plan.getStartTime(), plan.getEndTime(),
                 items.size(), plan.getTotalEstimatedCost(), plan.isCostIncomplete(), budget(plan.getRequestParams()),

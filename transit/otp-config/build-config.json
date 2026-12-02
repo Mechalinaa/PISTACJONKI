@@ -1,0 +1,11 @@
+{
+  "transitServiceStart": "-P3D",
+  "transitServiceEnd": "P30D",
+  "transitModelTimeZone": "Europe/Warsaw",
+  "transitFeeds": [
+    { "type": "gtfs", "feedId": "ztm", "source": "ztm-gtfs.zip" }
+  ],
+  "osm": [
+    { "source": "trojmiasto.osm.pbf", "osmTagMapping": "default", "timeZone": "Europe/Warsaw" }
+  ]
+}

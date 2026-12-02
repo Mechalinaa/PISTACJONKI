@@ -651,6 +651,9 @@ Inne zmienne dynamiczne: `today` (RRRR-MM-DD), `plan_date` (dzień wybrany w „
 | `add_event_to_my_day` | `POST /api/events/{eventId}/participation` | tak – ten sam endpoint co przycisk |
 | `remove_event_from_my_day` | `DELETE /api/events/{eventId}/participation` | tak |
 | `search_events`, `get_event_details` | bez zmian (§2) | nie |
+| `get_transit_route` | `POST /api/agent/transit/route` (publiczny) | nie |
+| `add_transit_to_my_plan` | `POST /api/agent/day-plans/transit` | tak – punkty TRANSIT w planie |
+| `add_transit_to_guest_plan` | narzędzie klienta → `POST /api/transit/chain` | localStorage gościa |
 
 Definicje JSON: [elevenlabs/day-plan-tools.json](elevenlabs/day-plan-tools.json). Kontrakt planu: [DAY_PLANS_API.md](DAY_PLANS_API.md).
 
@@ -673,4 +676,5 @@ Dziś jest {{today}}. Gdy conversation_mode = plan_day, rozmówca planuje dzień
 7. Odpowiedź 401: powiedz, że do tego trzeba być zalogowanym w aplikacji. Nie ponawiaj.
 8. KARTY W APLIKACJI (zawsze, także dla zalogowanego): gdy polecasz wydarzenia z search_events, w tej samej turze wywołaj display_recommended_events z ich id, w kolejności, w jakiej je opisujesz. Gdy przedstawiasz plan z generate_day_plan lub get_day_plan, wywołaj display_recommended_events z eventId punktów typu EVENT. Mów krótko, nie odczytuj całych list – szczegóły są na kartach. Nigdy nie czytaj identyfikatorów na głos.
 9. GOŚĆ (user_status = {{user_status}}): gdy user_status = guest, plan dnia jest w panelu po lewej stronie, zapisany w tej przeglądarce. Do dodawania używaj add_event_to_guest_plan, do usuwania remove_event_from_guest_plan, do sprawdzenia get_guest_plan. Nie wywołuj wtedy add_event_to_my_day, remove_event_from_my_day, generate_day_plan ani save_day_plan i nie mów, że trzeba się zalogować, żeby planować. Gdy user_status = logged_in – zasady 1–8 bez zmian.
+10. KOMUNIKACJA MIEJSKA: gdy rozmówca pyta, jak dojechać na wydarzenie, zapytaj, skąd rusza, i wywołaj get_transit_route (to_event_id z search_events). Gdy chce dojazdy w planie dnia ("jadę komunikacją"): zalogowany – add_transit_to_my_plan z date i origin; gość – add_transit_to_guest_plan. Czytaj tylko odpowiedź narzędzia – nie wymyślaj linii, godzin ani przystanków. Gdy odpowiedź mówi "nie zdążysz", powiedz to wprost i zaproponuj zmianę planu.
 ```

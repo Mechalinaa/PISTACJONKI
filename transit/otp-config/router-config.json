@@ -1,0 +1,25 @@
+{
+  "routingDefaults": {
+    "numItineraries": 3,
+    "walkSpeed": 1.3,
+    "transferSlack": "2m",
+    "boardSlack": "0s",
+    "alightSlack": "0s",
+    "searchWindow": "2h"
+  },
+  "updaters": [
+    {
+      "type": "stop-time-updater",
+      "feedId": "ztm",
+      "url": "http://ckan2.multimediagdansk.pl/gtfs-rt?feed=tripUpdates",
+      "frequency": "30s",
+      "backwardsDelayPropagationType": "REQUIRED_NO_DATA"
+    },
+    {
+      "type": "vehicle-positions",
+      "feedId": "ztm",
+      "url": "http://ckan2.multimediagdansk.pl/gtfs-rt?feed=vehiclePositions",
+      "frequency": "30s"
+    }
+  ]
+}

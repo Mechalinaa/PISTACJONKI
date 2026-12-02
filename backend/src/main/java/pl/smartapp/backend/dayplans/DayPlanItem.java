@@ -28,7 +28,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DayPlanItem {
 
-    public enum Type { EVENT, MEAL, BREAK, FREE_TIME, OTHER }
+    public enum Type { EVENT, MEAL, BREAK, FREE_TIME, OTHER, TRANSIT }
 
     @Id
     private UUID id;
@@ -64,6 +64,10 @@ public class DayPlanItem {
 
     private String url;
 
+    /** Trasa komunikacji (JSON TransitRoute) – tylko dla TRANSIT, inaczej null. */
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    private String route;
+
     @Column(nullable = false)
     private int orderIndex;
 
@@ -80,6 +84,7 @@ public class DayPlanItem {
         this.estimatedCost = item.estimatedCost();
         this.travelTimeMinutes = item.travelTimeMinutes();
         this.url = item.url();
+        this.route = item.route();
     }
 
     void attach(DayPlan plan, int index) {

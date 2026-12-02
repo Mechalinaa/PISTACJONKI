@@ -8,6 +8,8 @@ import type { Event } from '../discover/types/event'
 import type { DayPlanItemInput } from './dayPlanTypes'
 
 const STORAGE_KEY = 'smartapp.guestPlan'
+// Dojazdy komunikacją do planu gościa („Jadę komunikacją”): { [RRRR-MM-DD]: GuestTransitDay }
+const TRANSIT_KEY = 'smartapp.guestPlan.transit'
 const TIME_ZONE = 'Europe/Warsaw'
 
 export interface GuestPlanEntry {
@@ -22,10 +24,19 @@ export interface GuestPlanEntry {
     url: string | null
 }
 
+export interface GuestTransitDay {
+    origin: { label: string; lat: number; lon: number }
+    bufferMinutes: number
+    items: DayPlanItemInput[] // punkty TRANSIT (z trasą w polu route)
+    warnings: string[]
+    eventIds: string[] // wydarzenia, dla których liczono trasy (zmiana planu = trasy do przeliczenia)
+}
+
 export interface GuestPlanDay {
     dateKey: string // RRRR-MM-DD
     label: string // „środa, 9 grudnia”
     items: DayPlanItemInput[]
+    transit: GuestTransitDay | null
 }
 
 function read(): GuestPlanEntry[] {
@@ -37,7 +48,17 @@ function read(): GuestPlanEntry[] {
     }
 }
 
+function readTransit(): Record<string, GuestTransitDay> {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(TRANSIT_KEY) ?? '{}')
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+    } catch {
+        return {}
+    }
+}
+
 let entries: GuestPlanEntry[] = read()
+let transit: Record<string, GuestTransitDay> = readTransit()
 const listeners = new Set<() => void>()
 
 function write(next: GuestPlanEntry[]) {
@@ -46,11 +67,33 @@ function write(next: GuestPlanEntry[]) {
     listeners.forEach((listener) => listener())
 }
 
+function writeTransit(next: Record<string, GuestTransitDay>) {
+    transit = next
+    localStorage.setItem(TRANSIT_KEY, JSON.stringify(next))
+    listeners.forEach((listener) => listener())
+}
+
+export function getGuestTransit(): Record<string, GuestTransitDay> {
+    return transit
+}
+
+export function setGuestTransit(dateKey: string, day: GuestTransitDay) {
+    writeTransit({ ...transit, [dateKey]: day })
+}
+
+export function clearGuestTransit(dateKey: string) {
+    if (!(dateKey in transit)) return
+    const next = { ...transit }
+    delete next[dateKey]
+    writeTransit(next)
+}
+
 // Inna karta przeglądarki zmieniła plan
 if (typeof window !== 'undefined') {
     window.addEventListener('storage', (event) => {
-        if (event.key !== STORAGE_KEY) return
+        if (event.key !== STORAGE_KEY && event.key !== TRANSIT_KEY) return
         entries = read()
+        transit = readTransit()
         listeners.forEach((listener) => listener())
     })
 }
@@ -100,6 +143,7 @@ export function removeFromGuestPlan(eventId: string): GuestPlanEntry | null {
 
 export function clearGuestPlan() {
     write([])
+    writeTransit({})
 }
 
 function dateKey(iso: string): string {
@@ -118,7 +162,7 @@ export function describeEntry(entry: GuestPlanEntry): string {
 }
 
 // Wpisy jako punkty osi czasu (PlanTimeline), pogrupowane po dniach i posortowane po godzinie
-export function groupGuestPlan(list: GuestPlanEntry[]): GuestPlanDay[] {
+export function groupGuestPlan(list: GuestPlanEntry[], transitByDay: Record<string, GuestTransitDay> = {}): GuestPlanDay[] {
     const sorted = [...list].sort((a, b) => a.start.localeCompare(b.start))
     const days = new Map<string, GuestPlanDay>()
     for (const entry of sorted) {
@@ -127,7 +171,7 @@ export function groupGuestPlan(list: GuestPlanEntry[]): GuestPlanDay[] {
             const label = new Intl.DateTimeFormat('pl-PL', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(
                 new Date(`${key}T12:00:00Z`)
             )
-            days.set(key, { dateKey: key, label, items: [] })
+            days.set(key, { dateKey: key, label, items: [], transit: null })
         }
         const sameDayEnd = entry.end && dateKey(entry.end) === key
         days.get(key)!.items.push({
@@ -144,9 +188,22 @@ export function groupGuestPlan(list: GuestPlanEntry[]): GuestPlanDay[] {
             url: entry.url,
         })
     }
+    // Dojazdy aktualne tylko dla tych samych wydarzeń; po zmianie planu panel prosi o ponowne wyznaczenie
+    for (const day of days.values()) {
+        const saved = transitByDay[day.dateKey]
+        const ids = day.items.map((item) => item.eventId).filter(Boolean).sort().join(',')
+        if (saved && [...saved.eventIds].sort().join(',') === ids) {
+            day.transit = saved
+            day.items = [...day.items, ...saved.items].sort((a, b) => a.startTime.localeCompare(b.startTime) || (a.type === 'TRANSIT' ? -1 : 1))
+        }
+    }
     return [...days.values()].sort((a, b) => a.dateKey.localeCompare(b.dateKey))
 }
 
 export function useGuestPlan(): GuestPlanEntry[] {
     return useSyncExternalStore(subscribeGuestPlan, getGuestPlan)
+}
+
+export function useGuestTransit(): Record<string, GuestTransitDay> {
+    return useSyncExternalStore(subscribeGuestPlan, getGuestTransit)
 }

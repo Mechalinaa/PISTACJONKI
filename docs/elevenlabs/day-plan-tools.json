@@ -273,5 +273,118 @@
         "required": []
       }
     }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "get_transit_route",
+      "description": "Trasa komunikacją miejską ZTM Gdańsk (OpenTripPlanner): skąd -> wydarzenie (to_event_id z search_events) albo adres. Dla wydarzenia liczy przyjazd przed startem (arrive-by). Przeczytaj message; nic nie zapisuje. Działa dla gościa i zalogowanego.",
+      "response_timeout_secs": 20,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/transit/route",
+        "method": "POST",
+        "request_body_schema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Punkt startu: adres z numerem albo dzielnica (np. 'Grunwaldzka 100', 'Oliwa')."
+            },
+            "to_event_id": {
+              "type": "string",
+              "description": "Id wydarzenia z search_events (nie czytaj na głos)."
+            },
+            "to": {
+              "type": "string",
+              "description": "Adres celu, gdy cel nie jest wydarzeniem."
+            },
+            "date": {
+              "type": "string",
+              "description": "RRRR-MM-DD; puste = dziś albo dzień wydarzenia."
+            },
+            "time": {
+              "type": "string",
+              "description": "HH:mm; puste = start wydarzenia minus 5 min albo teraz."
+            },
+            "arrive_by": {
+              "type": "boolean",
+              "description": "true = time to godzina przyjazdu."
+            }
+          },
+          "required": [
+            "from"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "webhook",
+      "name": "add_transit_to_my_plan",
+      "description": "TYLKO gdy user_status = logged_in. Dopisuje do planu dnia na koncie dojazdy komunikacją do kolejnych wydarzeń (tak, by zdążyć na każde) i zwraca ostrzeżenia, gdy się nie da. Przeczytaj message.",
+      "response_timeout_secs": 30,
+      "tool_error_handling_mode": "passthrough",
+      "api_schema": {
+        "url": "{BACKEND_URL}/api/agent/day-plans/transit",
+        "method": "POST",
+        "request_headers": {
+          "X-Agent-Session": {
+            "variable_name": "secret__user_token"
+          }
+        },
+        "request_body_schema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Dzień planu RRRR-MM-DD."
+            },
+            "origin": {
+              "type": "string",
+              "description": "Skąd rusza rozmówca: adres albo dzielnica."
+            },
+            "buffer_minutes": {
+              "type": "integer",
+              "description": "Zapas przed startem wydarzeń, domyślnie 5."
+            }
+          },
+          "required": [
+            "date",
+            "origin"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "add_transit_to_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Dopisuje do planu dnia gościa (panel po lewej) dojazdy komunikacją do wydarzeń z planu i zwraca ostrzeżenia. Przeczytaj odpowiedź.",
+      "expects_response": true,
+      "response_timeout_secs": 30,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Skąd rusza rozmówca: adres albo dzielnica."
+          },
+          "date": {
+            "type": "string",
+            "description": "RRRR-MM-DD; potrzebne, gdy plan ma kilka dni."
+          },
+          "buffer_minutes": {
+            "type": "integer",
+            "description": "Zapas przed startem, domyślnie 5."
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      }
+    }
   }
 ]

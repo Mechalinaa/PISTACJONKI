@@ -111,6 +111,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/agent/**").permitAll()
                         // Plan dnia (bezstanowy, nic nie zapisuje) i narzędzie agenta make_plan - POST tylko z powodu body.
                         .requestMatchers(HttpMethod.POST, "/api/plans", "/api/plans/adjust", "/api/plans/text", "/api/agent/plans").permitAll()
+                        // Komunikacja miejska (OTP): bezstanowe wyszukiwanie tras, nic nie zapisuje (plan gościa jest w przeglądarce).
+                        .requestMatchers(HttpMethod.GET, "/api/transit/status").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/transit/routes", "/api/transit/chain", "/api/agent/transit/route").permitAll()
                         // Publiczny, ale z limitem (SignedUrlRateLimiter) - chroni kredyty ElevenLabs.
                         .requestMatchers(HttpMethod.GET, "/api/elevenlabs/signed-url").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/google").permitAll()

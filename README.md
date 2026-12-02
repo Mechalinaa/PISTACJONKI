@@ -76,7 +76,24 @@ W `frontend/.env.local` ustaw `VITE_API_URL=http://localhost:8080` (puste = fron
 
 Otwórz **http://localhost:5173**. Załóż konto przyciskiem „Załóż konto”, żeby zobaczyć Preferencje, Zaplanuj, Mój dzień i Grupy.
 
-### 6. Agent głosowy (opcjonalnie)
+### 6. Komunikacja miejska (opcjonalnie)
+
+Trasy liczy **OpenTripPlanner 2** w Dockerze z rozkładu **GTFS ZTM w Gdańsku** (+ opóźnienia GTFS-RT) i mapy **OpenStreetMap**. Bez tego kroku aplikacja działa, tylko przełącznik „Jadę komunikacją miejską” pokaże, że planer jest niedostępny.
+
+Z katalogu głównego repo (Git Bash; pierwsze uruchomienie pobiera ~140 MB i buduje graf ok. 3 min, potrzeba ~4 GB RAM dla Dockera):
+
+```powershell
+bash transit/update-data.sh
+docker compose -f transit/compose.yaml up -d
+```
+
+Sprawdzenie: `http://localhost:8080/api/transit/status` zwraca `"available": true` i zakres dat rozkładu. Adres OTP w backendzie: `OTP_URL` (domyślnie `http://localhost:8888`).
+
+**Aktualizacja danych:** ZTM publikuje rozkład tylko na kilkanaście dni naprzód, więc `bash transit/update-data.sh` uruchamiaj codziennie (cron / Harmonogram zadań Windows). Skrypt buduje nowy graf obok starego, podmienia go dopiero po sukcesie i restartuje `smartapp-otp`; OSM odświeża co 7 dni (`FORCE_OSM=1` wymusza). Opóźnienia na żywo OTP pobiera sam co 30 s.
+
+W „Zaplanuj” (zalogowany) i w panelu planu gościa przy rozmowie z agentem jest przełącznik **„Jadę komunikacją miejską – podaj mi trasę”**: adres startowy albo „Moja lokalizacja” (przeglądarka pyta o zgodę), zapas przed startem, trasy z przesiadkami i odcinkami pieszymi, ostrzeżenia „nie zdążysz” i mapa. API: [`docs/TRANSIT_API.md`](docs/TRANSIT_API.md).
+
+### 7. Agent głosowy (opcjonalnie)
 
 Bez tego kroku aplikacja działa, tylko rozmowa z agentem nie wyszuka wydarzeń. Agent działa na serwerach ElevenLabs, więc backend musi być dostępny publicznie – patrz [Tunel Cloudflare](#tunel-cloudflare-dla-agenta-elevenlabs-development) poniżej.
 
@@ -84,6 +101,7 @@ Bez tego kroku aplikacja działa, tylko rozmowa z agentem nie wyszuka wydarzeń.
 
 ```powershell
 cd backend; .\mvnw.cmd test       # testy backendu (wymagają działającego Dockera – Testcontainers)
+# test na żywym OTP (opcjonalny):  $env:OTP_LIVE_URL='http://localhost:8888'; .\mvnw.cmd test -Dtest=TransitLiveOtpTest
 cd frontend; npm test             # testy frontendu (Vitest)
 cd frontend; npm run build        # sprawdzenie typów i build produkcyjny
 ```

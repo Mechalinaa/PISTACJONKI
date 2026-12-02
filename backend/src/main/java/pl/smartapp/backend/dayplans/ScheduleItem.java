@@ -21,12 +21,21 @@ public record ScheduleItem(
         String address,
         BigDecimal estimatedCost,
         Integer travelTimeMinutes,
-        String url
+        String url,
+        String route
 ) {
+
+    /** Punkt bez trasy komunikacji (wszystko poza TRANSIT). */
+    public ScheduleItem(DayPlanItem.Type type, String eventId, String title, String description, LocalTime startTime,
+                        LocalTime endTime, String location, String address, BigDecimal estimatedCost,
+                        Integer travelTimeMinutes, String url) {
+        this(type, eventId, title, description, startTime, endTime, location, address, estimatedCost,
+                travelTimeMinutes, url, null);
+    }
 
     static ScheduleItem of(DayPlanItem item) {
         return new ScheduleItem(item.getType(), item.getEventId(), item.getTitle(), item.getDescription(),
                 item.getStartTime(), item.getEndTime(), item.getLocation(), item.getAddress(), item.getEstimatedCost(),
-                item.getTravelTimeMinutes(), item.getUrl());
+                item.getTravelTimeMinutes(), item.getUrl(), item.getRoute());
     }
 }

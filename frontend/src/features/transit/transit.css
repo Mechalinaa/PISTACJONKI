@@ -1,0 +1,24 @@
+.transit-panel { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: white; }
+.transit-toggle { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.transit-toggle input { width: 18px; height: 18px; }
+.transit-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.transit-origin { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.transit-origin label, .transit-actions label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; flex: 1 1 220px; }
+.transit-origin input, .transit-actions select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.transit-actions { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.transit-actions label { flex: 0 0 auto; }
+.transit-note { font-size: 0.8rem; margin: 0; }
+.transit-warnings { list-style: none; padding-left: 12px; }
+.transit-warnings li { margin: 4px 0; }
+.transit-map-toggle { align-self: flex-start; }
+.transit-map { height: 320px; }
+.plan-item.type-transit::before { background: #1d4ed8; border-radius: 3px; }
+.plan-item.type-transit .plan-item-main strong { color: #1d4ed8; }
+.transit-steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+.transit-steps .line { display: inline-block; min-width: 2.2em; padding: 0 6px; margin-right: 4px; border-radius: 6px; color: white; background: #1d4ed8; font-weight: 700; text-align: center; }
+.transit-steps .line.tram { background: #c8102e; }
+.transit-steps .line.walk { background: #6b7280; font-weight: 500; }
+@media (max-width: 640px) {
+    .transit-map { height: 240px; }
+    .transit-origin button, .transit-actions button { width: 100%; }
+}

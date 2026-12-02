@@ -1,0 +1,23 @@
+# OpenTripPlanner 2 dla komunikacji miejskiej (GTFS ZTM Gdańsk + OSM Trójmiasta).
+#
+# Najpierw dane i graf (pobiera GTFS i OSM, przycina OSM, buduje graf, restartuje OTP):
+#   bash transit/update-data.sh          (z katalogu głównego repo; Git Bash / Linux / macOS)
+# Potem serwer:
+#   docker compose -f transit/compose.yaml up -d
+#   curl http://localhost:8888/otp/      (GraphQL: POST /otp/gtfs/v1)
+# Aktualizacja danych: ponownie update-data.sh (np. raz dziennie z cron / Harmonogramu zadań).
+# Opóźnienia na żywo (GTFS-RT) OTP pobiera sam co 30 s - patrz otp-config/router-config.json.
+name: smartapp-transit
+
+services:
+  otp:
+    image: opentripplanner/opentripplanner:${OTP_VERSION:-2.10.0}
+    container_name: smartapp-otp
+    command: ["--load", "--serve"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx${OTP_HEAP:-2g}"
+    volumes:
+      - ./data/graph:/var/opentripplanner
+    ports:
+      - "${OTP_PORT:-8888}:8080"
+    restart: unless-stopped

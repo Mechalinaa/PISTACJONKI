@@ -2,7 +2,34 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 
 import { ITEM_TYPE_LABELS } from '../dayPlanTypes'
 import type { DayPlanItemInput } from '../dayPlanTypes'
+import { hhmm, lineLabel, parseRoute } from '../../transit/transitPlan'
 import '../dayplans.css'
+import '../../transit/transit.css'
+
+// Kroki dojazdu komunikacją (punkt TRANSIT z trasą z OTP): godzina, linia / pieszo, skąd → dokąd
+function TransitSteps({ item }: { item: DayPlanItemInput }) {
+    const route = parseRoute(item.route)
+    if (!route) return item.description ? <span className="muted">{item.description}</span> : null
+    return (
+        <ol className="transit-steps" aria-label={`Kroki: ${item.title}`}>
+            {route.itinerary.legs
+                .filter((leg) => !(leg.mode === 'WALK' && leg.durationMin === 0 && leg.distanceM < 30))
+                .map((leg, i) => (
+                    <li key={i}>
+                        <span className={`line ${leg.mode === 'WALK' ? 'walk' : leg.mode.toLowerCase()}`}>
+                            {leg.mode === 'WALK' ? 'pieszo' : (leg.line ?? lineLabel(leg))}
+                        </span>
+                        {hhmm(leg.start)}{' '}
+                        {leg.mode === 'WALK'
+                            ? `${leg.distanceM} m (${leg.durationMin} min) do: ${leg.toName}`
+                            : `${lineLabel(leg)}${leg.headsign ? ` (kier. ${leg.headsign})` : ''}: ${leg.fromName} → ${leg.toName}, ${leg.durationMin} min`}
+                        {leg.delayMin !== null && leg.delayMin > 0 && <strong> · opóźnienie {leg.delayMin} min</strong>}
+                    </li>
+                ))}
+            <li className="muted">Na miejscu {hhmm(route.itinerary.arrival)} · przesiadki: {route.itinerary.transfers} · pieszo {route.itinerary.walkMin} min</li>
+        </ol>
+    )
+}
 
 type PlanTimelineProps = {
     items: DayPlanItemInput[]
@@ -46,8 +73,12 @@ function PlanTimeline({ items, onChange, onMove, onRemove }: PlanTimelineProps) 
                         {(item.location || item.address) && (
                             <span className="muted">{[item.location, item.address].filter(Boolean).join(', ')}</span>
                         )}
-                        {item.description && <span className="muted">{item.description}</span>}
-                        <span className="muted">{costLabel(item)}</span>
+                        {item.type === 'TRANSIT' ? (
+                            <TransitSteps item={item} />
+                        ) : (
+                            item.description && <span className="muted">{item.description}</span>
+                        )}
+                        {costLabel(item) && <span className="muted">{costLabel(item)}</span>}
                     </div>
                     {(onMove || onRemove) && (
                         <span className="plan-item-actions">
