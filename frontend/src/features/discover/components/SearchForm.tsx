@@ -34,6 +34,7 @@ type SearchFormProps = {
     locationError: string // wpisanego miejsca nie ma w słowniku dzielnic
     onEditProfile: () => void
     onLogin: () => void
+    submitLabel?: string // np. „Wygeneruj Plan B” w zakładce Plan B
 }
 
 // Karta „Zaplanuj swój dzień”.
@@ -53,6 +54,7 @@ function SearchForm({
     locationError,
     onEditProfile,
     onLogin,
+    submitLabel = 'Znajdź pomysł na dziś',
 }: SearchFormProps) {
     const [values, setValues] = useState<SearchFormValues>(initialValues)
     const [error, setError] = useState('')
@@ -246,7 +248,7 @@ function SearchForm({
                     </div>
 
                     <button className="submit-button" type="submit">
-                        Znajdź pomysł na dziś
+                        {submitLabel}
                         <ChevronRight size={18} />
                     </button>
                 </div>

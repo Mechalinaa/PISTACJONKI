@@ -175,6 +175,19 @@ function App() {
           />
         )
 
+      // Plan B: ten sam widok planowania, ale tylko wydarzenia indoor i osobna lista zapisanych.
+      // key z wariantem – React nie przenosi stanu (filtrów, zapisów) między Planem dnia a Planem B.
+      case 'Plan B':
+        return (
+          <DiscoverPage
+            key={`planB${window.location.search}`}
+            variant="planB"
+            onEditProfile={() => navigate('Preferencje')}
+            onLogin={() => openAuth('login')}
+            onRegister={() => openAuth('register')}
+          />
+        )
+
       default:
         // Gość: prosta strona główna – Szukaj wydarzeń, Porozmawiaj z agentem, Mapa, Odkrywaj (kategorie)
         if (!isAuthenticated) {

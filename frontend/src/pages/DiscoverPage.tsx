@@ -10,6 +10,7 @@ import {
     Search,
     SearchX,
     SlidersHorizontal,
+    Umbrella,
     UserRound,
     Users,
 } from 'lucide-react'
@@ -29,6 +30,7 @@ import { SELF_OPTION_ID } from '../features/discover/utils/profileMapping'
 import { hasInterests, matchEvents, searchEvents } from '../features/discover/utils/matching'
 import type { MatchResult } from '../features/discover/utils/matching'
 import { useSavedEvents } from '../features/discover/hooks/useSavedEvents'
+import type { PlanKind } from '../features/discover/hooks/useSavedEvents'
 import { fitsBudget, filterByRadius, highestKnownPrice, isPriceUnknown } from '../features/discover/utils/filtering'
 import { districtSuggestions, fetchDistricts, resolveStartPoint } from '../features/discover/utils/districts'
 import type { StartPoint } from '../features/discover/utils/districts'
@@ -97,6 +99,9 @@ type DiscoverPageProps = {
     onEditProfile?: () => void
     onLogin?: () => void // gość: strona logowania
     onRegister?: () => void // gość: strona rejestracji
+    // 'day' = Zaplanuj swój dzień, 'planB' = Plan B na deszcz: tylko wydarzenia indoor=true (filtr backendu)
+    // i osobna lista zapisanych wydarzeń – niezależna od Planu dnia
+    variant?: PlanKind
 }
 
 function DiscoverPage({
@@ -104,7 +109,9 @@ function DiscoverPage({
     onEditProfile = () => {},
     onLogin = () => {},
     onRegister = () => {},
+    variant = 'day',
 }: DiscoverPageProps) {
+    const isPlanB = variant === 'planB'
     // Wartości zatwierdzone przyciskiem „Znajdź pomysł na dziś”
     // ?dla=<id opcji> – np. „Znajdź wydarzenia dla grupy” w zakładce Grupy
     const [initialForm] = useState<SearchFormValues>(() => ({
@@ -137,7 +144,7 @@ function DiscoverPage({
         isSaved: isSavedLocally,
         toggleSaved: toggleSavedLocally,
         savedIds: localSavedIds,
-    } = useSavedEvents(isLoggedIn && me ? me.id : null)
+    } = useSavedEvents(isLoggedIn && me ? me.id : null, variant)
     // Komunikat dla gościa: 'save' = zapis wydarzenia, 'match' = dopasowanie do profilu
     const [accountPrompt, setAccountPrompt] = useState<'save' | 'match' | null>(null)
     const isSaved = (id: string) => isLoggedIn && isSavedLocally(id)
@@ -180,6 +187,8 @@ function DiscoverPage({
         timeKnown: filters.timeKnownOnly || undefined,
         lat: origin?.lat,
         lng: origin?.lng,
+        // Plan B: tylko potwierdzone pod dachem (indoor=true ze źródła lub słownika miejsc); null i false odpadają
+        indoor: isPlanB || undefined,
         limit: MAX_RESULTS,
     }
 
@@ -363,6 +372,19 @@ function DiscoverPage({
         }
 
         if (visibleEvents.length === 0) {
+            if (isPlanB) {
+                return emptyState(
+                    'Brak propozycji pod dachem',
+                    'W wybranym terminie nie znaleźliśmy wydarzeń odbywających się wewnątrz budynków. ' +
+                        'Zmień datę lub godziny, zwiększ budżet albo zdejmij część filtrów.',
+                    (activeFilterCount > 0 || selectedCategories.length > 0 || textQuery.trim()) && (
+                        <button type="button" className="discover-outline-button" onClick={resetAllFilters}>
+                            Wyczyść filtry
+                        </button>
+                    ),
+                    <Umbrella size={26} />
+                )
+            }
             if (isMatchMode) {
                 return emptyState(
                     'Nie znaleźliśmy wydarzeń pasujących do Twojego profilu',
@@ -398,6 +420,7 @@ function DiscoverPage({
                 isSaved={isSaved}
                 onToggleSave={toggleSaved}
                 onOpenDetails={setDetailsEvent}
+                planB={isPlanB}
             />
         )
     }
@@ -423,7 +446,13 @@ function DiscoverPage({
         <div className="dashboard discover">
             {/* A. NAGŁÓWEK */}
             {/* A. NAGŁÓWEK – krótki; przy wyszukiwaniu dla grupy wyraźnie pokazujemy, dla której */}
-            <h1 className="planner-title">Zaplanuj swój dzień</h1>
+            <h1 className="planner-title">{isPlanB ? 'Plan B – na deszczowy dzień' : 'Zaplanuj swój dzień'}</h1>
+            {isPlanB && (
+                <p className="discover-mode-hint">
+                    Przygotuj z wyprzedzeniem alternatywny plan: tylko wydarzenia wewnątrz budynków (muzea, wystawy,
+                    warsztaty, kino). Plan B jest niezależny od Twojego Planu dnia.
+                </p>
+            )}
             {isMatchMode && isGroup && profileLabel && (
                 <p className="planner-group" role="status">
                     <Users size={20} aria-hidden="true" />
@@ -451,14 +480,15 @@ function DiscoverPage({
                 locationError={locationError}
                 onEditProfile={onEditProfile}
                 onLogin={onLogin}
+                submitLabel={isPlanB ? 'Wygeneruj Plan B' : undefined}
             />
 
             {/* D–H. WYNIKI */}
             <section className="recommendations-section" ref={resultsRef}>
                 <div className="recommendations-heading">
                     <div>
-                        <span className="eyebrow">ODKRYWAJ TRÓJMIASTO</span>
-                        <h2>Co ciekawego dzieje się w Gdańsku?</h2>
+                        <span className="eyebrow">{isPlanB ? 'PLAN B · POD DACHEM' : 'ODKRYWAJ TRÓJMIASTO'}</span>
+                        <h2>{isPlanB ? 'Co robić w Gdańsku, gdy pada?' : 'Co ciekawego dzieje się w Gdańsku?'}</h2>
                         <p>
                             <CalendarDays size={13} /> {dateLabel}, {search.startTime}–{search.endTime} · budżet:{' '}
                             {budgetLabel}
@@ -540,7 +570,12 @@ function DiscoverPage({
                         {isMatchMode && !busy && !error && combined && hasInterests(combined) && (
                             <span> · z {events.length} w wybranym czasie</span>
                         )}
-                        {savedIds.length > 0 && <span> · zapisane: {savedIds.length}</span>}
+                        {savedIds.length > 0 && (
+                            <span>
+                                {' '}
+                                · {isPlanB ? 'w Planie B' : 'zapisane'}: {savedIds.length}
+                            </span>
+                        )}
                     </div>
 
                     {/* Świadomy zapis bieżących filtrów do profilu – nigdy automatycznie */}
@@ -602,7 +637,8 @@ function DiscoverPage({
                     <div className="discover-notice" role="status">
                         <Info size={17} />
                         <span>
-                            W wybranym terminie nie ma wydarzeń. Najbliższe: <strong>{fallbackDay}</strong>.
+                            W wybranym terminie nie ma wydarzeń{isPlanB && ' pod dachem'}. Najbliższe:{' '}
+                            <strong>{fallbackDay}</strong>.
                         </span>
                     </div>
                 )}
@@ -650,7 +686,7 @@ function DiscoverPage({
                                         : 'Brak wydarzeń zgodnych z Twoimi zainteresowaniami.'
                                     : 'Brak zapisanych zainteresowań.'}
                             </strong>{' '}
-                            Pokazujemy wydarzenia, które spełniają pozostałe wybrane filtry.
+                            Pokazujemy wydarzenia{isPlanB && ' pod dachem'}, które spełniają pozostałe wybrane filtry.
                         </span>
                     </div>
                 )}
@@ -704,6 +740,7 @@ function DiscoverPage({
                     isSaved={isSaved(detailsEvent.id)}
                     onToggleSave={toggleSaved}
                     onClose={closeDetails}
+                    planB={isPlanB}
                 />
             )}
         </div>
