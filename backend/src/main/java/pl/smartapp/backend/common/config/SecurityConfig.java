@@ -78,7 +78,7 @@ public class SecurityConfig {
                         // Narzędzia agenta głosowego: wołane serwer-serwer przez ElevenLabs, tylko odczyt.
                         .requestMatchers(HttpMethod.GET, "/api/agent/**").permitAll()
                         // Plan dnia (bezstanowy, nic nie zapisuje) i narzędzie agenta make_plan - POST tylko z powodu body.
-                        .requestMatchers(HttpMethod.POST, "/api/plans", "/api/plans/adjust", "/api/agent/plans").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/plans", "/api/plans/adjust", "/api/plans/text", "/api/agent/plans").permitAll()
                         // Publiczny, ale z limitem (SignedUrlRateLimiter) - chroni kredyty ElevenLabs.
                         .requestMatchers(HttpMethod.GET, "/api/elevenlabs/signed-url").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/google").permitAll()

@@ -51,6 +51,8 @@ final class EventScorer {
     static final double BASE = 10;
     static final double INTEREST_CATEGORY = 6;
     static final double INTEREST_KEYWORD = 3;
+    /** Słowo w tytule przy wydarzeniu, które już pasuje kategorią - mała premia: słowa typu "spotkanie" są bardzo pospolite. */
+    static final double INTEREST_KEYWORD_EXTRA = 1;
     static final double NO_INTEREST_MATCH = -2;
     static final double FREE = 3;
     static final double CHEAP_MAX = 2;
@@ -60,8 +62,13 @@ final class EventScorer {
     static final double NEED_CONFIRMED = 2;
     static final double NEED_UNKNOWN = -1;
     static final double AUDIENCE_MATCH = 3;
-    static final double LANGUAGE_MATCH = 4;
+    /** Język, który osoba rozumie, waży więcej niż słowo z tytułu (INTEREST_KEYWORD) - bez niego udział nie ma sensu. */
+    static final double LANGUAGE_MATCH = 6;
     static final double LANGUAGE_MISMATCH = -3;
+    /** Język nieznany przy podanym lang - jak inne braki danych (cena, dostępność): lekko w dół, bez wykluczenia. */
+    static final double LANGUAGE_UNKNOWN = -1;
+    /** Wydarzenie wg źródła tylko dla dzieci/młodzieży/rodzin, a plan nie jest dla rodziny - kara, ale bez wykluczenia. */
+    static final double CHILDREN_ONLY = -6;
     static final double RAIN_INDOOR = 3;
     static final double RAIN_UNKNOWN = -1;
     static final double RAIN_OUTDOOR = -5;
@@ -257,13 +264,19 @@ final class EventScorer {
             }
         }
 
+        if (childrenOnly(event.audience()) && !planForYoung()) {
+            score += CHILDREN_ONLY;
+            warnings.add("wg źródła dla dzieci/młodzieży – mniej pasuje do planu bez dzieci");
+        }
+
         if (!params.lang().isEmpty()) {
             List<String> languages = event.languages() == null ? List.of() : event.languages();
-            Optional<String> match = languages.stream().filter(params.lang()::contains).findFirst();
+            Optional<String> match = languageMatch(event);
             if (match.isPresent()) {
                 score += LANGUAGE_MATCH;
                 why.add("język: " + PlanTexts.language(match.get()));
             } else if (languages.isEmpty()) {
+                score += LANGUAGE_UNKNOWN;
                 warnings.add("język wydarzenia: brak danych w źródle");
             } else {
                 score += LANGUAGE_MISMATCH;
@@ -316,14 +329,21 @@ final class EventScorer {
                 .findFirst();
         if (byCategory.isPresent()) {
             why.add("pasuje do: " + byCategory.get().label());
-            return INTEREST_CATEGORY + (keywordMatch(event).isPresent() ? INTEREST_KEYWORD : 0);
+            return INTEREST_CATEGORY + (keywordMatch(event).isPresent() ? INTEREST_KEYWORD_EXTRA : 0);
         }
         Optional<Interest> byKeyword = keywordMatch(event);
         if (byKeyword.isPresent()) {
             why.add("pasuje do: " + byKeyword.get().label());
             return INTEREST_KEYWORD;
         }
-        return NO_INTEREST_MATCH;
+        // Wydarzenie w preferowanym języku trafia w to, o co osoba prosiła - nie karzemy go jak "nie na temat".
+        return languageMatch(event).isPresent() ? 0 : NO_INTEREST_MATCH;
+    }
+
+    /** Pierwszy język wydarzenia, który jest w lang (pusty, gdy lang nie podano albo źródło nie podaje języka). */
+    private Optional<String> languageMatch(EventDto event) {
+        List<String> languages = event.languages() == null ? List.of() : event.languages();
+        return languages.stream().filter(params.lang()::contains).findFirst();
     }
 
     /** Słowo z zainteresowań w tytule albo tagach (prosty rdzeń: "ceramika" łapie "ceramiki"). */
@@ -349,6 +369,22 @@ final class EventScorer {
         }
         return (params.audienceGroups().contains("rodziny") && Boolean.TRUE.equals(audience.familyFriendly()))
                 || (params.audienceGroups().contains("seniorzy") && Boolean.TRUE.equals(audience.seniorFriendly()));
+    }
+
+    private static final List<String> YOUNG_GROUPS = List.of("dzieci", "mlodziez", "rodziny");
+
+    /** Wg źródła wyłącznie dla dzieci, młodzieży lub rodzin: audience.groups niepuste i bez dorosłych ani seniorów. */
+    static boolean childrenOnly(AudienceDto audience) {
+        if (audience == null || audience.groups() == null || audience.groups().isEmpty()) {
+            return false;
+        }
+        return YOUNG_GROUPS.containsAll(audience.groups());
+    }
+
+    /** Plan dla rodziny/dzieci/młodzieży: potrzeba family lub stroller albo audience dzieci/rodziny/mlodziez. */
+    private boolean planForYoung() {
+        return params.needs().contains(Need.FAMILY) || params.needs().contains(Need.STROLLER)
+                || params.audienceGroups().stream().anyMatch(YOUNG_GROUPS::contains);
     }
 
     /** Potwierdzone w źródle: grupa dzieci/rodziny albo familyFriendly = true. */

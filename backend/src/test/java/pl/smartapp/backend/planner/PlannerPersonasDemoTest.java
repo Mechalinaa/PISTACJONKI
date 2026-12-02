@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 
 /**
  * Cztery persony z zadania na PRAWDZIWYCH danych demo (data/events_gak.json + events_trojmiasto.json
@@ -168,8 +167,7 @@ class PlannerPersonasDemoTest {
                 .toList();
         assertThat(inLanguage).as("dane: wydarzenie WBP po angielsku/ukraińsku w czwartek").isNotEmpty();
 
-        // Do planu nie trafia (dwa punkty o 16:00 i 18:00 dają łącznie więcej niż jeden o 17:30), ale wydarzenie
-        // w języku Oleny musi przejść odrzucenia, a preferencja językowa musi realnie podnieść jego ocenę.
+        // Wydarzenie w języku Oleny musi przejść odrzucenia, a preferencja językowa musi realnie podnieść jego ocenę.
         // Ocena przez ten sam EventScorer i te same parametry co w PlanService.
         StartLocation start = przymorze();
         PlanRequestNormalizer normalizer = new PlanRequestNormalizer(CLOCK, WARSAW);
@@ -182,13 +180,29 @@ class PlannerPersonasDemoTest {
             EventScorer.Candidate match = (EventScorer.Candidate) withLang.evaluate(e);
             EventScorer.Candidate neutral = (EventScorer.Candidate) withoutLang.evaluate(e);
             assertThat(match.why()).as(e.id()).anyMatch(w -> w.startsWith("język"));
-            assertThat(match.score()).as(e.id()).isCloseTo(neutral.score() + EventScorer.LANGUAGE_MATCH, within(1e-9));
+            assertThat(match.score()).as(e.id()).isGreaterThanOrEqualTo(neutral.score() + EventScorer.LANGUAGE_MATCH);
             assertThat(match.cost()).as("darmowe - bez bariery dla nowej osoby w mieście").isZero();
         }
-        // TODO(planner): "Let's talk!" (en, darmowe, 16+) dostaje 13,6 pkt, a "Spotkania Klubu Origami"
-        //  (WBP, groups=[dzieci], ageMin 6, cena nieznana) 15,6 pkt - słowo "spotkanie" w tytule (+6+3) przebija
-        //  dopasowanie języka (+4), a zajęcia dla dzieci nie mają kary w planie dorosłej osoby bez potrzeby "family".
-        //  Po zmianie wag w EventScorer można włączyć mocniejszą asercję:
+        // Wcześniej "Spotkania Klubu Origami" (WBP, groups=[dzieci], od 6 lat) miały 15,6 pkt, a "Let's talk!" 13,6:
+        // słowo "spotkanie" w tytule dawało +3 na dokładkę do kategorii, język tylko +4, a zajęcia dla dzieci nie
+        // miały kary w planie dorosłej osoby. Teraz: słowo na dokładkę +1, język +6 (i nie liczy się jako "nie na temat"),
+        // brak danych o języku -1, wydarzenie tylko dla dzieci/młodzieży/rodzin w planie bez dzieci -6.
+        assertThat(scheduledEvents(plan)).as("zajęcia tylko dla dzieci w planie osoby bez dzieci")
+                .noneSatisfy(e -> assertThat(EventScorer.childrenOnly(e.audience())).isTrue());
+        List<EventScorer.Candidate> childrenOnly = demo.stream().map(withLang::evaluate)
+                .filter(EventScorer.Candidate.class::isInstance).map(EventScorer.Candidate.class::cast)
+                .filter(c -> EventScorer.childrenOnly(c.event().audience())).toList();
+        assertThat(childrenOnly).as("dane: zajęcia dla dzieci w czwartek (np. Origami)").isNotEmpty();
+        for (EventDto e : inLanguage) {
+            double score = ((EventScorer.Candidate) withLang.evaluate(e)).score();
+            assertThat(childrenOnly).allSatisfy(c -> assertThat(c.score()).as(c.id()).isLessThan(score));
+        }
+        // TODO(planner): "Let's talk!" (17:30, koniec szacowany 19:00) nadal nie trafia do planu głównego, ale już nie
+        //  przez wagi EventScorer: ma 17,6 pkt, prawie tyle co najlepsze wydarzenie dnia ("Zajęcia artystyczno-
+        //  relaksacyjne", warsztaty, darmowe, 18,0). DayPlanner wybiera największą SUMĘ (każde wydarzenie +5), a
+        //  "Let's talk!" blokuje oba sloty (nic nie mieści się przed 17:30 ani po 19:00 z dojazdem z Oliwy), więc
+        //  dwa wydarzenia (17:00 warsztaty + 19:00 film) wygrywają z jednym. Sprawdzone: wchodzi do planu dopiero przy
+        //  LANGUAGE_MATCH ~20 - to już nie "rozsądna waga". Do decyzji w DayPlanner (np. twardsze preferowanie lang).
         // assertThat(eventItems(plan.items())).anySatisfy(e -> assertThat(byId.get(e.eventId()).languages())
         //         .containsAnyOf("en", "uk"));
     }
