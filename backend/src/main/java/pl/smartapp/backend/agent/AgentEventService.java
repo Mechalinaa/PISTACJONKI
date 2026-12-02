@@ -32,10 +32,6 @@ import java.util.List;
 @Service
 class AgentEventService {
 
-    static final String NOTE = "Podawaj tylko to, co jest w polach. Jeśli godzina lub cena to „brak danych”, "
-            + "powiedz to wprost i odeślij do linku (url). Jeśli when zaczyna się od „w okresie”, NIE mów, że wydarzenie "
-            + "jest dziś – powiedz, że trwa w tym okresie, a konkretne dni są na stronie. "
-            + "Nie dopowiadaj szczegółów spoza odpowiedzi.";
     private static final double EARTH_RADIUS_KM = 6371.0;
 
     private final EventQueryService events;
@@ -47,21 +43,20 @@ class AgentEventService {
     }
 
     SearchResponse search(AgentSearchParams params) {
-        AgentQuery query = parser.parse(params);
-        AgentEventFormatter formatter = new AgentEventFormatter(parser.zone(), parser.today());
+        ReplyLang lang = ReplyLang.parse(params.replyLang());
+        AgentQuery query = AgentErrors.localized(lang, () -> parser.parse(params));
+        AgentEventFormatter formatter = new AgentEventFormatter(parser.zone(), parser.today(), lang);
         QueryEcho echo = echo(query, formatter);
 
         if (query.unknownDistrict() != null) {
             String hint = query.didYouMean().isEmpty()
-                    ? "Nie znam dzielnicy „" + query.unknownDistrict() + "”. Zapytaj rozmówcę o dzielnicę Gdańska "
-                    + "albo szukaj bez district."
-                    : "Nie znam dzielnicy „" + query.unknownDistrict() + "”. Zapytaj, czy chodzi o: "
-                    + String.join(", ", query.didYouMean()) + " - i wywołaj narzędzie ponownie z poprawną nazwą.";
+                    ? formatter.text(AgentText.UNKNOWN_DISTRICT_SEARCH, query.unknownDistrict())
+                    : formatter.text(AgentText.UNKNOWN_DISTRICT_SEARCH_HINT, query.unknownDistrict(),
+                    String.join(", ", query.didYouMean()));
             return new SearchResponse(echo, 0, 0, List.of(), query.didYouMean(), hint);
         }
         if (!query.from().isBefore(query.to())) {
-            return new SearchResponse(echo, 0, 0, List.of(), List.of(),
-                    "To okno czasu już minęło. Zaproponuj późniejsze godziny albo inny dzień (date=tomorrow).");
+            return new SearchResponse(echo, 0, 0, List.of(), List.of(), formatter.text(AgentText.WINDOW_PASSED));
         }
 
         List<EventDto> found = events.search(toFilter(query)).stream()
@@ -79,34 +74,38 @@ class AgentEventService {
                 .limit(query.limit())
                 .map(r -> toAgentEvent(r, formatter))
                 .toList();
-        String note = result.isEmpty() ? emptyHint(query) : NOTE;
+        String note = result.isEmpty() ? emptyHint(query, formatter) : formatter.text(AgentText.NOTE_EVENTS);
         return new SearchResponse(echo, result.size(), found.size(), result, List.of(), note);
     }
 
     EventDetails details(String id) {
+        return details(id, ReplyLang.PL);
+    }
+
+    EventDetails details(String id, ReplyLang lang) {
         EventDto event = events.getById(id); // nieznane id -> 404 ProblemDetail (EventNotFoundException)
-        AgentEventFormatter formatter = new AgentEventFormatter(parser.zone(), parser.today());
+        AgentEventFormatter formatter = new AgentEventFormatter(parser.zone(), parser.today(), lang);
         return new EventDetails(
                 event.id(),
                 event.title(),
                 formatter.when(event),
                 !Boolean.FALSE.equals(event.timeKnown()),
-                AgentEventFormatter.place(event.venue()),
+                formatter.place(event.venue()),
                 event.venue() == null ? null : event.venue().district(),
-                AgentEventFormatter.price(event.price()),
+                formatter.price(event.price()),
                 event.price() == null ? null : AgentEventFormatter.blankToNull(event.price().raw()),
-                event.category(),
-                AgentEventFormatter.indoor(event.indoor()),
-                AgentEventFormatter.accessibility(event.accessibility()),
-                AgentEventFormatter.registration(event.registrationRequired()),
-                AgentEventFormatter.audience(event.audience()),
-                AgentEventFormatter.languages(event.languages()),
+                formatter.category(event.category()),
+                formatter.indoor(event.indoor()),
+                formatter.accessibility(event.accessibility()),
+                formatter.registration(event.registrationRequired()),
+                formatter.audience(event.audience()),
+                formatter.languages(event.languages()),
                 AgentEventFormatter.blankToNull(event.organizer()),
                 AgentEventFormatter.shortDescription(event.description()),
                 AgentEventFormatter.blankToNull(event.bookingUrl()),
                 event.url(),
                 event.source() == null ? null : event.source().name(),
-                NOTE);
+                formatter.text(AgentText.NOTE_EVENTS));
     }
 
     // ---------------------------------------------------------------- filtr i okno
@@ -199,14 +198,14 @@ class AgentEventService {
                 e.title(),
                 formatter.when(e),
                 !Boolean.FALSE.equals(e.timeKnown()),
-                AgentEventFormatter.place(e.venue()),
+                formatter.place(e.venue()),
                 e.venue() == null ? null : e.venue().district(),
                 r.distanceKm(),
-                AgentEventFormatter.price(e.price()),
-                e.category(),
-                AgentEventFormatter.indoor(e.indoor()),
-                AgentEventFormatter.accessibility(e.accessibility()),
-                AgentEventFormatter.registration(e.registrationRequired()),
+                formatter.price(e.price()),
+                formatter.category(e.category()),
+                formatter.indoor(e.indoor()),
+                formatter.accessibility(e.accessibility()),
+                formatter.registration(e.registrationRequired()),
                 AgentEventFormatter.blankToNull(e.bookingUrl()),
                 e.url());
     }
@@ -230,34 +229,33 @@ class AgentEventService {
     }
 
     /** Pusta lista: podpowiadamy, CO poluzować - nie wymyślamy zastępczych wydarzeń. */
-    static String emptyHint(AgentQuery q) {
+    static String emptyHint(AgentQuery q, AgentEventFormatter f) {
         List<String> tips = new ArrayList<>();
         if (q.start() != null) {
             double bigger = Math.min(AgentQueryParser.MAX_RADIUS_KM, Math.max(10, q.radiusKm() * 2));
-            tips.add("większy promień (radiusKm=" + (int) bigger + ")");
+            tips.add(f.text(AgentText.TIP_RADIUS, (int) bigger));
         }
         if (!q.categories().isEmpty()) {
-            tips.add("bez categories");
+            tips.add(f.text(AgentText.TIP_NO_CATEGORIES));
         }
         if (q.free() != null || q.maxPrice() != null) {
-            tips.add("bez filtra ceny");
+            tips.add(f.text(AgentText.TIP_NO_PRICE));
         }
         if (q.indoor() != null) {
-            tips.add("bez indoor");
+            tips.add(f.text(AgentText.TIP_NO_INDOOR));
         }
         if (!q.audience().isEmpty()) {
-            tips.add("bez audience");
+            tips.add(f.text(AgentText.TIP_NO_AUDIENCE));
         }
         if (!q.lang().isEmpty()) {
-            tips.add("bez lang");
+            tips.add(f.text(AgentText.TIP_NO_LANG));
         }
-        tips.add("szersze godziny albo inny dzień (np. date=tomorrow)");
-        String where = q.start() == null ? "" : " w promieniu " + formatKm(q.radiusKm()) + " km od: " + q.start().label();
-        return "Brak wyników" + where + ". Spróbuj: " + String.join(", ", tips)
-                + ". Nie proponuj wydarzeń spoza wyników narzędzia.";
+        tips.add(f.text(AgentText.TIP_WIDER));
+        String where = q.start() == null ? "" : f.text(AgentText.EMPTY_WHERE, formatKm(q.radiusKm(), f), q.start().label());
+        return f.text(AgentText.EMPTY_RESULT, where, String.join(", ", tips));
     }
 
-    private static String formatKm(double km) {
-        return km == Math.rint(km) ? Integer.toString((int) km) : Double.toString(km).replace('.', ',');
+    private static String formatKm(double km, AgentEventFormatter f) {
+        return km == Math.rint(km) ? Integer.toString((int) km) : f.decimal(Double.toString(km));
     }
 }

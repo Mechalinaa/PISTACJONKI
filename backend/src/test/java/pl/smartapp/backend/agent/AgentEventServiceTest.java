@@ -9,6 +9,7 @@ import pl.smartapp.backend.events.EventQueryService;
 import pl.smartapp.backend.events.dto.EventDto;
 import pl.smartapp.backend.events.dto.EventFilter;
 import pl.smartapp.backend.events.dto.EventSearchResultDto;
+import pl.smartapp.backend.planner.InMemoryEvents;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
 /**
  * Serwis agenta bez bazy: EventQueryService jest zastąpiony filtrem w pamięci, który odtwarza
  * semantykę EventSpecifications (okno "trwa w [from, to)", promień, free). Dzięki temu sprawdzamy
- * okno czasu, sortowanie i puste wyniki bez Dockera - także na prawdziwych danych z data/events_gak.json.
+ * okno czasu, sortowanie i puste wyniki bez Dockera - także na prawdziwych danych (zamrożona migawka events_gak.json, InMemoryEvents.FIXTURE_DATA).
  * "Teraz" = wtorek 2026-12-01 12:00 w Warszawie.
  */
 class AgentEventServiceTest {
@@ -92,7 +93,7 @@ class AgentEventServiceTest {
             data.add(TestEvents.event("e" + h, "2026-12-01T" + h + ":00:00+01:00", null, true));
         }
         AgentSearchParams p = new AgentSearchParams(null, null, null, null, null, null, null, null, null, null,
-                null, null, null, "3");
+                null, null, null, "3", null);
 
         SearchResponse response = service(data).search(p);
 
@@ -169,7 +170,7 @@ class AgentEventServiceTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static List<EventDto> gakEvents() {
-        JsonNode root = JSON.readTree(new File("../data/events_gak.json"));
+        JsonNode root = JSON.readTree(new File(InMemoryEvents.FIXTURE_DATA + "events_gak.json"));
         List<EventDto> result = new ArrayList<>();
         for (JsonNode node : root.get("events")) {
             result.add(JSON.treeToValue(node, EventDto.class));
@@ -183,6 +184,6 @@ class AgentEventServiceTest {
 
     private static AgentSearchParams params(String date, String district, String free) {
         return new AgentSearchParams(date, null, null, district, null, null, null, null, free, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 }

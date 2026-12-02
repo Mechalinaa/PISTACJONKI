@@ -189,6 +189,18 @@ class VenueIndex:
                 best = (s, d, e)
         return best[2] if best else None
 
+    def find_by_name(self, name: str | None) -> dict[str, Any] | None:
+        """Miejsce bez adresu (np. strona spektaklu podaje tylko „Opera Bałtycka”): wpis słownika o DOKŁADNIE tej
+        znormalizowanej nazwie (nazwa ze źródła albo nazwa obiektu OSM), z co najmniej jednym nieogólnym słowem.
+        Kilka wpisów wskazujących różne obiekty OSM → None (niejednoznaczne)."""
+        n = norm(name)
+        if not n or not any(w not in GENERIC and len(w) >= 3 for w in n.split()):
+            return None
+        hits = [e for e in self.entries if e["key"]["name"] == n or n in e["osm"].get("names", [])]
+        if not hits or len({(e["osm"]["type"], e["osm"]["id"]) for e in hits}) != 1:
+            return None
+        return hits[0]
+
 
 @dataclass
 class EnrichStats:
@@ -196,12 +208,15 @@ class EnrichStats:
     matched: int = 0
     filled: dict[str, dict[str, int]] = field(default_factory=lambda: {f: {"true": 0, "false": 0} for f in FIELDS})
     kept_source: dict[str, int] = field(default_factory=lambda: {f: 0 for f in FIELDS})
+    coords_by_name: int = 0
+    skipped_street: int = 0
 
     def summary(self) -> str:
         parts = [f"{f}: +{c['true']} true, +{c['false']} false" for f, c in self.filled.items()]
         kept = ", ".join(f"{f} {n}" for f, n in self.kept_source.items() if n)
         return (f"słownik miejsc (OSM): {self.matched}/{self.events} wydarzeń dopasowanych; " + "; ".join(parts)
-                + (f"; wartość ze źródła zachowana: {kept}" if kept else ""))
+                + (f"; wartość ze źródła zachowana: {kept}" if kept else "")
+                + f"; współrzędne po nazwie miejsca: {self.coords_by_name}; pominięte dopasowania do ulicy: {self.skipped_street}")
 
 
 def _get(e: Event, f: str) -> bool | None:
@@ -226,8 +241,26 @@ def enrich(events: Iterable[Event], index: VenueIndex | None = None) -> EnrichSt
         stats.events += 1
         if e.isOnline:
             continue
+        if e.venue.lat is None:
+            # brak współrzędnych z geokodera: (a) ten sam wpis słownika (nazwa + adres), np. „Drizzly Grizzly,
+            # Elektryków 1”, gdzie Nominatim zna tylko ulicę; (b) brak adresu z numerem (strona spektaklu:
+            # samo „Opera Bałtycka”) → wpis o dokładnie tej nazwie. Punkt = obiekt OSM dopasowany przy budowie słownika.
+            by_name = index.find(e.venue.name, e.venue.address, None, None)
+            if by_name is None and not re.search(r"\d", e.venue.address or ""):
+                by_name = index.find_by_name(e.venue.name)
+            if by_name and by_name["osm"].get("lat") is not None:
+                e.venue.lat, e.venue.lng = by_name["osm"]["lat"], by_name["osm"]["lng"]
+                for tag in ("venue:latlng:osm", f"osm:{by_name['osm']['type']}/{by_name['osm']['id']}"):
+                    if tag not in e.tags:
+                        e.tags.append(tag)
+                stats.coords_by_name += 1
         entry = index.find(e.venue.name, e.venue.address, e.venue.lat, e.venue.lng)
         if not entry:
+            continue
+        if entry["osm"].get("tags", {}).get("highway") and re.search(r"\d", e.venue.address or ""):
+            # obiekt OSM to ULICA o tej samej nazwie („Targ Rybny” – restauracja przy ulicy Targ Rybny 6C),
+            # a nie miejsce pod numerem – jego reguły (indoor=false) nie dotyczą wydarzenia
+            stats.skipped_street += 1
             continue
         stats.matched += 1
         osm_ref = f"osm:{entry['osm']['type']}/{entry['osm']['id']}"

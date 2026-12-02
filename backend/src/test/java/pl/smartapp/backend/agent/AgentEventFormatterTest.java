@@ -76,31 +76,31 @@ class AgentEventFormatterTest {
 
     @Test
     void freePrice() {
-        assertThat(AgentEventFormatter.price(new PriceDto(BigDecimal.ZERO, BigDecimal.ZERO, "PLN", true, "wstęp wolny")))
+        assertThat(formatter.price(new PriceDto(BigDecimal.ZERO, BigDecimal.ZERO, "PLN", true, "wstęp wolny")))
                 .isEqualTo("bezpłatne");
     }
 
     @Test
     void singleAndRangePrices() {
-        assertThat(AgentEventFormatter.price(new PriceDto(new BigDecimal("30.00"), new BigDecimal("30.00"), "PLN", false, null)))
+        assertThat(formatter.price(new PriceDto(new BigDecimal("30.00"), new BigDecimal("30.00"), "PLN", false, null)))
                 .isEqualTo("30 zł");
-        assertThat(AgentEventFormatter.price(new PriceDto(new BigDecimal("30"), new BigDecimal("45"), "PLN", false, null)))
+        assertThat(formatter.price(new PriceDto(new BigDecimal("30"), new BigDecimal("45"), "PLN", false, null)))
                 .isEqualTo("30–45 zł");
-        assertThat(AgentEventFormatter.price(new PriceDto(new BigDecimal("12.5"), null, "PLN", null, null)))
+        assertThat(formatter.price(new PriceDto(new BigDecimal("12.5"), null, "PLN", null, null)))
                 .isEqualTo("12,50 zł");
     }
 
     @Test
     void unknownPriceIsNeverZero() {
-        String price = AgentEventFormatter.price(new PriceDto(null, null, "PLN", null, null));
+        String price = formatter.price(new PriceDto(null, null, "PLN", null, null));
         assertThat(price).isEqualTo("brak danych o cenie");
         assertThat(price).doesNotContain("0 zł");
 
-        assertThat(AgentEventFormatter.price(new PriceDto(null, null, "PLN", false, "bilety")))
+        assertThat(formatter.price(new PriceDto(null, null, "PLN", false, "bilety")))
                 .isEqualTo("płatne, brak danych o cenie");
-        assertThat(AgentEventFormatter.price(new PriceDto(null, new BigDecimal("45"), "PLN", null, null)))
+        assertThat(formatter.price(new PriceDto(null, new BigDecimal("45"), "PLN", null, null)))
                 .isEqualTo("do 45 zł");
-        assertThat(AgentEventFormatter.price(null)).isEqualTo("brak danych o cenie");
+        assertThat(formatter.price(null)).isEqualTo("brak danych o cenie");
     }
 
     // ---------------------------------------------------------------- dostępność
@@ -109,36 +109,36 @@ class AgentEventFormatterTest {
     void accessibilityListsOnlyKnownValuesAndGroupsTheRest() {
         AccessibilityDto a = new AccessibilityDto(false, true, null, null, null, null, null);
 
-        assertThat(AgentEventFormatter.accessibility(a)).isEqualTo(
+        assertThat(formatter.accessibility(a)).isEqualTo(
                 "dostęp dla wózków: nie; winda: tak; brak danych: toaleta dostępna, pętla indukcyjna, bez schodów, tłumaczenie PJM");
     }
 
     @Test
     void accessibilityAllNullOrMissing() {
-        assertThat(AgentEventFormatter.accessibility(new AccessibilityDto(null, null, null, null, null, null, "tekst")))
+        assertThat(formatter.accessibility(new AccessibilityDto(null, null, null, null, null, null, "tekst")))
                 .isEqualTo("brak danych o dostępności");
-        assertThat(AgentEventFormatter.accessibility(null)).isEqualTo("brak danych o dostępności");
+        assertThat(formatter.accessibility(null)).isEqualTo("brak danych o dostępności");
     }
 
     // ---------------------------------------------------------------- pozostałe
 
     @Test
     void placeUsesAddressOrDistrict() {
-        assertThat(AgentEventFormatter.place(new EventDto.VenueDto("Stacja Orunia", "Dworcowa 9", "Orunia", null, null)))
+        assertThat(formatter.place(new EventDto.VenueDto("Stacja Orunia", "Dworcowa 9", "Orunia", null, null)))
                 .isEqualTo("Stacja Orunia, Dworcowa 9");
-        assertThat(AgentEventFormatter.place(new EventDto.VenueDto("Klub Zaspa", null, "Zaspa", null, null)))
+        assertThat(formatter.place(new EventDto.VenueDto("Klub Zaspa", null, "Zaspa", null, null)))
                 .isEqualTo("Klub Zaspa");
-        assertThat(AgentEventFormatter.place(new EventDto.VenueDto("Klub", null, "Zaspa", null, null)))
+        assertThat(formatter.place(new EventDto.VenueDto("Klub", null, "Zaspa", null, null)))
                 .isEqualTo("Klub (Zaspa)");
     }
 
     @Test
     void unknownFlagsSayNoData() {
-        assertThat(AgentEventFormatter.indoor(null)).isEqualTo("brak danych");
-        assertThat(AgentEventFormatter.indoor(true)).isEqualTo("pod dachem");
-        assertThat(AgentEventFormatter.registration(null)).isEqualTo("brak danych");
-        assertThat(AgentEventFormatter.languages(java.util.List.of())).isEqualTo("brak danych");
-        assertThat(AgentEventFormatter.languages(java.util.List.of("pl", "uk"))).isEqualTo("polski, ukraiński");
+        assertThat(formatter.indoor(null)).isEqualTo("brak danych");
+        assertThat(formatter.indoor(true)).isEqualTo("pod dachem");
+        assertThat(formatter.registration(null)).isEqualTo("brak danych");
+        assertThat(formatter.languages(java.util.List.of())).isEqualTo("brak danych");
+        assertThat(formatter.languages(java.util.List.of("pl", "uk"))).isEqualTo("polski, ukraiński");
     }
 
     @Test

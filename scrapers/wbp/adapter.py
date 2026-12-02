@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from ..core.audience import detect_audience
 from ..core.base import BaseAdapter, FetchResult
 from ..core.event import TZ, Event
 from ..core.http import FetchError
@@ -105,9 +106,11 @@ class WbpAdapter(BaseAdapter):
             warn("cancelled", f"wydarzenie odwołane wg tytułu: {title[:80]!r} – pomijam")
             result.raw_items[url] = {"card": entry, "detail": detail, "issues": item_issues, "eventIds": []}
             return []
-        if not detail.get("audienceLabels") or NOTICE.search(title):
-            # Wpisy bez żadnej taksonomii to komunikaty (skrócone godziny otwarcia, ankiety, akcje
-            # wypożyczeń), a nie wydarzenia – planner nie powinien ich proponować.
+        text_groups = detect_audience(title, detail.get("description")).groups
+        if (not detail.get("audienceLabels") and not text_groups) or NOTICE.search(title):
+            # Wpisy bez żadnej taksonomii i bez jawnej grupy odbiorców w tekście to komunikaty (skrócone godziny
+            # otwarcia, ankiety, akcje wypożyczeń), a nie wydarzenia – planner nie powinien ich proponować.
+            # Wpis bez taksonomii, ale z frazą „warsztaty dla dzieci 10+” jest wydarzeniem.
             warn("not-event", f"wpis bez grupy odbiorców (komunikat, nie wydarzenie): {title[:80]!r} – pomijam")
             result.raw_items[url] = {"card": entry, "detail": detail, "issues": item_issues, "eventIds": []}
             return []

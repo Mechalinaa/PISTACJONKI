@@ -16,6 +16,35 @@ Oba adaptery mają **to samo CLI** (`scrapers/core/cli.py`) – wszystkie opcje 
 
 ---
 
+## Odświeżanie danych (`scripts/refresh_data.sh`)
+
+Jedno polecenie (z katalogu repo) odświeża `data/events_{gak,trojmiasto,wbp}.json`:
+```bash
+scripts/refresh_data.sh                                  # od dziś przez 8 dni, wszystkie 3 źródła
+scripts/refresh_data.sh --days 14                        # albo --from 2026-12-10 --to 2026-12-17
+scripts/refresh_data.sh --rebuild-venues                 # + przebuduj data/venues.json (Nominatim, kilka-kilkanaście min)
+scripts/refresh_data.sh --push                           # + wyślij każdy plik do backendu (BACKEND_URL, IMPORT_TOKEN z .env)
+scripts/refresh_data.sh --source wbp                     # tylko wybrane źródło (można powtarzać)
+PYTHON=python3 scripts/refresh_data.sh                   # domyślnie .venv/bin/python
+```
+- **Źródła po kolei**, każde: `python -m scrapers.<źródło> --out <plik tymczasowy> --report --diff <stary plik>`.
+  Plik w `data/` jest podmieniany **dopiero po sukcesie**: kod wyjścia 0, `meta.complete = true` i > 0 wydarzeń.
+  Inaczej zostaje stary plik, a skrypt idzie do następnego źródła. Logi każdego kroku (z raportem jakości
+  i diffem ze starym plikiem): `.cache/refresh/<data-godzina>/`.
+- **Słownik miejsc** stosuje sam scraper (krok `enrich` po geokodowaniu w `cli.py`), więc domyślnie wszystkie
+  źródła dostają uzupełnienia z istniejącego `data/venues.json`. `--rebuild-venues`: po scrapowaniu
+  `python -m scrapers.venues build` ze **wszystkich** `data/events_*.json` (więc obejmuje miejsca wszystkich źródeł),
+  a potem drugi przebieg scraperów **z cache HTTP** (`--cache-max-age 48`, strony nie są pobierane ponownie),
+  żeby wydarzenia dostały uzupełnienia z nowego słownika. Gdy budowa słownika ma błędy zapytań Nominatim,
+  stary `data/venues.json` zostaje (żeby nie zgubić wpisów).
+- **`--push`** wysyła gotowe pliki przez `python -m scrapers.<źródło> --push-file …` (bez ponownego scrapowania;
+  te same zabezpieczenia co przy `--push`). Konfiguracja jest sprawdzana przed scrapowaniem – brak `BACKEND_URL` /
+  `IMPORT_TOKEN` kończy skrypt od razu czytelnym błędem. Wysyłane są tylko źródła odświeżone w tym przebiegu.
+- Na końcu tabela: źródło → liczba wydarzeń, zakres, status. Kod wyjścia 1, gdy którykolwiek krok padł
+  (2 – zły parametr / brak Pythona / brak konfiguracji `--push`).
+
+---
+
 ## Wymagania
 
 Spisane przed implementacją; `[T]` = pokryte testem.
@@ -613,6 +642,38 @@ python -m scrapers.gak --no-venues …    # adapter bez wzbogacania
 Dopasowanie wydarzenia do wpisu: ta sama znormalizowana nazwa i adres **albo** zgodna nazwa (także z nazwą OSM)
 i ≤ 80 m od punktu wpisu. Działa automatycznie dla każdego adaptera (nowe źródło nie musi nic dodawać).
 `--report` pokazuje, ile pól uzupełniono; `--no-venues` wyłącza krok.
+
+Dodatkowo (audyt `docs/DATA_QUALITY.md`):
+- **Współrzędne ze słownika**, gdy geokoder nic nie dał: ten sam wpis (nazwa + adres, np. „Drizzly Grizzly,
+  Elektryków 1”, którą Nominatim zna tylko jako ulicę) albo – gdy źródło nie podaje adresu z numerem (strony
+  spektakli: samo „Opera Bałtycka”) – wpis o **dokładnie** tej nazwie, jednoznacznie jeden obiekt OSM. Punkt = obiekt OSM.
+  Ślad: `venue:latlng:osm` + `osm:<typ>/<id>`.
+- **Ulica nie opisuje lokalu pod numerem**: wpis dopasowany do obiektu `highway=*` („Targ Rybny” – ulica) nie jest
+  stosowany do wydarzenia z adresem z numerem („Targ Rybny 6C” – restauracja), bo dawałby `indoor: false`.
+
+## Geokodowanie – weryfikacja wyniku (`scrapers/core/geocode.py`)
+Nominatim, gdy nie zna budynku, zwraca **środek ulicy** (np. „Jaśkowa Dolina 9/4” → punkt 1,8 km od budynku).
+Dlatego wynik jest przyjmowany tylko, gdy (`accept`): leży w Gdańsku (bbox **i** „Gdańsk” w adresie wyniku – bbox
+obejmuje też Borkowo, Kowale) oraz ma numer domu albo jest obiektem-miejscem (`amenity`, `building`, `tourism`, …).
+Ulica / dzielnica / miasto → `null` (lepiej brak punktu niż zły). Adres „budynek/lokal” („9/4”) odrzucony na poziomie
+ulicy jest ponawiany jako sam budynek („9”). Zapytanie (`geocode_query`) wymaga numeru domu i wyciąga ulicę z dłuższego
+opisu („Centrum Dolna Brama, ul. Dolna Brama 8 sala nr 32” → „Dolna Brama 8”; obcina „| …” i kod pocztowy).
+Cache `.cache/geocode.json` trzyma typ wyniku (`category`, `houseNumber`, `displayName`), więc reguły można zmieniać bez
+ponownych zapytań; stare wpisy `[lat, lng]` są przy dostępie do sieci pobierane ponownie.
+
+## Grupy odbiorców i dostępność z tekstu (`scrapers/core/audience.py`, `scrapers/core/access_text.py`)
+Wszystkie adaptery dokładają do etykiet źródła (pole „dla kogo”, taksonomia WBP, ikona „dla dzieci” Trojmiasto.pl)
+grupy wykryte z **jawnych fraz** tytułu i opisu: „dla seniorek i seniorów”, „Kino Seniora”, „UTW”, „50+”, „dla dzieci
+w wieku 5–9 lat”, „warsztaty rodzinne”, „dla całej rodziny”, „dzieci i rodzice”, „Spotkania Młodzieżowe”, „dla dorosłych”,
+„18+”, „tłumaczenie na PJM”. Suma, nigdy usuwanie; `seniorFriendly`/`familyFriendly` = `true` tylko przy grupie,
+nigdy `false` z braku frazy. Wiek (`ageMin`) tylko z fraz zakotwiczonych w odbiorcach („Wiek: 4+”, „od 18. roku życia”).
+Odrzucane: zdania o cenie („bilety ulgowe dla seniorów”), zaprzeczenia („nie dla dzieci”, „Nie zapewniamy PJM” → 
+`signLanguage: false`), przedmioty i biografie („książki dla dzieci”, „seria dla młodzieży”, „prowadzi warsztaty dla
+dzieci” w notce o prowadzącym), liczby niebędące wiekiem („80+ km”, „grup powyżej 10 osób”, „w wieku 16 lat” w biografii),
+„seniorzy” w kontekście sportowym. Ślad: `audience:<grupa>:text`, `audience:ageMin:text`, `wiek:<od>-<do>`,
+`accessibility:signLanguage:text`. GAK: sekcja „Dostępność” → `wheelchair`/`stepFree`/`accessibleToilet`/`inductionLoop`
+tylko ze zdań o całym miejscu (`accessibility:<pole>:text`). WBP: wpis bez taksonomii, ale z jawną grupą w tekście
+(„warsztaty dla dzieci 10+”) nie jest już odrzucany jako komunikat.
 
 ---
 
