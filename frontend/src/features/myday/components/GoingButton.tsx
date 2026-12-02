@@ -1,11 +1,16 @@
 import { CalendarCheck, CalendarPlus, Loader2 } from 'lucide-react'
 
 import { useMyDay } from '../useMyDay'
+import { addToGuestPlan, removeFromGuestPlan, useGuestPlan } from '../../dayplans/guestPlan'
+import type { Event } from '../../discover/types/event'
 import '../myday.css'
 
 type GoingButtonProps = {
     eventId: string
     compact?: boolean // mniejszy wariant (lista „Mój dzień”)
+    // Tylko w rozmowie z agentem: gość dodaje wydarzenie do lokalnego planu dnia (panel po lewej)
+    // zamiast iść do logowania. Zalogowany – bez zmian (konto).
+    guestEvent?: Event
 }
 
 // Gość nie ma listy „Mój dzień” – przycisk prowadzi do logowania (ta sama strona co „Zaloguj się”)
@@ -16,8 +21,25 @@ function openLogin() {
 
 // „Wybieram się” – przełącznik zapisywany w backendzie (ten sam co narzędzia agenta).
 // Stan zmienia się dopiero po potwierdzeniu z serwera.
-function GoingButton({ eventId, compact = false }: GoingButtonProps) {
+function GoingButton({ eventId, compact = false, guestEvent }: GoingButtonProps) {
     const { isLoggedIn, isGoing, isPending, toggleGoing } = useMyDay()
+    const guestPlan = useGuestPlan()
+
+    if (!isLoggedIn && guestEvent) {
+        const inPlan = guestPlan.some((entry) => entry.eventId === eventId)
+        return (
+            <button
+                type="button"
+                className={`going-button ${inPlan ? 'going' : ''} ${compact ? 'compact' : ''}`}
+                onClick={() => (inPlan ? removeFromGuestPlan(eventId) : addToGuestPlan(guestEvent))}
+                aria-pressed={inPlan}
+                title={inPlan ? 'Kliknij, aby usunąć z planu dnia' : 'Dodaj do planu dnia'}
+            >
+                {inPlan ? <CalendarCheck size={16} aria-hidden="true" /> : <CalendarPlus size={16} aria-hidden="true" />}
+                {inPlan ? 'Wybieram się ✓' : 'Wybieram się'}
+            </button>
+        )
+    }
     const going = isGoing(eventId)
     const pending = isPending(eventId)
 

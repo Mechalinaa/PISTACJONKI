@@ -5,6 +5,7 @@ import { AudioLines, CircleAlert, Info, Loader2, MapPin, Mic, MicOff, PhoneOff, 
 
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 import VoiceMap from './VoiceMap'
+import GuestPlanPanel from '../../dayplans/components/GuestPlanPanel'
 import RecommendedEvents from './RecommendedEvents'
 import EventDetails from '../../discover/components/EventDetails'
 import { useSavedEvents } from '../../discover/hooks/useSavedEvents'
@@ -465,6 +466,16 @@ function VoiceAssistantInner({ open, onClose }: VoiceSessionProps) {
         []
     )
 
+    // Gość planuje dzień tylko tutaj: plan w tej przeglądarce, panel po lewej stronie rozmowy
+    const { status } = useAuth()
+    if (status !== 'authenticated') {
+        return (
+            <div className="voice-with-plan">
+                <GuestPlanPanel />
+                <VoicePanel agent={agent} onClose={onClose} />
+            </div>
+        )
+    }
     return <VoicePanel agent={agent} onClose={onClose} />
 }
 

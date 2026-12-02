@@ -51,6 +51,7 @@ const response = await fetch(agentUrl, {
                         today: new Date().toISOString().slice(0, 10),
                         plan_date: new Date().toISOString().slice(0, 10),
                         conversation_mode: 'general',
+                        user_status: 'guest',
                     },
                 },
             },

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Mic, Pencil, Trash2 } from 'lucide-react'
+import { Check, Mic, Pencil, Trash2 } from 'lucide-react'
 
 import ConfirmDialog from '../components/ConfirmDialog'
 import { ErrorBox, LoadingBox } from '../components/LoadState'
 import { toApiError } from '../services/apiClient'
 import { deleteDayPlan, fetchDayPlan, updateDayPlan } from '../features/dayplans/dayPlanService'
-import { ITEM_TYPE_LABELS } from '../features/dayplans/dayPlanTypes'
+import PlanTimeline from '../features/dayplans/components/PlanTimeline'
 import type { DayPlan, DayPlanItemInput } from '../features/dayplans/dayPlanTypes'
 import {
     findConflicts,
@@ -152,42 +152,16 @@ function AgentPlan() {
                 </header>
                 {plan.summary && <p>{plan.summary}</p>}
 
-                <ol className="plan-timeline">
-                    {items.map((item, index) => (
-                        <li key={`${index}-${item.title}`} className={`plan-item type-${item.type.toLowerCase()}`}>
-                            {editing ? (
-                                <span className="plan-times">
-                                    <input type="time" aria-label={`Początek: ${item.title}`} value={item.startTime}
-                                        onChange={(e) => setEditing(replaceItem(editing, index, { ...item, startTime: e.target.value }))} />
-                                    <input type="time" aria-label={`Koniec: ${item.title}`} value={item.endTime}
-                                        onChange={(e) => setEditing(replaceItem(editing, index, { ...item, endTime: e.target.value }))} />
-                                </span>
-                            ) : (
-                                <span className="plan-times">{item.startTime}–{item.endTime}</span>
-                            )}
-                            <div className="plan-item-main">
-                                <span className="plan-type">{ITEM_TYPE_LABELS[item.type]}</span>
-                                <strong>
-                                    {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> : item.title}
-                                </strong>
-                                {(item.location || item.address) && (
-                                    <span className="muted">{[item.location, item.address].filter(Boolean).join(', ')}</span>
-                                )}
-                                {item.description && <span className="muted">{item.description}</span>}
-                                <span className="muted">
-                                    {item.estimatedCost === null ? (item.type === 'EVENT' ? 'Cena: brak danych' : '') : item.estimatedCost === 0 ? 'Bezpłatnie' : `${item.estimatedCost} zł`}
-                                </span>
-                            </div>
-                            {editing && (
-                                <span className="plan-item-actions">
-                                    <button type="button" aria-label={`Wyżej: ${item.title}`} disabled={index === 0} onClick={() => setEditing(moveItem(editing, index, -1))}><ArrowUp size={16} /></button>
-                                    <button type="button" aria-label={`Niżej: ${item.title}`} disabled={index === editing.length - 1} onClick={() => setEditing(moveItem(editing, index, 1))}><ArrowDown size={16} /></button>
-                                    <button type="button" aria-label={`Usuń: ${item.title}`} onClick={() => setEditing(removeItem(editing, index))}><Trash2 size={16} /></button>
-                                </span>
-                            )}
-                        </li>
-                    ))}
-                </ol>
+                {editing ? (
+                    <PlanTimeline
+                        items={items}
+                        onChange={(index, item) => setEditing(replaceItem(editing, index, item))}
+                        onMove={(index, direction) => setEditing(moveItem(editing, index, direction))}
+                        onRemove={(index) => setEditing(removeItem(editing, index))}
+                    />
+                ) : (
+                    <PlanTimeline items={items} />
+                )}
 
                 {[...conflicts, ...problems].length > 0 && (
                     <ul className="ui-alert error" role="alert">

@@ -45,7 +45,7 @@ function RecommendedEventCard({ event, onOpen }: { event: Event; onOpen: (event:
                     )}
                 </span>
             </button>
-            <GoingButton eventId={event.id} compact />
+            <GoingButton eventId={event.id} compact guestEvent={event} />
         </li>
     )
 }

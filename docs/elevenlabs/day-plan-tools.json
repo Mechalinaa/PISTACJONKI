@@ -217,5 +217,61 @@
         }
       }
     }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "add_event_to_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Dodaje wydarzenie do planu dnia gościa (panel po lewej w aplikacji, zapis w przeglądarce). Wywołaj, gdy rozmówca wyraźnie chce iść na KONKRETNE wydarzenie; przy kilku pasujących najpierw dopytaj. Potwierdź dopiero po odpowiedzi narzędzia i przeczytaj ją.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z search_events albo z get_guest_plan). Nigdy nie czytaj go na głos."
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "remove_event_from_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Usuwa wydarzenie z planu dnia gościa. Gdy nie wiesz, które – najpierw get_guest_plan i dopytaj. Potwierdź dopiero po odpowiedzi narzędzia.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Id wydarzenia (pole id z search_events albo z get_guest_plan). Nigdy nie czytaj go na głos."
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      }
+    }
+  },
+  {
+    "tool_config": {
+      "type": "client",
+      "name": "get_guest_plan",
+      "description": "TYLKO gdy user_status = guest. Zwraca wydarzenia w planie dnia gościa (z id). Użyj, gdy rozmówca pyta, co ma w planie, albo żeby ustalić, co usunąć.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
   }
 ]

@@ -29,6 +29,8 @@ const MAX_RECOMMENDED = 12
 import { parsePlanPayload } from '../utils/planPayload'
 import { notifyAgentDataChanged } from '../agentSync'
 import { currentPlanDate } from '../voiceEvents'
+import { getApiToken } from '../../../services/apiClient'
+import { addToGuestPlan, describeEntry, getGuestPlan, removeFromGuestPlan, toGuestEntry } from '../../dayplans/guestPlan'
 
 const CONNECTION_ERROR: VoiceError = {
     kind: 'connection',
@@ -73,6 +75,20 @@ function parseEventIds(value: unknown): string[] {
     const ids = list.map((id) => String(id).trim()).filter(Boolean)
     return [...new Set(ids)]
 }
+
+// Narzędzia planu gościa (poza hookiem – nie zależą od stanu rozmowy)
+function guestPlanSummary(): string {
+    const list = getGuestPlan()
+    return list.length === 0
+        ? 'Plan dnia jest pusty.'
+        : `W planie: ${list.map((entry) => `${describeEntry(entry)} [id ${entry.eventId}]`).join('; ')}.`
+}
+
+function guestEventId(parameters: Record<string, unknown>): string {
+    return String(parameters.event_id ?? parameters.eventId ?? '').trim()
+}
+
+const LOGGED_IN = 'Użytkownik jest zalogowany – użyj add_event_to_my_day / remove_event_from_my_day.'
 
 export function useVoiceAgent() {
     // Etap przed połączeniem (mikrofon, signed URL, oczekiwanie na SDK); null = decyduje status SDK
@@ -204,6 +220,33 @@ export function useVoiceAgent() {
         [loadRecommendation]
     )
 
+    // ---------- Plan dnia gościa: client tools add/remove_event_*_guest_plan, get_guest_plan ----------
+    // Tylko dla niezalogowanych – plan w localStorage, panel po lewej odświeża się od razu.
+    // Zalogowany ma plan na koncie (add_event_to_my_day) – tu odmawiamy, żeby nie rozjechać dwóch planów.
+    const addEventToGuestPlan = useCallback(async (parameters: Record<string, unknown>) => {
+        if (getApiToken()) return LOGGED_IN
+        const id = guestEventId(parameters)
+        if (!id) return 'Brak event_id. Ustal z rozmówcą jedno konkretne wydarzenie z wyników search_events.'
+        const event = await fetchEventById(id).catch(() => null)
+        if (!event) return `Nie znaleziono wydarzenia o id ${id}. Nic nie dodano.`
+        const added = addToGuestPlan(event)
+        const what = describeEntry(toGuestEntry(event))
+        return added ? `Dodano ${what} do planu dnia w panelu po lewej.` : `${what} już jest w planie dnia.`
+    }, [])
+
+    const removeEventFromGuestPlan = useCallback(async (parameters: Record<string, unknown>) => {
+        if (getApiToken()) return LOGGED_IN
+        const id = guestEventId(parameters)
+        const removed = id ? removeFromGuestPlan(id) : null
+        if (!removed) return `Tego wydarzenia nie ma w planie, nic nie usunięto. ${guestPlanSummary()} Dopytaj, które usunąć.`
+        return `Usunięto ${describeEntry(removed)} z planu dnia. ${guestPlanSummary()}`
+    }, [])
+
+    const getGuestPlanTool = useCallback(async () => {
+        if (getApiToken()) return LOGGED_IN
+        return guestPlanSummary()
+    }, [])
+
     // Tylko w trybie deweloperskim (npm run dev): ręczne wywołanie narzędzia z konsoli przeglądarki,
     // np. window.__agentClientTools.display_recommended_events({ event_ids: ['id-1'] })
     useEffect(() => {
@@ -248,7 +291,14 @@ export function useVoiceAgent() {
 
     const conversation = useConversation({
         // Każde narzędzie typu Client skonfigurowane w agencie musi być tu zarejestrowane
-        clientTools: { showEventsOnMap, showPlanOnMap, display_recommended_events: displayRecommendedEvents },
+        clientTools: {
+            showEventsOnMap,
+            showPlanOnMap,
+            display_recommended_events: displayRecommendedEvents,
+            add_event_to_guest_plan: addEventToGuestPlan,
+            remove_event_from_guest_plan: removeEventFromGuestPlan,
+            get_guest_plan: getGuestPlanTool,
+        },
         onConnect: () => {
             setPreparing(null)
             const pending = pendingTextRef.current
@@ -375,6 +425,7 @@ export function useVoiceAgent() {
                 today,
                 plan_date: planDate ?? today,
                 conversation_mode: planDate ? 'plan_day' : 'general',
+                user_status: signed.userToken ? 'logged_in' : 'guest',
             },
         })
     }, [preparing, status, mode, startSession, endSession, resetConversation])

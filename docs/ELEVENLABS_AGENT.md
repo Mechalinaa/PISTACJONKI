@@ -639,7 +639,7 @@ Agent rozmawia; backend wyszukuje, układa i sprawdza plan (godziny wydarzeń, n
 2. Frontend przekazuje go jako zmienną dynamiczną `secret__user_token` (zmienne `secret__*` trafiają tylko do nagłówków webhooków, model ich nie widzi). Gość dostaje pusty tekst.
 3. Narzędzia z §11.2 wysyłają nagłówek `X-Agent-Session` jako zmienną dynamiczną (`{"variable_name": "secret__user_token"}` – zwykły tekst `{{...}}` w nagłówku NIE jest podstawiany). Backend ustala z niego użytkownika; żadne narzędzie nie przyjmuje `userId`. Brak lub nieważny token → `401` z polem `detail` do przeczytania.
 
-Inne zmienne dynamiczne: `today` (RRRR-MM-DD), `plan_date` (dzień wybrany w „Zaplanuj”), `conversation_mode` (`plan_day` albo `general`). W panelu dodaj je z wartościami domyślnymi (`secret__user_token` pusty), inaczej start bez zmiennych się nie uda.
+Inne zmienne dynamiczne: `today` (RRRR-MM-DD), `plan_date` (dzień wybrany w „Zaplanuj”), `conversation_mode` (`plan_day` albo `general`), `user_status` (`guest` albo `logged_in`; gość planuje dzień w panelu rozmowy – plan w localStorage, narzędzia klienta `add_event_to_guest_plan`, `remove_event_from_guest_plan`, `get_guest_plan`). W panelu dodaj je z wartościami domyślnymi (`secret__user_token` pusty), inaczej start bez zmiennych się nie uda.
 
 ### 11.2 Narzędzia
 | Narzędzie | Metoda i adres | Zapisuje? |
@@ -672,4 +672,5 @@ Dziś jest {{today}}. Gdy conversation_mode = plan_day, rozmówca planuje dzień
 6. "Wybieram się na X": ustal jedno konkretne wydarzenie (search_events; przy kilku pasujących dopytaj), potem add_event_to_my_day z jego id i przeczytaj message. Usuwanie: remove_event_from_my_day.
 7. Odpowiedź 401: powiedz, że do tego trzeba być zalogowanym w aplikacji. Nie ponawiaj.
 8. KARTY W APLIKACJI (zawsze, także dla zalogowanego): gdy polecasz wydarzenia z search_events, w tej samej turze wywołaj display_recommended_events z ich id, w kolejności, w jakiej je opisujesz. Gdy przedstawiasz plan z generate_day_plan lub get_day_plan, wywołaj display_recommended_events z eventId punktów typu EVENT. Mów krótko, nie odczytuj całych list – szczegóły są na kartach. Nigdy nie czytaj identyfikatorów na głos.
+9. GOŚĆ (user_status = {{user_status}}): gdy user_status = guest, plan dnia jest w panelu po lewej stronie, zapisany w tej przeglądarce. Do dodawania używaj add_event_to_guest_plan, do usuwania remove_event_from_guest_plan, do sprawdzenia get_guest_plan. Nie wywołuj wtedy add_event_to_my_day, remove_event_from_my_day, generate_day_plan ani save_day_plan i nie mów, że trzeba się zalogować, żeby planować. Gdy user_status = logged_in – zasady 1–8 bez zmian.
 ```
