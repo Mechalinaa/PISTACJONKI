@@ -45,6 +45,7 @@ Frontend dla `null` pokazuje „brak danych”.
 | `accessibility.signLanguage` | bool \| null | nie | Tłumaczenie na PJM / wydarzenie dla osób g/Głuchych |
 | `accessibility.raw` | string \| null | nie | Oryginalny tekst o dostępności ze źródła |
 | `bookingUrl` | string \| null | nie | Link do zapisów / biletów podany przez źródło (formularz, bilety24). `null`, gdy brak albo gdy strona podaje kilka różnych linków |
+| `openingHours` | object \| null | nie | **v4.** Godziny otwarcia wystawy podane przez źródło: `{"from": "10:00", "to": "17:00", "days": ["tue", …] \| null, "text": "<oryginał>"}`. Tylko przy `timeKnown: false` (wystawa trwająca wiele dni). `days: null` = strona nie mówi, w które dni. `null` = źródło nie podaje godzin otwarcia |
 
 ## Zmiany v2 (po analizie GAK)
 Wszystkie nowe pola są **opcjonalne i addytywne** – istniejący mock dalej jest poprawny.
@@ -58,6 +59,22 @@ Addytywne, opcjonalne – backend ignoruje nieznane pola, mock dalej poprawny.
 - **Godziny z harmonogramu w opisie**: gdy pola strony nie dają godziny, a opis podaje konkretne terminy („Kiedy: 1 grudnia 2026, godz. 12:00–14:00”), wystąpienia mają `timeKnown: true` i godziny z opisu; `raw.timeText` dalej zawiera oryginalne pole „godzina” ze strony (może się różnić – źródło bywa niespójne).
 - **Wernisaż** (`godzina: „wernisaż 18:00”` przy zakresie dat) → dodatkowe `Event` w dniu otwarcia z tytułem „… – wernisaż”, wspólne `seriesId` z wystawą.
 - `languages: []` = źródło nie podaje języka (GAK nigdzie go nie podaje). Nie wpisujemy domyślnie `pl`.
+
+## Zmiany v4 (godziny – scrapery GAK, Trojmiasto.pl, WBP)
+Addytywne, opcjonalne – backend ignoruje nieznane pola, mock dalej poprawny. Szczegóły i audyt: `docs/DATA_QUALITY.md`
+(„Godziny”).
+- **Nowe pole `openingHours`** (`{from, to, days, text}`) – godziny otwarcia wystawy ze strony („godz. 10:00 - 17:00”
+  przy wystawie „9 stycznia 2025 - 31 grudnia 2026”, „Wystawa czynna: …, od poniedziałku do piątku, godz. 12:00–20:00”).
+  To **nie** jest godzina startu: wydarzenie zostaje z `timeKnown: false`, `start`/`end` = cały okres wystawy.
+  `days` – kody `mon, tue, wed, thu, fri, sat, sun` tylko z jawnej frazy („od poniedziałku do piątku”, „z wyłączeniem
+  poniedziałków”, „codziennie”); inaczej `null`. `text` – oryginalny fragment strony (nagłówek albo zdanie z opisu).
+  Różne godziny w różne dni → `null` (jeden przedział nie oddałby źródła).
+- **Zakres dat → wystąpienia** także wtedy, gdy regułę podaje opis („codziennie o 19:00”, „W każdą środę i piątek
+  o godzinie 12:00”, „wtorek-piątek, godz. 17.30; sobota-niedziela, godz. 14.30”), jawna lista terminów („07.12 20:00”,
+  „5 i 6 grudnia w godzinach 12:00-20:00”), program dzień po dniu („4 grudnia (piątek) 16:15 – …”) albo termin
+  z repertuaru teatru (Trojmiasto.pl, strona spektaklu, seria ≤ 14 dni). Id i `seriesId` jak w v3.
+- **`end` z treści strony**: przedział „17:00-19:00” w opisie zaczynający się o godzinie wydarzenia albo jedyny dokładny
+  „Czas trwania: 90 min” / „2 godziny”. Impreza przez północ („19:00 - 02:00”) → `end` następnego dnia.
 
 ## Scenariusze pokryte przez mock (dzień: wt 2026-12-01, sobota: 2026-12-05)
 - **Zaspa, 12–20, 50 zł, muzyka + ruch** → mock-001, 002/010, 003

@@ -437,6 +437,8 @@ Dzień wystąpienia wyznacza **lista dzienna** (karta na liście dnia D = „wyd
 | `6 grudnia 2026` / karta `niedziela` | `godz. 12:00`, `09:00, 11:00, 17:00`, `20.00` | event na każdy dzień z listy (godzina z karty tego dnia), kilka godzin → id z `-HHMM` |
 | `w każdy wtorek (do 15.12)`, `w każdą środę (od 02.12 do 09.12.2026)` | `godz. 19:00` | event na każdy pasujący dzień tygodnia w zakresie (od: z tekstu, inaczej `startDate` z JSON-LD), **który potwierdza też lista dzienna**; wspólne `seriesId`; rozbieżność → `list-mismatch` (bez list, w `--url` – sama reguła) |
 | `28 listopada - 5 grudnia 2026`, `5 - 6 grudnia 2026`, karta `piątek - niedziela` | brak / `godz. 19:00` / `10:00, 15:00` | **jedno** event od–do, `timeKnown: false`, `end` = ostatni dzień 23:59 (godzina nie mówi, w które dni – np. „Nocowisko … piątek - sobota, 19:30”); harmonogram z opisu jak w GAK (`core.occurrences`) |
+| strona spektaklu `Wtorek - Piątek, 1 grudnia - 4 grudnia` (≤ 14 dni) | `godz. 10:00` | event na **każdy dzień** terminu (repertuar: portal dzieli serię na osobne terminy tam, gdzie zmienia się godzina); `time-from-repertoire` |
+| zakres + reguła w opisie (`codziennie o 19:00`, `W każdą środę i piątek o godzinie 12:00`, `wtorek-piątek, godz. 17.30; …`) | zgodna z regułą / brak | event w pasujące dni (`core.occurrences.apply_description_rules`): godzina reguły = godzina z nagłówka, a bez nagłówka reguła przy „Kiedy:”/„Termin:” albo nagłówek „sprawdź w opisie”; sprzeczność / „Harmonogram może ulegać zmianom” → bez zmian |
 | dowolna | `Godz. różne - sprawdź w opisie` | `timeKnown: false` + `time-unparsed` |
 | nierozpoznana | – | `timeKnown: false` w dniu z listy + `date-unparsed` |
 
@@ -471,10 +473,14 @@ gdy dzień i miesiąc się zgadzają, inaczej najbliższy rok ≥ dnia listy. Ka
 - **Odwołane** (`eventStatus: EventCancelled`) – pomijane (ostrzeżenie `cancelled`).
 
 ### Znane ograniczenia źródła
-- **Brak**: języka wydarzenia, dostępności (żadnych informacji o wózkach, pętli itp.), minimalnego wieku, końca
-  wydarzeń jednodniowych (`end: null`). `indoor: true` nigdy – źródło oznacza tylko plenerowe.
+- **Brak**: języka wydarzenia, dostępności (żadnych informacji o wózkach, pętli itp.), minimalnego wieku. Koniec
+  wydarzeń jednodniowych tylko z nagłówka („19:00 - 21:00”), z opisu („Czas trwania : 17:00-19:00”) albo z czasu trwania
+  („Czas trwania pokazu 109 min”, metryczka spektaklu „czas trwania: 2 godziny”) – inaczej `end: null`. `indoor: true` nigdy – źródło oznacza tylko plenerowe.
 - **Zakresy z godziną** („26 maja - 31 grudnia 2026, godz. 19:00”, „sobota - niedziela, Godz. 10:00, 15:00”) –
-  nie wiadomo, czy codziennie → jedno wydarzenie `timeKnown: false`. Moduł biletów na stronie wymienia czasem konkretne
+  bez reguły / listy terminów w opisie nie wiadomo, czy codziennie → jedno wydarzenie `timeKnown: false`
+  (np. „Skrzypek na dachu”: nagłówek „15 listopada - 6 grudnia, godz. 11:00”, a pokaz 6.12 jest o 12:00).
+  `data-term` na karcie kina wymienia każdy dzień zakresu (także przy seansach tylko w poniedziałki) – to nie potwierdzenie.
+  Wystawy z „godz. 10:00 - 17:00” → `openingHours` (patrz „Godziny – `scrapers/core/hours.py`”). Moduł biletów na stronie wymienia czasem konkretne
   terminy, ale bywa sprzeczny z nagłówkiem (19:00 vs 19:15, terminy innych dni) – nie używamy go.
 - **Te same wydarzenia co w GAK** (np. „Bursztyn przynosi szczęście, ale”, seanse w GAK Winda) – Trojmiasto.pl agreguje
   inne źródła; deduplikacja między źródłami nie jest zadaniem adaptera (id mają różne prefiksy).
@@ -676,6 +682,20 @@ tylko ze zdań o całym miejscu (`accessibility:<pole>:text`). WBP: wpis bez tak
 („warsztaty dla dzieci 10+”) nie jest już odrzucany jako komunikat.
 
 ---
+
+## Godziny – `scrapers/core/hours.py` (wspólne dla adapterów)
+
+Audyt i liczby przed/po: `docs/DATA_QUALITY.md` („Godziny”). Wszystko zachowawcze – brak godziny jest lepszy niż zła.
+
+| Co | Skąd | Kiedy NIE |
+|---|---|---|
+| reguła dni tygodnia → wystąpienia (`extract_day_rules`, `apply_description_rules`) | „codziennie o 19:00”, „w każdą środę i piątek o godzinie 12:00”, „wtorek-piątek, godz. 17.30”, „Sobota: 9:00 - 21:00”, „w soboty godz. 18.00 - 20.00” | „w niedzielę o 19:00” (pojedynczy termin), godzina reguły ≠ nagłówek, dwie reguły dla jednego dnia, „może ulegać zmianom”, wystawy |
+| lista terminów (`core.pl.extract_schedule`) | „07.12 20:00”, „5 i 6 grudnia w godzinach 12:00-20:00”, „Sobota, 5 grudnia, 10:00 lub 13:30”, program „4 grudnia (piątek) 16:15 – …” | „do 16 grudnia … 18:00” (granica cyklu), godzina przy zakresie dat „29.11-1.12, 10:00” (unieważnia cały harmonogram), dzień tygodnia niezgodny z datą |
+| `end` (`apply_end_inference`) | jedyny przedział „start–koniec” w opisie, „Czas trwania: 90 min”, „2 godziny (z przerwą)”, „19:00 - 02:00” (następny dzień, koniec ≤ 06:00) | późniejsze godziny w opisie (program), kilka różnych czasów trwania, „około 60 minut” |
+| `openingHours` (`extract_opening_hours`) | wystawa: nagłówek „godz. 10:00 - 17:00” albo „Wystawa czynna: …, godz. 12:00–20:00 (z wyłączeniem poniedziałków)” | różne godziny w różne dni, sam wernisaż, „w godzinach otwarcia biblioteki” |
+
+Ostrzeżenia w raporcie: `time-from-rule`, `time-from-repertoire`, `time-from-description`, `end-from-description`,
+`rule-mismatch`, `rule-conflict`, `schedule-partial`.
 
 ## Testy
 ```bash
