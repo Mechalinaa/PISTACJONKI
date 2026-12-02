@@ -1,24 +1,23 @@
 import { useEffect, useState } from 'react'
 
-// Tryb dostępności aplikacji to klasa .accessible na .app (App.tsx, przełącznik w Topbar).
-// Mapa obserwuje tę klasę, żeby nie przekazywać stanu przez wszystkie strony.
-function readAccessible(): boolean {
+// Większe pinezki, gdy w panelu „Dostępność” wybrano większy tekst
+// (atrybut data-text-size na <html>, features/accessibility/accessibilitySettings.ts).
+function readLargeText(): boolean {
     if (typeof document === 'undefined') return false
-    return document.querySelector('.app')?.classList.contains('accessible') ?? false
+    const size = document.documentElement.dataset.textSize
+    return size === 'large' || size === 'largest'
 }
 
 export function useLargeMarkers(override?: boolean): boolean {
-    const [accessible, setAccessible] = useState(readAccessible)
+    const [largeText, setLargeText] = useState(readLargeText)
 
     useEffect(() => {
-        const app = document.querySelector('.app')
-        if (!app) return
-        const update = () => setAccessible(app.classList.contains('accessible'))
+        const update = () => setLargeText(readLargeText())
         const observer = new MutationObserver(update)
-        observer.observe(app, { attributes: true, attributeFilter: ['class'] })
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size'] })
         update()
         return () => observer.disconnect()
     }, [])
 
-    return override ?? accessible
+    return override ?? largeText
 }

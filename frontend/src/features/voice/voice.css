@@ -507,10 +507,133 @@
 
 /* ---------- MAPA W PANELU (components/map) ---------- */
 
-/* Panel siedzi w SideDrawer (420px) – z mapą poszerzamy cały drawer, nie sam panel */
-@media (min-width: 701px) {
-  .side-drawer.voice-drawer:has(.voice-map) {
-    width: min(480px, 100vw);
+/* ---------- AGENT NA CAŁYM EKRANIE ---------- */
+/* SideDrawer zostaje (fokus, Escape, blokada przewijania), ale zajmuje cały ekran; treść wyśrodkowana. */
+
+.side-drawer.voice-drawer {
+  width: 100vw;
+  border-left: none;
+  background: var(--bg, #f7f8f6);
+}
+
+.voice-drawer .voice-panel.voice-chat {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 24px calc(20px + env(safe-area-inset-bottom));
+  gap: 16px;
+}
+
+.voice-drawer .voice-panel-header {
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.voice-drawer .voice-panel-header h2 {
+  font-size: 30px;
+}
+
+.voice-drawer .voice-subtitle {
+  font-size: 17px;
+}
+
+.voice-drawer .voice-status {
+  font-size: 16px;
+}
+
+.voice-close-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 2px solid var(--green-dark);
+  border-radius: 14px;
+  background: white;
+  color: var(--green-dark);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-close-button:hover {
+  background: var(--green-light);
+}
+
+.voice-drawer .voice-chat .voice-line {
+  max-width: 78%;
+  padding: 14px 18px;
+  border-radius: 20px;
+}
+
+.voice-drawer .voice-chat .voice-line p {
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.voice-drawer .voice-chat .voice-line.agent {
+  background: white;
+  border: 1px solid var(--border);
+}
+
+.voice-drawer .voice-speaker {
+  font-size: 14px;
+}
+
+.voice-drawer .voice-hint,
+.voice-drawer .voice-typing,
+.voice-drawer .voice-message {
+  font-size: 17px;
+}
+
+.voice-drawer .voice-composer {
+  padding: 10px;
+  border-width: 2px;
+  border-radius: 20px;
+}
+
+.voice-drawer .voice-composer textarea {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.voice-drawer .voice-composer-mic,
+.voice-drawer .voice-composer-send {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+
+.voice-drawer .voice-composer-mic svg,
+.voice-drawer .voice-composer-send svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width: 700px) {
+  .voice-drawer .voice-panel.voice-chat {
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .voice-drawer .voice-panel-header h2 {
+    font-size: 23px;
+  }
+
+  .voice-drawer .voice-chat .voice-line {
+    max-width: 90%;
+  }
+
+  .voice-close-button span {
+    display: none;
+  }
+
+  .voice-close-button {
+    width: 52px;
+    justify-content: center;
+    padding: 0;
   }
 }
 

@@ -237,7 +237,7 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
         <section className="voice-panel voice-chat">
             <header className="voice-panel-header">
                 <div>
-                    <h2 id="voice-drawer-title">Neon AI</h2>
+                    <h2 id="voice-drawer-title">GdańskSięDzieje AI</h2>
                     <span className="voice-subtitle">Asystent wydarzeń – pisz albo mów</span>
                     <span className={`voice-status ${statusClass}`} role="status" aria-live="polite">
                         <span className="voice-status-dot" aria-hidden="true" />
@@ -246,12 +246,12 @@ function VoicePanel({ onClose, agent }: { onClose: () => void; agent: VoiceAgent
                 </div>
                 <button
                     type="button"
-                    className="voice-icon-button"
+                    className="voice-close-button"
                     onClick={onClose}
-                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij panel' : 'Zamknij panel agenta'}
-                    title={isBusy ? 'Zakończ rozmowę i zamknij' : 'Zamknij'}
+                    aria-label={isBusy ? 'Zakończ rozmowę i zamknij agenta' : 'Zamknij agenta'}
                 >
-                    <X size={20} />
+                    <X size={22} aria-hidden="true" />
+                    <span>Zamknij</span>
                 </button>
             </header>
 

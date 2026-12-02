@@ -11,15 +11,24 @@ type MapViewProps = {
     onOpenDetails: (event: Event) => void
     // Punkt startu z formularza (lokalizacja urządzenia albo dzielnica) – null = nie podano
     origin?: MapStartPoint | null
+    // Uproszczona mapa dla gościa: duże pinezki, kontrolki i teksty
+    large?: boolean
 }
 
 // WIDOK MAPY: pinezki tylko dla wydarzeń z prawdziwymi współrzędnymi.
 // Wydarzenia bez lokalizacji są na liście obok – nie wymyślamy ich położenia.
-function MapView({ events, onOpenDetails, origin = null }: MapViewProps) {
+function MapView({ events, onOpenDetails, origin = null, large = false }: MapViewProps) {
     return (
         <div className="discover-map-view">
             <Suspense fallback={<div className="discover-map-loading" role="status">Wczytuję mapę…</div>}>
-                <EventsMap events={events} onOpenDetails={onOpenDetails} origin={origin} originCaption="Punkt startu" />
+                <EventsMap
+                    events={events}
+                    onOpenDetails={onOpenDetails}
+                    origin={origin}
+                    originCaption="Punkt startu"
+                    largeMarkers={large || undefined}
+                    className={large ? 'gm-large' : undefined}
+                />
             </Suspense>
         </div>
     )

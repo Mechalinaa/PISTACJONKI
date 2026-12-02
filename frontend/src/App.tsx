@@ -13,6 +13,7 @@ import AuthPage from './pages/AuthPage'
 import AccountPage from './pages/AccountPage'
 import HomePage from './pages/HomePage'
 import SearchPage from './pages/SearchPage'
+import GuestMapPage from './pages/GuestMapPage'
 import VoiceAssistant from './features/voice/components/VoiceAssistant'
 import { openVoiceAssistant } from './features/voice/voiceEvents'
 import AccessibilityPanel from './features/accessibility/AccessibilityPanel'
@@ -146,9 +147,20 @@ function App() {
       case 'Mapa':
       default:
         // Gość: prosta strona główna – Szukaj wydarzeń, Porozmawiaj z agentem, Odkrywaj (kategorie)
+        // Gość: uproszczona mapa (ten sam komponent mapy co w zakładce „Mapa”)
+        if (!isAuthenticated && shownPage === 'Mapa') {
+          return (
+            <GuestMapPage
+              onHome={() => navigate('Odkrywaj')}
+              onLogin={() => openAuth('login')}
+              onRegister={() => openAuth('register')}
+            />
+          )
+        }
         if (!isAuthenticated && shownPage === 'Odkrywaj') {
           return (
             <HomePage
+              onMap={() => navigate('Mapa')}
               onSearch={() => navigate('Szukaj')}
               onCategory={(category) => navigate('Szukaj', { query: `?kategoria=${encodeURIComponent(category)}` })}
             />
