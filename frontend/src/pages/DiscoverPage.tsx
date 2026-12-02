@@ -447,12 +447,6 @@ function DiscoverPage({
             {/* A. NAGŁÓWEK */}
             {/* A. NAGŁÓWEK – krótki; przy wyszukiwaniu dla grupy wyraźnie pokazujemy, dla której */}
             <h1 className="planner-title">{isPlanB ? 'Plan B – na deszczowy dzień' : 'Zaplanuj swój dzień'}</h1>
-            {isPlanB && (
-                <p className="discover-mode-hint">
-                    Przygotuj z wyprzedzeniem alternatywny plan: tylko wydarzenia wewnątrz budynków (muzea, wystawy,
-                    warsztaty, kino). Plan B jest niezależny od Twojego Planu dnia.
-                </p>
-            )}
             {isMatchMode && isGroup && profileLabel && (
                 <p className="planner-group" role="status">
                     <Users size={20} aria-hidden="true" />
