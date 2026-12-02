@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -139,11 +140,18 @@ final class EventScorer {
             boolean keyMatch,
             boolean mismatch,
             List<String> why,
-            List<String> warnings
+            List<String> warnings,
+            Set<String> titleWords
     ) implements Evaluation {
 
         String id() {
             return event.id();
+        }
+
+        /** To samo wydarzenie z punktu widzenia planu: ten sam id, ta sama seria albo ten sam tytuł (SameEvent). */
+        boolean sameAs(Candidate other) {
+            return id().equals(other.id()) || seriesKey.equals(other.seriesKey)
+                    || SameEvent.similarTitles(titleWords, other.titleWords);
         }
     }
 
@@ -375,7 +383,7 @@ final class EventScorer {
         String seriesKey = event.seriesId() == null || event.seriesId().isBlank() ? "id:" + event.id() : "series:" + event.seriesId();
         return new Candidate(event, Math.max(MIN_SCORE, score), availableFrom, availableTo, duration, flexible,
                 endEstimated, lat, lng, distanceKm, cost, seriesKey, matched && !mismatch, audienceMatch || languageMatch, mismatch,
-                List.copyOf(why), List.copyOf(warnings));
+                List.copyOf(why), List.copyOf(warnings), SameEvent.titleWords(event.title()));
     }
 
     // ---------------------------------------------------------------- pomocnicze

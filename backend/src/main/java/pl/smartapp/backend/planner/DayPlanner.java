@@ -28,7 +28,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -238,8 +237,8 @@ public final class DayPlanner {
             return null;
         }
         for (State s = state; s.slot() != null; s = s.prev()) {
-            if (s.slot().candidate().id().equals(c.id()) || s.slot().candidate().seriesKey().equals(c.seriesKey())) {
-                return null; // to samo wydarzenie (inny slot elastyczny) albo inne wystąpienie tej samej serii
+            if (s.slot().candidate().sameAs(c)) {
+                return null; // to samo wydarzenie (inny slot, inne źródło, inne kino) albo inne wystąpienie serii
             }
         }
         BigDecimal cost = state.cost().add(c.cost() == null ? BigDecimal.ZERO : c.cost());
@@ -386,19 +385,19 @@ public final class DayPlanner {
     private static List<Replacement> replacements(Schedule schedule, PlanParams params, boolean rain) {
         List<State> chosen = schedule.chosen();
         List<Replacement> result = new ArrayList<>();
-        Set<String> chosenIds = chosen.stream().map(s -> s.slot().candidate().id()).collect(Collectors.toSet());
+        List<Candidate> chosenCandidates = chosen.stream().map(s -> s.slot().candidate()).toList();
         BigDecimal total = chosen.isEmpty() ? BigDecimal.ZERO : chosen.getLast().cost();
 
         for (int k = 0; k < chosen.size(); k++) {
             Slot current = chosen.get(k).slot();
             Slot before = k > 0 ? chosen.get(k - 1).slot() : null;
             Slot after = k + 1 < chosen.size() ? chosen.get(k + 1).slot() : null;
-            Set<String> blockedSeries = chosen.stream().map(s -> s.slot().candidate().seriesKey()).collect(Collectors.toSet());
             BigDecimal othersCost = total.subtract(costOf(current.candidate()));
 
             List<Slot> options = new ArrayList<>();
             for (Candidate candidate : schedule.pool()) {
-                if (chosenIds.contains(candidate.id()) || blockedSeries.contains(candidate.seriesKey())
+                // Nie zamiennik: wydarzenie z planu, inne wystąpienie jego serii, to samo wydarzenie z innego źródła.
+                if (chosenCandidates.stream().anyMatch(candidate::sameAs)
                         || (rain && Boolean.FALSE.equals(candidate.event().indoor()))) {
                     continue;
                 }
@@ -415,7 +414,14 @@ public final class DayPlanner {
                     .thenComparing(Comparator.comparingDouble((Slot s) -> s.candidate().score()).reversed())
                     .thenComparing(s -> s.start().toInstant())
                     .thenComparing(s -> s.candidate().id()));
-            List<Alternative> alternatives = options.stream().limit(MAX_ALTERNATIVES).map(DayPlanner::alternative).toList();
+            List<Slot> distinct = new ArrayList<>();
+            for (Slot option : options) { // dwa zamienniki to dwa różne wydarzenia, nie ta sama seria / ten sam tytuł
+                if (distinct.size() < MAX_ALTERNATIVES
+                        && distinct.stream().noneMatch(d -> d.candidate().sameAs(option.candidate()))) {
+                    distinct.add(option);
+                }
+            }
+            List<Alternative> alternatives = distinct.stream().map(DayPlanner::alternative).toList();
             if (!alternatives.isEmpty()) {
                 result.add(new Replacement(current.candidate().id(), alternatives));
             }

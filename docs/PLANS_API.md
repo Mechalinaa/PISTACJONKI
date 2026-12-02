@@ -192,7 +192,7 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 
 **Harmonogram:**
 - bez nakładania się: koniec poprzedniego + dojazd + **bufor 10 min** (15 min przy `wheelchair`, `stroller`, `slowWalk`) ≤ start następnego; ten sam bufor przed pierwszym wydarzeniem, gdy jest start;
-- najwyżej `maxEvents` (domyślnie 4, max 5) wydarzeń i **jedno wystąpienie serii** (`seriesId`);
+- najwyżej `maxEvents` (domyślnie 4, max 5) wydarzeń, **jedno wystąpienie serii** (`seriesId`) i jedno wydarzenie o tym samym tytule (np. ten sam film w dwóch kinach, ta sama wystawa z dwóch ogłoszeń);
 - suma `price.min` ≤ `budget`;
 - **przerwy:** luka ≥ 45 min to element `break`. Gdy plan przechodzi przez porę obiadu (wydarzenie kończy się przed 14:30, a następne zaczyna po 13:00), między nimi musi być przerwa ≥ 45 min. Blok bez przerwy ≥ 45 min trwa najwyżej ok. 3–4 h (od początku pierwszego wydarzenia bloku, limit 240 min);
 - wybór: maksymalna suma punktów wydarzeń minus koszt dojazdu (przeszukiwanie wiązkowe po slotach czasu). **Deterministycznie** – remisy rozstrzyga wcześniejszy start, potem mniejsze id;
@@ -228,7 +228,7 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 
 **`indoorOnly: true`** (polecenie „pod dachem”) działa tak samo: najpierw tylko `indoor: true`; gdy nic się nie mieści – wydarzenia nie oznaczone jako plenerowe, a `message` mówi to wprost.
 
-**`planB.replacements`:** dla każdego wydarzenia 1–2 zamienniki, które zaczynają się najwyżej 2 h przed/po nim i mieszczą się w tym samym miejscu planu (z dojazdami, buforem i budżetem); najpierw `indoor: true`, potem wyższa ocena. Inne wystąpienie tej samej serii nie jest zamiennikiem.
+**`planB.replacements`:** dla każdego wydarzenia 1–2 zamienniki, które zaczynają się najwyżej 2 h przed/po nim i mieszczą się w tym samym miejscu planu (z dojazdami, buforem i budżetem); najpierw `indoor: true`, potem wyższa ocena. **Nie jest zamiennikiem:** wydarzenie już obecne w planie, inne wystąpienie tej samej serii (`seriesId`) ani to samo wydarzenie z innego źródła lub w innym miejscu (podobny tytuł: ≥ 80% słów krótszego tytułu w dłuższym, jednowyrazowy – identyczny). Dwa zamienniki jednego wydarzenia to zawsze dwa różne wydarzenia. Ta sama reguła obowiązuje w samym planie: jedno wydarzenie (np. ten sam film w dwóch kinach) najwyżej raz.
 
 ---
 

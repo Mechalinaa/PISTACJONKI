@@ -286,4 +286,64 @@ class PlannerRelevanceTest {
         Ev adultsOnly = ev("adults", "12:00", "13:00").audience(groups(null, "dorosli"));
         assertThat(planIds(family(), adultsOnly, ev("plain", "15:00", "16:00"))).containsExactly("plain");
     }
+
+    // ---------------------------------------------------------------- 2e: duplikaty w planie i planie B
+
+    private static List<PlanResponse.Alternative> alternatives(DayPlan plan) {
+        return plan.planB().replacements().stream().flatMap(r -> r.alternatives().stream()).toList();
+    }
+
+    @Test
+    void replacementIsNeverTheSameEventFromAnotherSourceOrAnotherOccurrenceOfTheSeries() {
+        DayPlan plan = new DayPlanner().plan(PlannerFixtures.build(
+                ev("gak-1", "12:00", "13:00").title("Danka złodziejka świąt – spektakl familijny"),
+                // ten sam spektakl z agregatora: inne id, inna nazwa miejsca (baza go nie skleiła)
+                ev("trojmiasto-9", "12:00", "13:00").title("Spektakl Danka złodziejka świąt").at(PlannerFixtures.FAR),
+                // inne wystąpienie tej samej serii tego dnia
+                ev("s-1", "15:00", "16:00").title("Warsztaty ceramiczne").series("ceramika"),
+                ev("s-2", "15:30", "16:30").title("Warsztaty ceramiczne (grupa II)").series("ceramika"),
+                // prawdziwy zamiennik
+                ev("other", "12:00", "13:00").title("Koncert kolęd")), params(adult()), null);
+
+        List<String> inPlan = plan.scheduled().stream().map(DayPlan.ScheduledEvent::eventId).toList();
+        assertThat(inPlan).hasSize(2);
+        List<String> alt = alternatives(plan).stream().map(PlanResponse.Alternative::eventId).toList();
+        assertThat(alt).doesNotContainAnyElementsOf(inPlan);
+        if (inPlan.contains("gak-1")) {
+            assertThat(alt).doesNotContain("trojmiasto-9");
+        }
+        assertThat(alt).doesNotContain("s-1", "s-2");
+        assertThat(alt).contains("other");
+    }
+
+    @Test
+    void planDoesNotContainTheSameTitleTwice() {
+        // Ten sam film w dwóch kinach o różnych godzinach - w planie tylko raz.
+        List<String> ids = planIds(adult(),
+                ev("kino-a", "12:00", "13:30").title("Mój pies Barry - mikołajkowe seanse z konkursami HDD"),
+                ev("kino-b", "15:00", "16:30").title("Mój pies Barry – mikołajkowe seanse z konkursami").at(PlannerFixtures.FAR));
+        assertThat(ids).hasSize(1);
+    }
+
+    @Test
+    void twoAlternativesForOneEventAreDifferentEvents() {
+        DayPlan plan = new DayPlanner().plan(PlannerFixtures.build(
+                ev("main", "12:00", "13:00").title("Spotkanie autorskie").category("literatura"),
+                ev("alt-a", "12:00", "13:00").title("Bajki z królestwa Lailonii").indoor(true),
+                ev("alt-b", "12:30", "13:30").title("Bajki z królestwa Lailonii").indoor(true),
+                ev("alt-c", "12:00", "13:00").title("Koncert kolęd")), params(adult().withMaxEvents(1)), null);
+        List<PlanResponse.Alternative> alt = alternatives(plan);
+        assertThat(alt).hasSize(2);
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords(alt.get(0).title()), SameEvent.titleWords(alt.get(1).title())))
+                .isFalse();
+    }
+
+    @Test
+    void similarTitlesRule() {
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords("„Danka złodziejka świąt” | Teatr Barnaby"),
+                SameEvent.titleWords("Spektakl \"Danka złodziejka świąt\", Teatr Barnaby, familijny"))).isTrue();
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords("Koncert"), SameEvent.titleWords("Koncert kolęd"))).isFalse();
+        assertThat(SameEvent.similarTitles(SameEvent.titleWords("Ceramiczne skrzaty | Mikołajki ECS"),
+                SameEvent.titleWords("Piernikowa rodzina | Mikołajki w ECS"))).isFalse();
+    }
 }
