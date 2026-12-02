@@ -252,6 +252,12 @@ enum AgentText {
             "{0}: no data in the source, worth calling the organiser", "{0}: немає даних у джерелі, варто зателефонувати організаторові"),
     WARN_CHILDREN("czy dla dzieci: brak danych w źródle", "suitable for children: no data in the source",
             "чи для дітей: немає даних у джерелі"),
+    WARN_CHILDREN_ONLY("wg źródła dla dzieci/młodzieży – mniej pasuje do planu bez dzieci",
+            "for children/teenagers according to the source – less suitable for a plan without children",
+            "за даними джерела для дітей/підлітків – менше підходить для плану без дітей"),
+    WARN_DEAF_ONLY("wg źródła dla osób g/Głuchych (PJM) – mniej pasuje, gdy nie zgłoszono potrzeby PJM",
+            "for Deaf people according to the source (Polish Sign Language) – less suitable when sign language was not requested",
+            "за даними джерела для глухих людей (польська жестова мова) – менше підходить, якщо не вказано потребу в жестовій мові"),
     WARN_LANGUAGE_UNKNOWN("język wydarzenia: brak danych w źródle", "event language: no data in the source",
             "мова події: немає даних у джерелі"),
     WARN_LANGUAGE("język wydarzenia: {0}", "event language: {0}", "мова події: {0}"),
@@ -446,7 +452,8 @@ enum AgentText {
 
     /** Słowa, które planner wstawia do swoich zdań (etykiety potrzeb, nazwy języków, "duże"/"średnie"). */
     private static final List<AgentText> WORDS = List.of(
-            ACC_WHEELCHAIR, ACC_STEP_FREE, ACC_INDUCTION_LOOP, ACC_TOILET, NEED_FAMILY, NEED_STROLLER, NEED_SLOW_WALK,
+            ACC_WHEELCHAIR, ACC_STEP_FREE, ACC_INDUCTION_LOOP, ACC_TOILET, ACC_SIGN_LANGUAGE, NEED_FAMILY, NEED_STROLLER,
+            NEED_SLOW_WALK,
             LANG_PL, LANG_EN, LANG_UK, LANG_DE, LANG_RU, RISK_HIGH, RISK_MEDIUM);
 
     /** Wzorce z polskich szablonów: części stałe dosłownie, {n} -> grupa. Leniwie, raz na klucz. */

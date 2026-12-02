@@ -189,10 +189,10 @@ class PlannerPersonasDemoTest {
         // miały kary w planie dorosłej osoby. Teraz: słowo na dokładkę +1, język +6 (i nie liczy się jako "nie na temat"),
         // brak danych o języku -1, wydarzenie tylko dla dzieci/młodzieży/rodzin w planie bez dzieci -6.
         assertThat(scheduledEvents(plan)).as("zajęcia tylko dla dzieci w planie osoby bez dzieci")
-                .noneSatisfy(e -> assertThat(EventScorer.childrenOnly(e.audience())).isTrue());
+                .noneSatisfy(e -> assertThat(EventScorer.childrenOnly(e)).isTrue());
         List<EventScorer.Candidate> childrenOnly = demo.stream().map(withLang::evaluate)
                 .filter(EventScorer.Candidate.class::isInstance).map(EventScorer.Candidate.class::cast)
-                .filter(c -> EventScorer.childrenOnly(c.event().audience())).toList();
+                .filter(c -> EventScorer.childrenOnly(c.event())).toList();
         assertThat(childrenOnly).as("dane: zajęcia dla dzieci w czwartek (np. Origami)").isNotEmpty();
         for (EventDto e : inLanguage) {
             double score = ((EventScorer.Candidate) withLang.evaluate(e)).score();

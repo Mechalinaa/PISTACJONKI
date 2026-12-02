@@ -32,13 +32,14 @@ public final class ProfilePlanDefaults {
     static final int CHILD_AGE_LIMIT = 13;
     static final String CHILD_AUDIENCE = "dzieci";
 
-    /** Etykiety NEED z profilu -> potrzeby planera. Reszta (winda, PJM, dieta, cisza, prosty język) nie ma odpowiednika. */
+    /** Etykiety NEED z profilu -> potrzeby planera. Reszta (winda, dieta, cisza, prosty język) nie ma odpowiednika. */
     static final Map<String, Need> NEED_BY_LABEL = Map.of(
             "need.wheelchair", Need.WHEELCHAIR,
             "need.step_free", Need.STEP_FREE,
             "need.induction_loop", Need.INDUCTION_LOOP,
             "need.accessible_toilet", Need.TOILET,
-            "need.stroller", Need.STROLLER);
+            "need.stroller", Need.STROLLER,
+            "need.sign_language", Need.SIGN_LANGUAGE);
 
     private ProfilePlanDefaults() {
     }

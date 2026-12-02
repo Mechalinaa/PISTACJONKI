@@ -41,7 +41,7 @@ Body JSON; **każde pole jest opcjonalne** (puste body `{}` albo brak body = pla
 | `to` | ISO 8601 | 22:00 dnia `from` (gdy `from` ≥ 22:00 – północ) | Koniec okna. Okno najwyżej 24 h. |
 | `budget` | liczba (zł) | bez limitu | **Suma** `price.min` wydarzeń ≤ budżet. `0` = tylko potwierdzone darmowe (`price.isFree: true`). Przy budżecie wydarzenia z nieznaną ceną odpadają (`unknownPrice`). |
 | `interests` | string[] | `[]` | Słowa po polsku: kategorie i synonimy jak w `search_events` (`muzyka`, `koncert`, `kino`, `joga`, `spektakl`…) albo dowolne słowa porównywane z tytułem i tagami (`ceramika`, `jazz`). Nieznane słowo nie jest błędem. |
-| `needs` | string[] | `[]` | `wheelchair`, `stepFree`, `inductionLoop`, `family`, `stroller`, `slowWalk`, `toilet`. Rozumie też proste aliasy: `laska` → `slowWalk`, `wózek dziecięcy` → `stroller`, `dzieci` → `family`, `toaleta` → `toilet`. |
+| `needs` | string[] | `[]` | `wheelchair`, `stepFree`, `inductionLoop`, `family`, `stroller`, `slowWalk`, `toilet`, `signLanguage` (polski język migowy). Rozumie też proste aliasy: `laska` → `slowWalk`, `wózek dziecięcy` → `stroller`, `dzieci` → `family`, `toaleta` → `toilet`, `pjm` / `język migowy` → `signLanguage`. |
 | `maxDistanceKm` | liczba | 10 (gdy jest `start`) | Maks. odległość w linii prostej od startu. |
 | `excludeEventIds` | string[] | `[]` | Wydarzenia, których nie chcemy („bez tego”). |
 | `lang` | string[] | `[]` | Preferowane języki (`uk`, `en`, `pl`) – **podnoszą ocenę, nie wykluczają**. Źródła rzadko podają język (`languages: []`) – wtedy ostrzeżenie „język wydarzenia: brak danych”. |
@@ -183,7 +183,7 @@ Dane testowe (`mock_events.json`), prognoza ze stuba: 60% szans na opad. Skróco
 | `tooFar` | dalej niż `maxDistanceKm` od startu (linia prosta) |
 | `overBudget` | cena ponad budżet (przy `budget: 0` – wszystko, co nie jest potwierdzone jako darmowe, a jest płatne) |
 | `unknownPrice` | podano budżet, a źródło nie podaje ceny |
-| `needsNotMet` | potwierdzone `false` dla potrzeby (np. `wheelchair: false`, `stepFree: false` przy wózku dziecięcym, `familyFriendly: false` lub wiek min. ≥ 13 przy `family`) |
+| `needsNotMet` | potwierdzone `false` dla potrzeby (np. `wheelchair: false`, `stepFree: false` przy wózku dziecięcym, `signLanguage: false` przy `signLanguage`, `familyFriendly: false` lub wiek min. ≥ 13 przy `family`) |
 | `notIndoor` | przy „pod dachem”: patrz [§5](#5-pogoda-i-plan-b) |
 
 **Długość wydarzenia bez `end`** (zawsze `endEstimated: true`): film, muzyka, teatr, taniec – 120 min; spotkanie, warsztaty, nauka, literatura, spacer, inne – 90 min; sport, wystawa – 60 min.
@@ -307,7 +307,7 @@ Opcjonalne pola `profileIds` / `groupId` mają **to samo znaczenie co w `POST /a
 
 | Pole | Reguła |
 |---|---|
-| `needs` | **Suma**: potrzeby z żądania ∪ potrzeby z profilu. Mapowanie etykiet: `need.wheelchair` → `wheelchair`, `need.step_free` → `stepFree`, `need.induction_loop` → `inductionLoop`, `need.accessible_toilet` → `toilet`, `need.stroller` → `stroller`. Pozostałe (winda, PJM, dieta, cisza, prosty język) nie mają odpowiednika w planerze – pomijamy. Potrzeby są w profilu tylko po zgodzie na dane o zdrowiu. |
+| `needs` | **Suma**: potrzeby z żądania ∪ potrzeby z profilu. Mapowanie etykiet: `need.wheelchair` → `wheelchair`, `need.step_free` → `stepFree`, `need.induction_loop` → `inductionLoop`, `need.accessible_toilet` → `toilet`, `need.stroller` → `stroller`, `need.sign_language` → `signLanguage`. Pozostałe (winda, dieta, cisza, prosty język) nie mają odpowiednika w planerze – pomijamy. Potrzeby są w profilu tylko po zgodzie na dane o zdrowiu. |
 | `interests` | Tylko gdy żądanie ich nie ma: słowa z `eventMapping` etykiet (`category`, `tags`, także w `anyOf`) – najpierw zainteresowania wspólne, potem pozostałe. |
 | `lang` | Tylko gdy pusty: wspólne języki osób (gdy są). |
 | `audience` | Tylko gdy pusty i w składzie jest dziecko (podopieczny z `relation: CHILD` albo znany wiek < 13) → `dzieci` (planner łapie też rodzinne). `family` w `needs` **nie** jest dodawane – żadna etykieta profilu tego nie mówi. |

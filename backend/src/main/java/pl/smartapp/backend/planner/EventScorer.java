@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Ocena jednego wydarzenia dla planu: odrzucenie z powodem (do stats) albo kandydat z punktami, uzasadnieniem i ostrzeżeniami.
@@ -67,8 +69,16 @@ final class EventScorer {
     static final double LANGUAGE_MISMATCH = -3;
     /** Język nieznany przy podanym lang - jak inne braki danych (cena, dostępność): lekko w dół, bez wykluczenia. */
     static final double LANGUAGE_UNKNOWN = -1;
-    /** Wydarzenie wg źródła tylko dla dzieci/młodzieży/rodzin, a plan nie jest dla rodziny - kara, ale bez wykluczenia. */
+    /**
+     * Wydarzenie wg źródła skierowane do dzieci/młodzieży/rodzin (childrenOnly), a plan nie jest dla rodziny - kara,
+     * ale bez wykluczenia. Samo "odpowiednie także dla dzieci" (szeroka etykieta portalu) kary nie dostaje.
+     */
     static final double CHILDREN_ONLY = -6;
+    /**
+     * Wydarzenie wg źródła tylko dla osób g/Głuchych (np. oprowadzanie w PJM), a osoba nie zgłosiła potrzeby PJM
+     * ani pętli indukcyjnej - kara jak przy CHILDREN_ONLY, bez wykluczenia.
+     */
+    static final double DEAF_ONLY = -6;
     static final double RAIN_INDOOR = 3;
     static final double RAIN_UNKNOWN = -1;
     static final double RAIN_OUTDOOR = -5;
@@ -192,7 +202,7 @@ final class EventScorer {
 
         // ---- potrzeby: false = wykluczenie ----
         for (Need need : params.needs()) {
-            if (need.hasAccessibilityField() && Boolean.FALSE.equals(need.valueIn(event.accessibility()))) {
+            if (need.hasAccessibilityField() && Boolean.FALSE.equals(needValue(need, event))) {
                 return new Rejected(event, "needsNotMet");
             }
         }
@@ -237,7 +247,7 @@ final class EventScorer {
             if (!need.hasAccessibilityField()) {
                 continue;
             }
-            Boolean value = need.valueIn(event.accessibility());
+            Boolean value = needValue(need, event);
             if (Boolean.TRUE.equals(value)) {
                 score += NEED_CONFIRMED;
                 why.add(need.label() + ": tak (wg źródła)");
@@ -264,9 +274,13 @@ final class EventScorer {
             }
         }
 
-        if (childrenOnly(event.audience()) && !planForYoung()) {
+        if (childrenOnly(event) && !planForYoung()) {
             score += CHILDREN_ONLY;
-            warnings.add("wg źródła dla dzieci/młodzieży – mniej pasuje do planu bez dzieci");
+            warnings.add(WARN_CHILDREN_ONLY);
+        }
+        if (deafOnly(event) && !planForDeaf()) {
+            score += DEAF_ONLY;
+            warnings.add(WARN_DEAF_ONLY);
         }
 
         if (!params.lang().isEmpty()) {
@@ -372,13 +386,78 @@ final class EventScorer {
     }
 
     private static final List<String> YOUNG_GROUPS = List.of("dzieci", "mlodziez", "rodziny");
+    static final String WARN_CHILDREN_ONLY = "wg źródła dla dzieci/młodzieży – mniej pasuje do planu bez dzieci";
+    static final String WARN_DEAF_ONLY = "wg źródła dla osób g/Głuchych (PJM) – mniej pasuje, gdy nie zgłoszono potrzeby PJM";
+    private static final Pattern AGE_RANGE_TAG = Pattern.compile("wiek:(\\d+)-(\\d+)");
+    private static final Pattern YOUNG_SOURCE_CATEGORY = Pattern.compile("dla (dzieci|mlodziezy)");
 
-    /** Wg źródła wyłącznie dla dzieci, młodzieży lub rodzin: audience.groups niepuste i bez dorosłych ani seniorów. */
-    static boolean childrenOnly(AudienceDto audience) {
-        if (audience == null || audience.groups() == null || audience.groups().isEmpty()) {
+    /**
+     * Wydarzenie wg źródła SKIEROWANE do dzieci, młodzieży lub rodzin (a nie tylko "można przyjść z dziećmi").
+     *
+     * Warunek konieczny: audience.groups niepuste i wyłącznie z {dzieci, mlodziez, rodziny} (bez dorosłych, seniorów, g/Głuchych).
+     * To nie wystarcza: Trojmiasto.pl daje ikonę "dla dzieci" także wystawom muzealnym, treningom "dla każdego"
+     * czy warsztatom "w każdym wieku" (docs/DATA_QUALITY.md) - samo "dzieci" bez innych śladów znaczy tylko
+     * "odpowiednie dla dzieci". Dlatego potrzebny jest jeszcze co najmniej jeden ślad, że to wydarzenie DLA młodych:
+     *  - grupa mlodziez albo rodziny (szeroka ikona daje wyłącznie "dzieci"; "rodziny" bez dorosłych = wydarzenie familijne),
+     *  - tag pochodzenia audience:dzieci|mlodziez|rodziny:text (fraza "dla dzieci" w tytule/opisie),
+     *  - tag wiek:X-Y z górną granicą < 18 (zakres wieku kończy się przed dorosłością),
+     *  - audience.ageMin podany przez źródło (np. "od 4 lat") przy grupach tylko dla młodych,
+     *  - kategoria źródła wprost dla dzieci/młodzieży (np. WBP "Wydarzenia dla dzieci").
+     */
+    static boolean childrenOnly(EventDto event) {
+        AudienceDto audience = event.audience();
+        if (audience == null || audience.groups() == null || audience.groups().isEmpty()
+                || !YOUNG_GROUPS.containsAll(audience.groups())) {
             return false;
         }
-        return YOUNG_GROUPS.containsAll(audience.groups());
+        List<String> groups = audience.groups();
+        if (groups.contains("mlodziez") || groups.contains("rodziny") || audience.ageMin() != null) {
+            return true;
+        }
+        List<String> tags = event.tags() == null ? List.of() : event.tags();
+        for (String tag : tags) {
+            if (YOUNG_GROUPS.stream().anyMatch(g -> tag.equals("audience:" + g + ":text"))) {
+                return true;
+            }
+            Matcher range = AGE_RANGE_TAG.matcher(tag);
+            if (range.matches() && Integer.parseInt(range.group(2)) < ADULT_AGE) {
+                return true;
+            }
+        }
+        return event.sourceCategory() != null
+                && YOUNG_SOURCE_CATEGORY.matcher(SearchText.normalize(event.sourceCategory())).find();
+    }
+
+    static final int ADULT_AGE = 18;
+
+    /**
+     * Wydarzenie wg źródła tylko dla osób g/Głuchych: audience.groups = [gluchi] (bez innych grup). Scrapery dają
+     * "gluchi" przy "w Polskim Języku Migowym" i "tłumaczenie na PJM"; gdy źródło wymienia też innych odbiorców
+     * (np. dorosli), to wydarzenie dostępne, a nie skierowane wyłącznie do g/Głuchych - bez kary.
+     */
+    static boolean deafOnly(EventDto event) {
+        AudienceDto audience = event.audience();
+        return audience != null && audience.groups() != null && !audience.groups().isEmpty()
+                && audience.groups().stream().allMatch("gluchi"::equals);
+    }
+
+    /** Osoba zgłosiła PJM, pętlę indukcyjną albo audience gluchi - wydarzenia dla g/Głuchych bez kary. */
+    private boolean planForDeaf() {
+        return params.needs().contains(Need.SIGN_LANGUAGE) || params.needs().contains(Need.INDUCTION_LOOP)
+                || params.audienceGroups().contains("gluchi");
+    }
+
+    /**
+     * Wartość potrzeby w danych wydarzenia. PJM: accessibility.signLanguage, a gdy źródło go nie podaje -
+     * grupa "gluchi" (tak samo jak eventMapping etykiety need.sign_language). Jawne false zostaje false.
+     */
+    static Boolean needValue(Need need, EventDto event) {
+        Boolean value = need.valueIn(event.accessibility());
+        if (need == Need.SIGN_LANGUAGE && value == null && event.audience() != null && event.audience().groups() != null
+                && event.audience().groups().contains("gluchi")) {
+            return true;
+        }
+        return value;
     }
 
     /** Plan dla rodziny/dzieci/młodzieży: potrzeba family lub stroller albo audience dzieci/rodziny/mlodziez. */
